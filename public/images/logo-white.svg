@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" fill="none" class="w-auto h-10 sm:h-11">
+  <defs>
+    <!-- M Gradients -->
+    <linearGradient id="mGradLightW" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFA834"/>
+      <stop offset="50%" stop-color="#F78224"/>
+      <stop offset="100%" stop-color="#EE5B19"/>
+    </linearGradient>
+    <linearGradient id="mGradDarkW" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E25816"/>
+      <stop offset="100%" stop-color="#B83804"/>
+    </linearGradient>
+    <linearGradient id="mGradFrontW" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFBE65"/>
+      <stop offset="100%" stop-color="#F26C1E"/>
+    </linearGradient>
+    <linearGradient id="sunGradW" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#F37021"/>
+      <stop offset="100%" stop-color="#FFAA33"/>
+    </linearGradient>
+  </defs>
+
+  <!-- M ICON EMBLEM -->
+  <g transform="translate(6, 12)">
+    <!-- Sun Rays inside M -->
+    <g transform="translate(42, 28)">
+      <circle cx="0" cy="0" r="13" fill="url(#sunGradW)"/>
+      <path d="M-15 -18 L-11 -13 L-17 -11 Z" fill="#FFAA33"/>
+      <path d="M-5 -23 L-3 -15 L-9 -16 Z" fill="#FFAA33"/>
+      <path d="M7 -22 L4 -14 L0 -17 Z" fill="#FFAA33"/>
+      <path d="M16 -16 L10 -12 L9 -16 Z" fill="#FFAA33"/>
+      <path d="M-22 -8 L-14 -7 L-18 -2 Z" fill="#FFAA33"/>
+      <path d="M21 -6 L13 -6 L16 0 Z" fill="#FFAA33"/>
+    </g>
+
+    <!-- 3D Geometric M Shape -->
+    <path d="M8 26 L19 16 L19 88 L8 96 Z" fill="url(#mGradDarkW)"/>
+    <path d="M19 16 L31 27 L31 80 L19 88 Z" fill="url(#mGradLightW)"/>
+    <path d="M31 27 L58 54 L58 68 L31 41 Z" fill="url(#mGradFrontW)"/>
+    <path d="M31 41 L58 68 L58 78 L31 51 Z" fill="url(#mGradDarkW)"/>
+    <path d="M58 54 L92 20 L103 31 L69 65 Z" fill="url(#mGradLightW)"/>
+    <path d="M58 68 L69 65 L103 31 L92 31 L58 65 Z" fill="url(#mGradFrontW)"/>
+    <path d="M92 20 L103 9 L103 84 L92 84 Z" fill="url(#mGradFrontW)"/>
+    <path d="M103 9 L103 84 L98 88 L98 14 Z" fill="url(#mGradDarkW)"/>
+
+    <!-- Registered Circle Symbol ® -->
+    <g transform="translate(108, 80)">
+      <circle cx="6" cy="6" r="5.5" stroke="#FFFFFF" stroke-width="1.2" fill="none"/>
+      <text x="6" y="8.5" font-family="'Outfit', sans-serif" font-size="6.5" font-weight="900" text-anchor="middle" fill="#FFFFFF">R</text>
+    </g>
+  </g>
+
+  <!-- TYPOGRAPHY: MorningIT (White for Dark backgrounds) -->
+  <g transform="translate(138, 22)">
+    <text x="0" y="52" font-family="'Outfit', 'Poppins', sans-serif" font-size="52" font-weight="900" letter-spacing="-1" fill="#FFFFFF">
+      Morn<tspan fill="#FFFFFF">ı</tspan>ng<tspan font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" fill="#F37021">-</tspan><tspan fill="#FFFFFF">IT</tspan>
+    </text>
+
+    <!-- Orange Oval Dot over 'i' -->
+    <ellipse cx="94" cy="18" rx="8" ry="5.5" fill="#F37021" transform="rotate(-15 94 18)"/>
+
+    <!-- Slogan Subtext: "IT'S NOT OVER TILL IT'S OVER" -->
+    <text x="2" y="74" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="800" letter-spacing="1.8" fill="#F37021">
+      IT'S NOT OVER TILL IT'S OVER
+    </text>
+  </g>
+</svg>

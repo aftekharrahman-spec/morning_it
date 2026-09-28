@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="bn" class="h-full bg-[#F8FAFC]">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>মাইক্রো জব ও প্র্যাকটিস আর্নিং পোর্টাল — Morning-IT</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/morning-theme.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        body { font-family: 'Hind Siliguri', 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3, h4, h5, h6, .font-heading { font-family: 'Outfit', 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="h-full antialiased text-slate-800" x-data="{ 
+    modalOpen: false, 
+    activeTask: null, 
+    previewUrl: null,
+    openTaskModal(task) {
+        this.activeTask = task;
+        this.previewUrl = null;
+        this.modalOpen = true;
+    }
+}">
+
+<div class="min-h-screen flex p-3 sm:p-5 gap-5">
+
+    <!-- 1. Left Sidebar Navigation -->
+    @include('student.partials.sidebar')
+
+    <!-- 2. Main Content Area -->
+    <main class="flex-1 flex flex-col space-y-6 min-w-0">
+        
+        <!-- Top App Bar & Profile Panel -->
+        @include('student.partials.topbar', ['pageTitle' => 'Micro Job Panel'])
+
+        <!-- Header & Worker Level Banner -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            
+            <!-- Left Header Summary -->
+            <div class="lg:col-span-8 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-pink-100 text-pink-800">Earn & Practice</span>
+                        <span class="text-xs text-slate-400">•</span>
+                        <span class="text-xs text-slate-500 font-bold">লাইভ মাইক্রো জব টাস্কবোর্ড</span>
+                    </div>
+                    <h1 class="font-heading font-black text-2xl sm:text-3xl text-slate-950">মাইক্রো জব ও আর্নিং কনসোল</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">
+                        নিচের ছোট কার্ডগুলোতে ক্লিক করে কাজের বিবরণ দেখুন এবং সম্পন্ন করে প্রুফ জমা দিন। মেন্টর ভেরিফাই করলে টাকা আপনার ওয়ালেটে ক্রেডিট হবে।
+                    </p>
+                </div>
+
+                <!-- Stats Badges -->
+                <div class="grid grid-cols-3 gap-3 pt-2 border-t border-slate-100 text-center">
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                        <span class="text-[10px] font-bold text-slate-400 block uppercase">উপলব্ধ কাজ</span>
+                        <strong class="font-heading font-black text-base sm:text-lg text-slate-900">{{ $tasks->total() }} টি</strong>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100">
+                        <span class="text-[10px] font-bold text-emerald-600 block uppercase">আমার মোট আয়</span>
+                        <strong class="font-heading font-black text-base sm:text-lg text-emerald-700 font-mono">৳ {{ number_format(auth()->user()->getOrCreateWallet()->balance, 2) }}</strong>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-pink-50 border border-pink-100">
+                        <span class="text-[10px] font-bold text-pink-600 block uppercase">উইথড্র মাধ্যম</span>
+                        <strong class="font-heading font-black text-base sm:text-lg text-pink-700">বিকাশ / নগদ / ব্যাংক</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Assurance Card -->
+            <div class="lg:col-span-4 rounded-3xl bg-gradient-to-br from-slate-900 via-[#141E38] to-slate-950 p-6 text-white shadow-xl flex flex-col justify-between space-y-4 border border-pink-500/20">
+                <div class="space-y-1">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-pink-400">Live Moderation</span>
+                    <h3 class="font-heading font-black text-base text-white leading-snug">সহজ নিয়মে কাজ ও ইনস্ট্যান্ট ক্রেডিট</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed pt-1">
+                        সঠিক বিবরণ ও স্ক্রিনশট দিয়ে কাজ সাবমিট করুন। অ্যাডমিন অনুমোদন দেওয়ার সাথে সাথে ব্যালেন্স আপনার ওয়ালেটে জমা হবে।
+                    </p>
+                </div>
+
+                <a href="{{ route('student.submissions') }}" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D74] to-[#C51162] hover:from-[#C51162] hover:to-[#A00D50] text-white font-black text-xs text-center block transition-all shadow-md shadow-pink-500/25">
+                    আমার সাবমিশন ট্র্যাকার →
+                </a>
+            </div>
+
+        </div>
+
+        @if(session('success'))
+        <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 text-xs font-black flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <span>{{ session('success') }}</span>
+        </div>
+        @endif
+
+        @if(session('error'))
+        <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-900 text-xs font-black flex items-center gap-2">
+            <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <span>{{ session('error') }}</span>
+        </div>
+        @endif
+
+        <!-- Filter & Search Controls -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <!-- Category Tabs -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                @foreach($categories as $key => $name)
+                <a href="{{ route('student.tasks', array_merge(request()->query(), ['category' => $key])) }}" 
+                   class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all {{ (request('category', 'all') === $key) ? 'bg-[#0A1128] text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-pink-50 hover:text-pink-600' }}">
+                    {{ $name }}
+                </a>
+                @endforeach
+            </div>
+
+            <!-- Search & Sort Row -->
+            <form method="GET" action="{{ route('student.tasks') }}" class="flex flex-col sm:flex-row items-center gap-3 pt-2 border-t border-slate-100">
+                <input type="hidden" name="category" value="{{ request('category', 'all') }}">
+                
+                <div class="w-full sm:flex-1 relative">
+                    <input type="text" name="search" value="{{ request('search') }}" 
+                           class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:bg-white focus:border-pink-500 outline-none">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+
+                <select name="sort" onchange="this.form.submit()" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none">
+                    <option value="newest" {{ request('sort') === 'newest' ? 'selected' : '' }}>নতুন কাজ আগে (Newest)</option>
+                    <option value="highest_reward" {{ request('sort') === 'highest_reward' ? 'selected' : '' }}>সর্বোচ্চ রিওয়ার্ড আগে (Highest Reward)</option>
+                    <option value="slots_remaining" {{ request('sort') === 'slots_remaining' ? 'selected' : '' }}>বেশি স্লট বাকি (Most Slots)</option>
+                </select>
+
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-2xl bg-[#0A1128] hover:bg-[#E11D74] text-white font-bold text-xs transition-colors">
+                    সার্চ
+                </button>
+            </form>
+        </div>
+
+        <!-- Tasks Grid (Compact, Sleek, Clean Cards) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            @forelse($tasks as $task)
+            @php
+                $taskDataJson = json_encode([
+                    'id' => $task->id,
+                    'title' => $task->title,
+                    'category' => $task->category,
+                    'reward_formatted' => $task->formatted_reward,
+                    'reward_bdt' => number_format($task->reward_amount, 2),
+                    'instructions' => $task->instructions,
+                    'rules' => $task->rules_list,
+                    'proof_required' => $task->proof_required ?: 'প্রোফাইল নাম, কাজের লিংক ও স্ক্রিনশট',
+                    'target_url' => $task->target_url,
+                    'remaining_slots' => $task->remaining_slots,
+                    'total_slots' => $task->total_slots,
+                    'submit_url' => route('micro-jobs.submit', $task->id),
+                ]);
+            @endphp
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 hover:border-pink-300 hover:shadow-lg transition-all flex flex-col justify-between space-y-4 group">
+                
+                <div class="space-y-2.5">
+                    <!-- Top Category & Reward Badge -->
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-pink-50 text-pink-700 border border-pink-200">
+                            {{ $task->category }}
+                        </span>
+                        
+                        <!-- Reward Amount in BDT (৳) -->
+                        <div class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black font-mono">
+                            <span>{{ $task->formatted_reward }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Title (Compact 2 Lines) -->
+                    <h3 class="font-heading font-black text-sm sm:text-base text-slate-900 leading-snug group-hover:text-pink-600 transition-colors line-clamp-2">
+                        {{ $task->title }}
+                    </h3>
+
+                    <!-- Estimated Time & Quick Info -->
+                    <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                        <span class="px-2 py-0.5 rounded-md bg-slate-100 font-bold text-[10px] text-slate-700">
+                            {{ $task->estimated_time_text }}
+                        </span>
+                        <span class="text-slate-400">স্লট বাকি: <strong class="text-slate-700 font-mono">{{ $task->remaining_slots }}/{{ $task->total_slots }}</strong></span>
+                    </div>
+
+                    <!-- Mini Progress Bar -->
+                    <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-pink-500 to-rose-500 rounded-full transition-all" 
+                             style="width: {{ $task->total_slots > 0 ? min(100, round(($task->completed_slots / $task->total_slots) * 100)) : 0 }}%"></div>
+                    </div>
+                </div>
+
+                <!-- Single Action Button (Opens Modal) -->
+                <div class="pt-2 border-t border-slate-100">
+                    @if(isset($mySubmissions[$task->id]))
+                        @if($mySubmissions[$task->id] === 'approved')
+                            <div class="w-full py-2.5 rounded-2xl bg-emerald-50 text-emerald-700 font-black text-xs text-center border border-emerald-200 flex items-center justify-center gap-1.5">
+                                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span>অনুমোদিত (+{{ $task->formatted_reward }})</span>
+                            </div>
+                        @elseif($mySubmissions[$task->id] === 'rejected')
+                            <button @click="openTaskModal({{ $taskDataJson }})" 
+                                    class="w-full py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-black text-xs text-center border border-rose-200 transition-colors flex items-center justify-center gap-1.5">
+                                <span>রিভিশন জমা দিন →</span>
+                            </button>
+                        @else
+                            <div class="w-full py-2.5 rounded-2xl bg-amber-50 text-amber-800 font-black text-xs text-center border border-amber-200 flex items-center justify-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                                <span>মডারেশনে আছে (Reviewing)</span>
+                            </div>
+                        @endif
+                    @else
+                        <button @click="openTaskModal({{ $taskDataJson }})" 
+                                class="w-full py-2.5 rounded-2xl bg-[#0A1128] hover:bg-[#E11D74] text-white font-black text-xs shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-1.5">
+                            <span>বিস্তারিত ও কাজ করুন</span>
+                            <span>→</span>
+                        </button>
+                    @endif
+                </div>
+
+            </div>
+            @empty
+            <div class="col-span-full text-center py-16 p-6 rounded-3xl bg-white border border-slate-200 text-slate-400 space-y-2">
+                <p class="text-base font-bold text-slate-700">কোনো মাইক্রো জব পাওয়া যায়নি।</p>
+                <p class="text-xs text-slate-400">অন্য কোনো ক্যাটাগরি ফিল্টার সিলেক্ট করুন অথবা কিছুক্ষণ পর আবার চেক করুন।</p>
+            </div>
+            @endforelse
+        </div>
+
+        <div class="pt-4">
+            {{ $tasks->links() }}
+        </div>
+
+    </main>
+
+</div>
+
+<!-- Single Centralized Interactive Task Details & Submission Modal -->
+<div x-show="modalOpen" 
+     class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6" 
+     x-transition:enter="transition ease-out duration-300"
+     x-transition:enter-start="opacity-0"
+     x-transition:enter-end="opacity-100"
+     x-transition:leave="transition ease-in duration-200"
+     x-transition:leave-start="opacity-100"
+     x-transition:leave-end="opacity-0"
+     x-cloak>
+    
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-xl w-full space-y-5 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto" 
+         @click.away="modalOpen = false">
+        
+        <!-- Modal Header -->
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-pink-100 text-pink-800" x-text="activeTask ? activeTask.category : ''"></span>
+                    <span class="text-xs font-black text-emerald-600 font-mono" x-text="activeTask ? activeTask.reward_formatted : ''"></span>
+                </div>
+                <h3 class="font-heading font-black text-lg sm:text-xl text-slate-950 leading-snug" x-text="activeTask ? activeTask.title : ''"></h3>
+            </div>
+            <button @click="modalOpen = false" class="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Task Instructions & Target URL Button -->
+        <div class="space-y-3">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <strong class="text-xs font-black text-slate-900 block flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>কাজের নির্দেশিকা:</span>
+                </strong>
+                <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed" x-text="activeTask ? activeTask.instructions : ''"></p>
+            </div>
+
+            <!-- Target Action Button -->
+            <template x-if="activeTask && activeTask.target_url">
+                <a :href="activeTask.target_url" target="_blank" 
+                   class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-pink-50 hover:text-pink-600 text-slate-800 font-extrabold text-xs text-center flex items-center justify-center gap-2 border border-slate-200 transition-colors">
+                    <svg class="w-4 h-4 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    <span>কাজে যাওয়ার লিংক খুলুন (Open Target Link ↗)</span>
+                </a>
+            </template>
+
+            <!-- Proof Requirement Notice -->
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+                <strong class="font-bold">প্রয়োজনীয় প্রুফ:</strong> 
+                <span x-text="activeTask ? activeTask.proof_required : ''"></span>
+            </div>
+        </div>
+
+        <!-- Submission Form -->
+        <template x-if="activeTask">
+            <form :action="activeTask.submit_url" method="POST" enctype="multipart/form-data" class="space-y-4 pt-2 border-t border-slate-100">
+                @csrf
+
+                <!-- Proof Text -->
+                <div class="space-y-1.5">
+                    <label class="text-xs font-black text-slate-800 block">১. আপনার প্রোফাইল নাম / ইউজারনেম / কাজের বিবরণ</label>
+                    <textarea name="proof_text" rows="2" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-pink-500 focus:ring-2 focus:ring-pink-500/10 outline-none"></textarea>
+                </div>
+
+                <!-- Proof Link (Optional) -->
+                <div class="space-y-1.5">
+                    <label class="text-xs font-black text-slate-800 block">২. কাজের লিংক / সোশ্যাল মিডিয়া পোস্ট URL (যদি থাকে)</label>
+                    <input type="url" name="proof_link" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
+                </div>
+
+                <!-- Screenshot Upload -->
+                <div class="space-y-1.5">
+                    <label class="text-xs font-black text-slate-800 block">৩. প্রুফ স্ক্রিনশট আপলোড (Screenshot Image)</label>
+                    <input type="file" name="screenshot" accept="image/*" 
+                           @change="const file = $event.target.files[0]; if (file) { previewUrl = URL.createObjectURL(file) }"
+                           class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-pink-100 file:text-pink-800 hover:file:bg-pink-200">
+                    
+                    <template x-if="previewUrl">
+                        <div class="mt-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-3">
+                            <img :src="previewUrl" class="w-14 h-14 object-cover rounded-lg border">
+                            <span class="text-xs text-emerald-700 font-bold flex items-center gap-1">
+                                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span>স্ক্রিনশট সিলেক্ট হয়েছে</span>
+                            </span>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Confirmation Checkbox -->
+                <div class="flex items-start gap-2 pt-1">
+                    <input type="checkbox" id="confirm_rules" required class="mt-0.5 rounded text-pink-600 focus:ring-pink-500">
+                    <label for="confirm_rules" class="text-[11px] text-slate-600 select-none">
+                        আমি নিশ্চিত করছি যে আমি সম্পূর্ণ নিয়ম মেনে কাজটি সম্পন্ন করেছি এবং কোনো ফেক প্রুফ দিচ্ছি না।
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#E11D74] to-[#C51162] hover:from-[#C51162] hover:to-[#A00D50] text-white font-black text-xs shadow-lg shadow-pink-500/25 transition-all flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    <span>প্রুফ জমা দিন (Submit Proof for Review)</span>
+                </button>
+            </form>
+        </template>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,330 @@
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --brand-pink: #E11D74;
+  --brand-pink-hover: #C51162;
+  --brand-yellow: #FFB800;
+  --brand-navy: #0A1128;
+  --brand-navy-dark: #070B19;
+  --text-dark: #0F172A;
+  --text-muted: #64748B;
+}
+
+body {
+  font-family: 'Hind Siliguri', 'Plus Jakarta Sans', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #FFFFFF;
+  color: #0F172A;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: 'Outfit', 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.015em;
+}
+
+/* Global Clean Numeric Font Override (Eliminate slashed zeros Ø) */
+*, .font-mono, .font-mono-amt, code, kbd, samp, pre, tt {
+  font-feature-settings: "zero" 0, "slashed-zero" 0, "cv01" 0 !important;
+  font-variant-numeric: normal !important;
+}
+
+.font-mono, .font-mono-amt {
+  font-family: 'Outfit', 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif !important;
+}
+
+input, button, select, textarea {
+  font-family: 'Hind Siliguri', 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif;
+}
+
+/* Hot Pink Pill Button */
+.btn-pink {
+  background-color: #E11D74;
+  color: #FFFFFF;
+  font-weight: 700;
+  border-radius: 9999px;
+  transition: all 0.2s ease;
+}
+
+.btn-pink:hover {
+  background-color: #C51162;
+  box-shadow: 0 8px 20px -4px rgba(225, 29, 116, 0.4);
+  transform: translateY(-1px);
+}
+
+/* Yellow Circular Play Button */
+.play-btn-yellow {
+  width: 3.25rem;
+  height: 3.25rem;
+  background-color: #FFB800;
+  color: #000000;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 25px rgba(255, 184, 0, 0.6);
+  transition: all 0.3s ease;
+}
+
+.play-btn-yellow:hover {
+  transform: scale(1.1);
+  background-color: #FFC727;
+  box-shadow: 0 12px 30px rgba(255, 184, 0, 0.8);
+}
+
+/* Membership Gradient Cards */
+.card-silver-gradient {
+  background: linear-gradient(135deg, #E6007E 0%, #FF5E97 100%);
+}
+
+.card-gold-gradient {
+  background: linear-gradient(135deg, #F5A623 0%, #FFD000 100%);
+}
+
+.card-platinum-gradient {
+  background: linear-gradient(135deg, #0052D4 0%, #4364F7 100%);
+}
+
+/* Category Soft Pastel Box */
+.cat-box {
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: all 0.25s ease;
+}
+
+.cat-box:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
+}
+
+/* Global Button & Spacing Safeguards (Prevents thin/flattened buttons) */
+.py-4\.5, .py-4-5 {
+  padding-top: 1.125rem !important;
+  padding-bottom: 1.125rem !important;
+}
+
+.px-4\.5, .px-4-5 {
+  padding-left: 1.125rem !important;
+  padding-right: 1.125rem !important;
+}
+
+button[type="submit"]:not(.inline-btn),
+a[class*="rounded-2xl"][class*="px-8"],
+a[class*="rounded-2xl"][class*="px-6"] {
+  min-height: 48px;
+  line-height: 1.25;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   ✨ ULTRA-SMOOTH SCROLLING & MODERN SLEEK SCROLLBAR
+   ========================================================================== */
+html {
+  scroll-behavior: smooth !important;
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #E11D74;
+}
+
+/* Scroll Progress Glow Bar at Top */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3.5px;
+  width: 0%;
+  background: linear-gradient(90deg, #E11D74, #FFB800, #E11D74);
+  background-size: 200% 100%;
+  animation: gradient-flow 3s linear infinite;
+  z-index: 99999;
+  box-shadow: 0 0 10px rgba(225, 29, 116, 0.6);
+  transition: width 0.1s ease-out;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   🎬 "LIVE WEBSITE" FLOATING & BREATHING KEYFRAME ANIMATIONS
+   ========================================================================== */
+
+/* 1. Gentle Levitating Float */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.5deg);
+  }
+}
+
+@keyframes floatSlowReverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(8px) rotate(-0.5deg);
+  }
+}
+
+.animate-float {
+  animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 6.5s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatSlowReverse 5.5s ease-in-out infinite;
+}
+
+/* 2. Soft Ambient Glow Pulse */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 116, 0.4), 0 10px 25px -5px rgba(225, 29, 116, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px 4px rgba(225, 29, 116, 0.6), 0 15px 35px -5px rgba(225, 29, 116, 0.45);
+  }
+}
+
+.glow-breathe {
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+
+@keyframes pulseGoldGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 184, 0, 0.4), 0 8px 20px rgba(255, 184, 0, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 18px 3px rgba(255, 184, 0, 0.7), 0 12px 28px rgba(255, 184, 0, 0.5);
+  }
+}
+
+.glow-gold-breathe {
+  animation: pulseGoldGlow 3.5s ease-in-out infinite;
+}
+
+/* 3. Shimmer Light Sweep on Cards */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-150%) skewX(-25deg);
+  }
+  100% {
+    transform: translateX(250%) skewX(-25deg);
+  }
+}
+
+.shimmer-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.25) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-150%) skewX(-25deg);
+  pointer-events: none;
+}
+
+.shimmer-card:hover::after {
+  animation: shimmer 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 4. Smooth Gradient Animation */
+@keyframes gradient-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-flow 6s ease infinite;
+}
+
+/* ==========================================================================
+   🚀 SCROLL-DRIVEN REVEAL ANIMATIONS (Zero-Lag Intersection Observer)
+   ========================================================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.reveal-left {
+  transform: translateX(-30px);
+}
+
+.reveal.reveal-right {
+  transform: translateX(30px);
+}
+
+.reveal.reveal-scale {
+  transform: scale(0.94);
+}
+
+.reveal.revealed {
+  opacity: 1;
+  transform: translateY(0) translateX(0) scale(1);
+}
+
+/* Stagger Delays for Grid Children */
+.stagger-1 { transition-delay: 0.08s; }
+.stagger-2 { transition-delay: 0.16s; }
+.stagger-3 { transition-delay: 0.24s; }
+.stagger-4 { transition-delay: 0.32s; }
+.stagger-5 { transition-delay: 0.40s; }
+.stagger-6 { transition-delay: 0.48s; }
+
+/* Interactive Card Elevation */
+.interactive-card {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
+}
+
+.interactive-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 35px -10px rgba(10, 17, 40, 0.09);
+}
+

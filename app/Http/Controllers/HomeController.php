@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Course;
+use App\Models\LiveClass;
+use App\Models\MicroJob;
+use App\Models\Testimonial;
+use App\Models\User;
+use App\Models\Notice;
+use App\Models\BlogPost;
+
+class HomeController extends Controller
+{
+    public function index()
+    {
+        $courses = Course::with('instructor')->get();
+
+        $activeLiveClass = LiveClass::where('is_live', true)
+            ->orWhere(function ($q) {
+                $q->where('start_at', '<=', now())
+                  ->where('end_at', '>=', now());
+            })
+            ->orderBy('start_at', 'asc')
+            ->first();
+
+        $upcomingLiveClasses = LiveClass::orderBy('is_live', 'desc')
+            ->orderBy('start_at', 'asc')
+            ->take(6)
+            ->get();
+
+        $recentNotices = Notice::orderBy('is_pinned', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->take(3)
+            ->get();
+
+        $testimonials = Testimonial::where('is_featured', true)->take(6)->get();
+
+        $instructors = User::whereIn('role', ['instructor', 'admin'])->take(5)->get();
+
+        $latestBlogPosts = BlogPost::where('is_published', true)
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->take(3)
+            ->get();
+
+        // Institutional Key Metrics
+        $stats = [
+            'total_students' => '2,850+',
+            'freelance_success' => '94.6%',
+            'agency_projects' => '180+',
+            'regional_batches' => '12+',
+        ];
+
+        return view('pages.home', compact(
+            'courses',
+            'activeLiveClass',
+            'upcomingLiveClasses',
+            'recentNotices',
+            'testimonials',
+            'instructors',
+            'stats',
+            'latestBlogPosts'
+        ));
+    }
+}

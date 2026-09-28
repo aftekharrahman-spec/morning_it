@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 80" class="w-full h-full">
+    <!-- bKash Origami Bird Mark -->
+    <g transform="translate(10, 10) scale(0.6)">
+        <polygon points="45,5 20,40 60,35" fill="#DF146E"/>
+        <polygon points="45,5 60,35 75,20" fill="#E2136E"/>
+        <polygon points="60,35 20,40 50,75" fill="#99144D"/>
+        <polygon points="60,35 50,75 85,55" fill="#C4165E"/>
+        <polygon points="75,20 60,35 85,55" fill="#DF146E"/>
+        <polygon points="75,20 85,55 98,40" fill="#E2136E"/>
+    </g>
+    <!-- bKash Text Wordmark -->
+    <text x="80" y="52" font-family="'Outfit', 'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="34" fill="#E2136E" letter-spacing="-1">bKash</text>
+</svg>

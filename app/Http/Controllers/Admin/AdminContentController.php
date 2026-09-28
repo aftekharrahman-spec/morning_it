@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\SiteSetting;
+use Illuminate\Support\Str;
+
+class AdminContentController extends Controller
+{
+    public function index(Request $request)
+    {
+        $tab = $request->get('tab', 'home');
+        $settings = SiteSetting::all()->pluck('value', 'key');
+
+        return view('admin.content.index', compact('tab', 'settings'));
+    }
+
+    public function update(Request $request)
+    {
+        $group = $request->input('group', 'general');
+
+        foreach ($request->except(['_token', 'group', 'tab']) as $key => $value) {
+            SiteSetting::set($key, $value, $group);
+        }
+
+        $tab = $request->input('tab', 'home');
+
+        return redirect()->route('admin.content.index', ['tab' => $tab])
+            ->with('success', 'Website content updated successfully! Changes are live across the site.');
+    }
+
+    public function toggleSection(Request $request)
+    {
+        $key = $request->input('section_key');
+        $group = $request->input('group', 'sections');
+
+        if (!$key) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'Invalid section key'], 400);
+            }
+            return back()->with('error', 'Invalid section key.');
+        }
+
+        $current = SiteSetting::get($key, '1');
+        $newStatus = ($current === '0' || $current === 0) ? '1' : '0';
+
+        if ($request->has('status')) {
+            $newStatus = $request->input('status') ? '1' : '0';
+        }
+
+        SiteSetting::set($key, $newStatus, $group);
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'key' => $key,
+                'status' => $newStatus,
+                'label' => $newStatus === '1' ? 'Active' : 'Hidden',
+                'message' => $newStatus === '1' ? 'Section activated on public website' : 'Section hidden from public website',
+            ]);
+        }
+
+        return back()->with('success', 'Section visibility updated successfully!');
+    }
+
+    public function visualSave(Request $request)
+    {
+        $data = $request->input('data', []);
+        $group = $request->input('group', 'visual_editor');
+
+        if (!is_array($data)) {
+            return response()->json(['success' => false, 'message' => 'Invalid payload format'], 400);
+        }
+
+        $savedCount = 0;
+        foreach ($data as $key => $value) {
+            if (!empty($key)) {
+                SiteSetting::set($key, $value, $group);
+                $savedCount++;
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "{$savedCount} changes saved successfully to live website!",
+            'saved_count' => $savedCount,
+        ]);
+    }
+
+    public function uploadMedia(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|max:20480', // 20MB max
+        ]);
+
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $extension = $file->getClientOriginalExtension();
+            $filename = 'media_' . time() . '_' . Str::random(8) . '.' . $extension;
+            
+            $destinationPath = public_path('uploads/cms');
+            if (!file_exists($destinationPath)) {
+                mkdir($destinationPath, 0777, true);
+            }
+
+            $file->move($destinationPath, $filename);
+            $url = '/uploads/cms/' . $filename;
+
+            return response()->json([
+                'success' => true,
+                'url' => $url,
+                'full_url' => asset('uploads/cms/' . $filename),
+                'filename' => $filename,
+                'message' => 'Media uploaded successfully!',
+            ]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
+    }
+}
