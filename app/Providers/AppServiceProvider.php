@@ -25,6 +25,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
 
+        // Enforce HTTPS scheme in production or when served behind SSL reverse proxies / Cloudflare
+        if ($this->app->environment('production') || request()->isSecure() || request()->header('X-Forwarded-Proto') === 'https') {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         // Dynamically override Mail configuration from SiteSetting if available
         try {
             if (Schema::hasTable('site_settings')) {

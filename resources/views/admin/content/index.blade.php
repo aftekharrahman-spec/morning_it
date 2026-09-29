@@ -1771,9 +1771,12 @@
                          { key: 'upwork', label: 'Upwork (মার্কেটপ্লেস)' },
                          { key: 'fiverr', label: 'Fiverr (মার্কেটপ্লেস)' },
                          { key: 'freelancer', label: 'Freelancer (মার্কেটপ্লেস)' },
-                         { key: 'meta', label: 'Meta (ফেসবুক / ইনস্টাগ্রাম)' },
+                         { key: 'guru', label: 'Guru.com (মার্কেটপ্লেস)' },
+                         { key: 'shutterstock', label: 'Shutterstock (স্টক ও ডিজাইন)' },
+                         { key: 'google', label: 'Google (সার্চ ও পার্টনার)' },
                          { key: 'google_ads', label: 'Google Ads (সার্চ ও ডিসপ্লে)' },
                          { key: 'youtube', label: 'YouTube (ভিডিও ও পার্টনার)' },
+                         { key: 'meta', label: 'Meta (ফেসবুক / ইনস্টাগ্রাম)' },
                          { key: 'linkedin', label: 'LinkedIn (প্রফেশনাল নেটওয়ার্ক)' },
                          { key: 'github', label: 'GitHub (ডেভেলপার প্ল্যাটফর্ম)' },
                          { key: 'envato', label: 'Envato / ThemeForest' },
@@ -1822,15 +1825,17 @@
                          }
                      },
                      resetDefaults() {
-                         if (confirm('সকল পার্টনার কি ডিফল্ট ৭টি মার্কেটপ্লেস ও প্ল্যাটফর্মে রিসেট করতে চান?')) {
+                         if (confirm('সকল পার্টনার কি ডিফল্ট মার্কেটপ্লেস ও প্ল্যাটফর্মে রিসেট করতে চান?')) {
                              this.partners = [
                                  { name: 'Mitlance', badge: 'Our Platform', badge_color: 'indigo', preset: 'mitlance', logo_url: '/images/mitlance-logo.png', url: 'https://mitlance.com' },
                                  { name: 'Upwork', badge: '', badge_color: 'emerald', preset: 'upwork', logo_url: '', url: 'https://www.upwork.com' },
                                  { name: 'fiverr.', badge: '', badge_color: 'emerald', preset: 'fiverr', logo_url: '', url: 'https://www.fiverr.com' },
                                  { name: 'Freelancer', badge: '', badge_color: 'cyan', preset: 'freelancer', logo_url: '', url: 'https://www.freelancer.com' },
-                                 { name: 'Meta', badge: '', badge_color: 'blue', preset: 'meta', logo_url: '', url: 'https://www.meta.com' },
-                                 { name: 'Google Ads', badge: '', badge_color: 'amber', preset: 'google_ads', logo_url: '', url: 'https://ads.google.com' },
-                                 { name: 'YouTube', badge: '', badge_color: 'red', preset: 'youtube', logo_url: '', url: 'https://www.youtube.com' }
+                                 { name: 'Guru', badge: '', badge_color: 'blue', preset: 'guru', logo_url: '', url: 'https://www.guru.com' },
+                                 { name: 'Shutterstock', badge: '', badge_color: 'red', preset: 'shutterstock', logo_url: '', url: 'https://www.shutterstock.com' },
+                                 { name: 'Google', badge: '', badge_color: 'amber', preset: 'google', logo_url: '', url: 'https://www.google.com' },
+                                 { name: 'YouTube', badge: '', badge_color: 'red', preset: 'youtube', logo_url: '', url: 'https://www.youtube.com' },
+                                 { name: 'Meta', badge: '', badge_color: 'blue', preset: 'meta', logo_url: '', url: 'https://www.meta.com' }
                              ];
                          }
                      },

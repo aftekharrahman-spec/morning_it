@@ -136,20 +136,28 @@ class SiteSettingSeeder extends Seeder
                     'url' => 'https://www.freelancer.com'
                 ],
                 [
-                    'name' => 'Meta',
+                    'name' => 'Guru',
                     'badge' => '',
                     'badge_color' => 'blue',
-                    'preset' => 'meta',
+                    'preset' => 'guru',
                     'logo_url' => '',
-                    'url' => 'https://www.meta.com'
+                    'url' => 'https://www.guru.com'
                 ],
                 [
-                    'name' => 'Google Ads',
+                    'name' => 'Shutterstock',
+                    'badge' => '',
+                    'badge_color' => 'red',
+                    'preset' => 'shutterstock',
+                    'logo_url' => '',
+                    'url' => 'https://www.shutterstock.com'
+                ],
+                [
+                    'name' => 'Google',
                     'badge' => '',
                     'badge_color' => 'amber',
-                    'preset' => 'google_ads',
+                    'preset' => 'google',
                     'logo_url' => '',
-                    'url' => 'https://ads.google.com'
+                    'url' => 'https://www.google.com'
                 ],
                 [
                     'name' => 'YouTube',
@@ -158,6 +166,14 @@ class SiteSettingSeeder extends Seeder
                     'preset' => 'youtube',
                     'logo_url' => '',
                     'url' => 'https://www.youtube.com'
+                ],
+                [
+                    'name' => 'Meta',
+                    'badge' => '',
+                    'badge_color' => 'blue',
+                    'preset' => 'meta',
+                    'logo_url' => '',
+                    'url' => 'https://www.meta.com'
                 ],
             ], JSON_UNESCAPED_UNICODE),
             'about_stat_1_number' => '2400+',
