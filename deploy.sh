@@ -232,7 +232,7 @@ fi
 # STEP 4: Composer Production Dependencies
 # ==============================================================================
 echo -e "${CLR_YELLOW}📦 Step 3/6: Installing/Verifying Composer packages...${CLR_RESET}"
-COMPOSER_MEMORY_LIMIT=-1 $COMPOSER_BIN install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+COMPOSER_MEMORY_LIMIT=-1 $COMPOSER_BIN install --no-dev --no-interaction --prefer-dist --optimize-autoloader --ignore-platform-reqs
 
 # ==============================================================================
 # STEP 5: Database Migrations
