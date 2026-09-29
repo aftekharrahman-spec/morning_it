@@ -202,7 +202,8 @@ if [ ! -d ".git" ]; then
 fi
 
 # Ensure remote URL is current
-git remote add origin "$REPO_URL" 2>/dev/null || git remote set-url origin "$REPO_URL"
+git remote remove origin 2>/dev/null || true
+git remote add origin "$REPO_URL"
 
 # ==============================================================================
 # STEP 2: Maintenance Mode Activation

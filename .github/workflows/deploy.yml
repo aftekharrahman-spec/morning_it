@@ -100,15 +100,20 @@ jobs:
 
             AUTH_REPO="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
 
-            git config --global --add safe.directory "$PWD" 2>/dev/null || true
+            # Remove stale Git locks if any exist
+            rm -f .git/index.lock .git/config.lock .git/refs/heads/*.lock 2>/dev/null || true
+
+            # Mark directory safe
+            git config --global --add safe.directory "$PWD" || true
 
             if [ ! -d ".git" ]; then
               echo "⚡ Initializing Git repository on Hostinger..."
               git init
-              git remote add origin "$AUTH_REPO"
-            else
-              git remote set-url origin "$AUTH_REPO" 2>/dev/null || git remote add origin "$AUTH_REPO"
             fi
+
+            echo "🔗 Configuring GitHub repository remote..."
+            git remote remove origin || true
+            git remote add origin "$AUTH_REPO"
 
             echo "📥 Syncing latest code from GitHub..."
             git fetch origin main
