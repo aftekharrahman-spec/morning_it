@@ -1,0 +1,109 @@
+name: 🔄 1-Click Hostinger Rollback Engine
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_commit:
+        description: 'Git Commit Hash or Reference to Rollback to (e.g. HEAD~1, or a specific commit SHA)'
+        required: true
+        default: 'HEAD~1'
+      rollback_migrations:
+        description: 'Rollback 1 batch of Database Migrations (php artisan migrate:rollback --step=1)?'
+        required: true
+        type: boolean
+        default: false
+
+concurrency:
+  group: hostinger-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  manual_rollback:
+    name: 🔄 Rollback to Previous Version on Hostinger
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 🛡️ Pre-Flight Verification
+        run: |
+          echo "================================================================="
+          echo "🚨 INITIATING MANUAL ROLLBACK FOR HOSTINGER PRODUCTION"
+          echo "🎯 Target Commit:      ${{ github.event.inputs.target_commit }}"
+          echo "🗄️ Rollback Migration: ${{ github.event.inputs.rollback_migrations }}"
+          echo "👤 Initiated by:       ${{ github.actor }}"
+          echo "================================================================="
+
+      - name: 🔄 Execute Rollback via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.HOSTINGER_SSH_HOST }}
+          username: ${{ secrets.HOSTINGER_SSH_USER }}
+          key: ${{ secrets.HOSTINGER_SSH_KEY }}
+          port: ${{ secrets.HOSTINGER_SSH_PORT || 65002 }}
+          passphrase: ${{ secrets.HOSTINGER_SSH_PASSPHRASE || '' }}
+          password: ${{ secrets.HOSTINGER_SSH_PASSWORD || '' }}
+          script_stop: true
+          command_timeout: 10m
+          script: |
+            set -e
+            TARGET_DIR="${{ secrets.HOSTINGER_TARGET_DIR || 'domains/morningit.org/public_html' }}"
+            
+            if [ ! -d "$TARGET_DIR" ]; then
+              if [ -d "$HOME/$TARGET_DIR" ]; then
+                TARGET_DIR="$HOME/$TARGET_DIR"
+              elif [ -d "public_html" ]; then
+                TARGET_DIR="public_html"
+              fi
+            fi
+            
+            cd "$TARGET_DIR"
+            
+            # Auto-detect PHP Binary
+            PHP_BIN=""
+            for candidate in php /usr/bin/php8.3 /usr/bin/php8.2 /opt/alt/php83/usr/bin/php /opt/alt/php82/usr/bin/php /usr/local/bin/ea-php82 /usr/local/bin/php; do
+                if command -v "$candidate" >/dev/null 2>&1; then
+                    ver=$("$candidate" -r 'echo PHP_VERSION_ID;' 2>/dev/null || echo 0)
+                    if [ "$ver" -ge 80200 ]; then
+                        PHP_BIN="$candidate"
+                        break
+                    fi
+                fi
+            done
+            if [ -z "$PHP_BIN" ]; then PHP_BIN="php"; fi
+
+            echo "⏳ Enabling Maintenance Mode..."
+            $PHP_BIN artisan down --retry=60 || true
+
+            # 1. Rollback Migration if requested
+            if [ "${{ github.event.inputs.rollback_migrations }}" = "true" ]; then
+                echo "🗄️ Rolling back 1 database migration batch..."
+                $PHP_BIN artisan migrate:rollback --step=1 --force || echo "No migrations to roll back or rollback error"
+            fi
+
+            # 2. Reset Code to target commit
+            TARGET="${{ github.event.inputs.target_commit }}"
+            echo "↩️ Resetting code to $TARGET..."
+            git reset --hard "$TARGET"
+
+            # 3. Clear and Rebuild Laravel Caches
+            echo "⚡ Clearing and rebuilding caches..."
+            $PHP_BIN artisan optimize:clear
+            $PHP_BIN artisan config:cache
+            $PHP_BIN artisan route:cache
+            $PHP_BIN artisan view:cache
+
+            # 4. Bring Site UP
+            echo "🔓 Bringing application back online..."
+            $PHP_BIN artisan up
+
+            echo "================================================================="
+            echo "✅ ROLLBACK COMPLETE! Active Version: $(git rev-parse --short HEAD)"
+            echo "🌐 Site is LIVE: https://morningit.org"
+            echo "================================================================="
+
+      - name: 📋 Rollback Step Summary
+        if: always()
+        run: |
+          echo "### 🔄 Rollback Finished" >> $GITHUB_STEP_SUMMARY
+          echo "- **Target:** \`${{ github.event.inputs.target_commit }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Database Rollback:** \`${{ github.event.inputs.rollback_migrations }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Status:** ${{ job.status }}" >> $GITHUB_STEP_SUMMARY

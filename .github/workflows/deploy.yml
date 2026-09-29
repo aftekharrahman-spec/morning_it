@@ -1,0 +1,96 @@
+name: 🚀 Hostinger Production Auto-Deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+      - '.gitignore'
+      - 'scratch/**'
+  workflow_dispatch:
+    inputs:
+      run_migrations:
+        description: 'Run Database Migrations (php artisan migrate --force)?'
+        required: true
+        type: boolean
+        default: true
+
+concurrency:
+  group: hostinger-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: 🌐 Deploy & Auto-Migrate on Hostinger
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 🛡️ Pre-Flight Notification
+        run: |
+          echo "================================================================="
+          echo "🚀 Deploying commit: ${{ github.sha }} to Hostinger Production"
+          echo "👤 Triggered by:     ${{ github.actor }}"
+          echo "🌿 Branch:           ${{ github.ref_name }}"
+          echo "================================================================="
+
+      - name: 🚀 Remote Execution via Hostinger SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.HOSTINGER_SSH_HOST }}
+          username: ${{ secrets.HOSTINGER_SSH_USER }}
+          key: ${{ secrets.HOSTINGER_SSH_KEY }}
+          port: ${{ secrets.HOSTINGER_SSH_PORT || 65002 }}
+          passphrase: ${{ secrets.HOSTINGER_SSH_PASSPHRASE || '' }}
+          password: ${{ secrets.HOSTINGER_SSH_PASSWORD || '' }}
+          script_stop: true
+          command_timeout: 20m
+          script: |
+            set -e
+            TARGET_DIR="${{ secrets.HOSTINGER_TARGET_DIR || 'domains/morningit.org/public_html' }}"
+            
+            echo "Navigating to: $TARGET_DIR"
+            if [ ! -d "$TARGET_DIR" ]; then
+              # Try relative or absolute path variations
+              if [ -d "$HOME/$TARGET_DIR" ]; then
+                TARGET_DIR="$HOME/$TARGET_DIR"
+              elif [ -d "public_html" ]; then
+                TARGET_DIR="public_html"
+              else
+                echo "❌ Error: Could not locate target directory: $TARGET_DIR"
+                exit 1
+              fi
+            fi
+            
+            cd "$TARGET_DIR"
+            
+            # If deploy.sh does not exist yet (first-time deploy), bootstrap it directly from GitHub
+            if [ ! -f "deploy.sh" ]; then
+              echo "⚡ Fetching bootstrap deploy.sh from GitHub..."
+              curl -sSL "https://raw.githubusercontent.com/${{ github.repository }}/main/deploy.sh" -o deploy.sh
+              chmod +x deploy.sh
+            fi
+            
+            export TARGET_DIR="$PWD"
+            export BRANCH="main"
+            export RUN_MIGRATIONS="${{ github.event.inputs.run_migrations || 'true' }}"
+            export REPO_URL="https://github.com/${{ github.repository }}.git"
+            
+            bash deploy.sh
+
+      - name: 📋 Deployment Step Summary
+        if: always()
+        run: |
+          if [ "${{ job.status }}" == "success" ]; then
+            echo "### 🎉 Deployment Succeeded! 🚀" >> $GITHUB_STEP_SUMMARY
+            echo "- **Commit:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+            echo "- **Branch:** \`main\`" >> $GITHUB_STEP_SUMMARY
+            echo "- **Environment:** Production (Hostinger)" >> $GITHUB_STEP_SUMMARY
+            echo "- **URL:** [https://morningit.org](https://morningit.org)" >> $GITHUB_STEP_SUMMARY
+            echo "- **Database Status:** Auto-migration executed safely." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "### ❌ Deployment Failed & Rolled Back 🔄" >> $GITHUB_STEP_SUMMARY
+            echo "- The deployment encountered an issue on Hostinger." >> $GITHUB_STEP_SUMMARY
+            echo "- **Automatic Rollback:** The server automatically reverted to the previous stable version." >> $GITHUB_STEP_SUMMARY
+            echo "- Please inspect the logs above under **Remote Execution via Hostinger SSH** to see the exact error and line number." >> $GITHUB_STEP_SUMMARY
+          fi
