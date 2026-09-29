@@ -16,6 +16,9 @@ on:
         type: boolean
         default: true
 
+permissions:
+  contents: read
+
 concurrency:
   group: hostinger-production-deploy
   cancel-in-progress: false
@@ -101,17 +104,32 @@ jobs:
             
             cd "$TARGET_DIR"
             
-            # If deploy.sh does not exist yet (first-time deploy), bootstrap it directly from GitHub
-            if [ ! -f "deploy.sh" ]; then
-              echo "⚡ Fetching bootstrap deploy.sh from GitHub..."
-              curl -sSL "https://raw.githubusercontent.com/${{ github.repository }}/main/deploy.sh" -o deploy.sh
-              chmod +x deploy.sh
+            # Remove any corrupted deploy.sh file from earlier curl 404
+            if [ -f "deploy.sh" ] && grep -q "404" deploy.sh 2>/dev/null; then
+              echo "🧹 Purging corrupted deploy.sh..."
+              rm -f deploy.sh
             fi
+
+            # Authenticate Git with temporary GitHub Actions token
+            AUTH_REPO="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+
+            if [ ! -d ".git" ]; then
+              echo "⚡ Initializing Git repository on Hostinger..."
+              git init
+              git remote add origin "$AUTH_REPO"
+            else
+              git remote set-url origin "$AUTH_REPO"
+            fi
+
+            echo "📥 Syncing latest code and deployment engine from GitHub..."
+            git fetch origin main
+            git checkout -f -B main origin/main
+            chmod +x deploy.sh
             
             export TARGET_DIR="$PWD"
             export BRANCH="main"
             export RUN_MIGRATIONS="${{ github.event.inputs.run_migrations || 'true' }}"
-            export REPO_URL="https://github.com/${{ github.repository }}.git"
+            export REPO_URL="$AUTH_REPO"
             
             bash deploy.sh
 
