@@ -32,20 +32,51 @@ jobs:
           echo "👤 Initiated by:       ${{ github.actor }}"
           echo "================================================================="
 
+      - name: 🧹 Sanitize SSH Configuration
+        id: ssh_config
+        run: |
+          RAW_PORT="${{ secrets.HOSTINGER_SSH_PORT }}"
+          CLEAN_PORT=$(echo "$RAW_PORT" | tr -cd '0-9')
+          if [ -z "$CLEAN_PORT" ]; then
+            CLEAN_PORT="65002"
+          fi
+          echo "port=$CLEAN_PORT" >> $GITHUB_OUTPUT
+
+          RAW_HOST="${{ secrets.HOSTINGER_SSH_HOST }}"
+          CLEAN_HOST=$(echo "$RAW_HOST" | tr -d '[:space:]')
+          if [ -z "$CLEAN_HOST" ]; then
+            CLEAN_HOST="82.180.172.251"
+          fi
+          echo "host=$CLEAN_HOST" >> $GITHUB_OUTPUT
+
+          RAW_USER="${{ secrets.HOSTINGER_SSH_USER }}"
+          CLEAN_USER=$(echo "$RAW_USER" | tr -d '[:space:]')
+          if [ -z "$CLEAN_USER" ]; then
+            CLEAN_USER="u388444897"
+          fi
+          echo "user=$CLEAN_USER" >> $GITHUB_OUTPUT
+
+          RAW_DIR="${{ secrets.HOSTINGER_TARGET_DIR }}"
+          CLEAN_DIR=$(echo "$RAW_DIR" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+          if [ -z "$CLEAN_DIR" ]; then
+            CLEAN_DIR="domains/morningit.org/public_html"
+          fi
+          echo "target_dir=$CLEAN_DIR" >> $GITHUB_OUTPUT
+
       - name: 🔄 Execute Rollback via SSH
         uses: appleboy/ssh-action@v1.2.0
         with:
-          host: ${{ secrets.HOSTINGER_SSH_HOST }}
-          username: ${{ secrets.HOSTINGER_SSH_USER }}
+          host: ${{ steps.ssh_config.outputs.host }}
+          username: ${{ steps.ssh_config.outputs.user }}
           key: ${{ secrets.HOSTINGER_SSH_KEY }}
-          port: ${{ secrets.HOSTINGER_SSH_PORT || 65002 }}
+          port: ${{ steps.ssh_config.outputs.port }}
           passphrase: ${{ secrets.HOSTINGER_SSH_PASSPHRASE || '' }}
           password: ${{ secrets.HOSTINGER_SSH_PASSWORD || '' }}
           script_stop: true
           command_timeout: 10m
           script: |
             set -e
-            TARGET_DIR="${{ secrets.HOSTINGER_TARGET_DIR || 'domains/morningit.org/public_html' }}"
+            TARGET_DIR="${{ steps.ssh_config.outputs.target_dir }}"
             
             if [ ! -d "$TARGET_DIR" ]; then
               if [ -d "$HOME/$TARGET_DIR" ]; then
