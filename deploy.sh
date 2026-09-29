@@ -46,6 +46,77 @@ cd "$TARGET_DIR" || {
     exit 1
 }
 
+# Purge stale compiled bootstrap caches from earlier manual uploads (e.g. SQLite config)
+rm -f bootstrap/cache/config.php bootstrap/cache/routes-v7.php bootstrap/cache/services.php bootstrap/cache/packages.php 2>/dev/null || true
+
+# Ensure production .env exists and is configured for Hostinger MySQL
+if [ ! -f ".env" ]; then
+    echo -e "${CLR_YELLOW}📄 Initializing production .env with Hostinger MySQL configuration...${CLR_RESET}"
+    cat << 'EOF' > .env
+APP_NAME="Morning-IT"
+APP_ENV=production
+APP_KEY=base64:+oCycvnjpVCImAaEfrYtWyNjm0HCDx6UQmhdgBBN3Nw=
+APP_DEBUG=false
+APP_TIMEZONE=Asia/Dhaka
+APP_URL=https://morningit.org
+
+APP_LOCALE=bn
+APP_FALLBACK_LOCALE=en
+APP_FAKER_LOCALE=en_US
+
+APP_MAINTENANCE_DRIVER=file
+BCRYPT_ROUNDS=12
+
+LOG_CHANNEL=stack
+LOG_STACK=single
+LOG_LEVEL=error
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=u388444897_morning
+DB_USERNAME=u388444897_morning
+DB_PASSWORD="u388444897_morninG"
+
+SESSION_DRIVER=file
+SESSION_LIFETIME=120
+SESSION_ENCRYPT=false
+SESSION_PATH=/
+SESSION_DOMAIN=null
+
+BROADCAST_CONNECTION=log
+FILESYSTEM_DISK=public
+QUEUE_CONNECTION=sync
+
+UDDOKTAPAY_API_KEY=Prm5ML9MwsGIYRYyuv0aHDdC5Aw0ktTEGale3qR7
+UDDOKTAPAY_PAYMENT_DOMAIN=https://mitlanceorg.paymently.io
+UDDOKTAPAY_API_URL=https://mitlanceorg.paymently.io/api
+UDDOKTAPAY_SANDBOX=false
+
+MAIL_MAILER=smtp
+MAIL_HOST=smtp-relay.brevo.com
+MAIL_PORT=587
+MAIL_USERNAME=b75ed7001@smtp-brevo.com
+MAIL_PASSWORD=bskDbwdDmMw8avw
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=b75ed7001@smtp-brevo.com
+MAIL_FROM_NAME="Morning-IT"
+EOF
+else
+    # If .env contains sqlite on Hostinger, switch it to MySQL
+    if grep -q "DB_CONNECTION=sqlite" .env 2>/dev/null; then
+        echo -e "${CLR_YELLOW}⚠️ Switching stale DB_CONNECTION=sqlite to MySQL in .env...${CLR_RESET}"
+        sed -i 's/DB_CONNECTION=sqlite/DB_CONNECTION=mysql/g' .env
+        sed -i 's/DB_DATABASE=database\/database.sqlite/DB_DATABASE=u388444897_morning/g' .env
+        if ! grep -q "DB_USERNAME=" .env; then
+            echo "DB_HOST=127.0.0.1" >> .env
+            echo "DB_PORT=3306" >> .env
+            echo "DB_USERNAME=u388444897_morning" >> .env
+            echo 'DB_PASSWORD="u388444897_morninG"' >> .env
+        fi
+    fi
+fi
+
 # Preserve .env file
 if [ -f ".env" ]; then
     cp .env .env.pre_deploy_backup
