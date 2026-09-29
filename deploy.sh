@@ -300,6 +300,11 @@ if [ -f ".env.pre_deploy_backup" ]; then
     cp .env.pre_deploy_backup .env
 fi
 
+# Safeguard: Ensure .env strictly uses MySQL (never SQLite on production)
+sed -i 's/DB_CONNECTION=sqlite/DB_CONNECTION=mysql/g' .env 2>/dev/null || true
+sed -i 's/DB_DATABASE=database\/database.sqlite/DB_DATABASE=u388444897_morning/g' .env 2>/dev/null || true
+rm -f bootstrap/cache/*.php 2>/dev/null || true
+
 # ==============================================================================
 # STEP 4: Composer Production Dependencies
 # ==============================================================================

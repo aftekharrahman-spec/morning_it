@@ -119,6 +119,7 @@ jobs:
             git fetch origin main
             git checkout -f -B main origin/main
             chmod +x deploy.sh
+            rm -f bootstrap/cache/*.php 2>/dev/null || true
 
             export TARGET_DIR="$PWD"
             export BRANCH="main"
