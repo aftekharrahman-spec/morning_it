@@ -86,51 +86,41 @@ jobs:
           script_stop: true
           command_timeout: 20m
           script: |
-            set -e
             TARGET_DIR="${{ steps.ssh_config.outputs.target_dir }}"
-            
             echo "Navigating to: $TARGET_DIR"
-            if [ ! -d "$TARGET_DIR" ]; then
-              # Try relative or absolute path variations
-              if [ -d "$HOME/$TARGET_DIR" ]; then
-                TARGET_DIR="$HOME/$TARGET_DIR"
-              elif [ -d "public_html" ]; then
-                TARGET_DIR="public_html"
-              else
-                echo "❌ Error: Could not locate target directory: $TARGET_DIR"
-                exit 1
-              fi
-            fi
-            
-            cd "$TARGET_DIR"
-            
-            # Remove any corrupted deploy.sh file from earlier curl 404
-            if [ -f "deploy.sh" ] && grep -q "404" deploy.sh 2>/dev/null; then
-              echo "🧹 Purging corrupted deploy.sh..."
-              rm -f deploy.sh
+
+            if [ -d "$HOME/$TARGET_DIR" ]; then
+              TARGET_DIR="$HOME/$TARGET_DIR"
+            elif [ -d "public_html" ]; then
+              TARGET_DIR="public_html"
             fi
 
-            # Authenticate Git with temporary GitHub Actions token
+            cd "$TARGET_DIR" || { echo "❌ Directory $TARGET_DIR not found"; exit 1; }
+            echo "📂 Working directory: $PWD"
+
             AUTH_REPO="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+
+            git config --global --add safe.directory "$PWD" 2>/dev/null || true
 
             if [ ! -d ".git" ]; then
               echo "⚡ Initializing Git repository on Hostinger..."
               git init
               git remote add origin "$AUTH_REPO"
             else
-              git remote set-url origin "$AUTH_REPO"
+              git remote set-url origin "$AUTH_REPO" 2>/dev/null || git remote add origin "$AUTH_REPO"
             fi
 
-            echo "📥 Syncing latest code and deployment engine from GitHub..."
+            echo "📥 Syncing latest code from GitHub..."
             git fetch origin main
             git checkout -f -B main origin/main
             chmod +x deploy.sh
-            
+
             export TARGET_DIR="$PWD"
             export BRANCH="main"
             export RUN_MIGRATIONS="${{ github.event.inputs.run_migrations || 'true' }}"
             export REPO_URL="$AUTH_REPO"
-            
+
+            echo "🚀 Launching Morning-IT Deployment Engine..."
             bash deploy.sh
 
       - name: 📋 Deployment Step Summary
