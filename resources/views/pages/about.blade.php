@@ -314,10 +314,415 @@
 </section>
 @endif
 
-<!-- 6. "Subscribe Our Newsletter" (Golden Card matching whole site) -->
+<!-- 6. Comprehensive FAQ & Knowledge Guide Section (সাধারণ জিজ্ঞাসা ও উত্তর) -->
+@php
+    $faqEnabled = \App\Models\SiteSetting::get('about_faq_enabled', '1') !== '0';
+    $faqs = [
+        [
+            'id' => 1,
+            'num' => '০১',
+            'category' => 'general',
+            'category_name' => 'পরিচিতি ও সাধারণ',
+            'question' => 'MorningIT কী?',
+            'answer' => 'MorningIT একটি আইটি ট্রেনিং ও ডিজিটাল সার্ভিস প্রদানের বিশ্বস্ত প্রতিষ্ঠান, যেখানে বিভিন্ন বিষয়ে বা সেক্টরে দক্ষতা উন্নয়নের মাধ্যমে ফ্রিল্যান্সিং এবং চাকুরীর জন্য উপযুক্ত করে গড়েতোলা হয়, সেইসাথে ওয়েব ডেভেলপমেন্ট, অ্যাপ ডেভেলপমেন্ট, ডিজিটাল মার্কেটিং এবং গ্রাফিক্স ডিজাইন, লোকাল ও ইন্টারন্যাশনাল ব্র্যান্ডিং, ভিডিও এডিটিং, যেকোন প্রচারনার জন্য অডিও বা ভয়েস রেকর্ডিং এর মত প্রায় সকল ডিজিটাল সেবা প্রদান করা হয়।',
+            'note' => null,
+        ],
+        [
+            'id' => 2,
+            'num' => '০২',
+            'category' => 'services',
+            'category_name' => 'ডিজিটাল সেবা',
+            'question' => 'MorningIT কী কী সেবা প্রদান করে?',
+            'answer' => 'আমরা গ্রাফিক ডিজাইন, ওয়েবসাইট ডিজাইন ও ডেভেলপমেন্ট, মোবাইল অ্যাপ ডেভেলপমেন্ট, ডিজিটাল মার্কেটিং, SEO, সোশ্যাল মিডিয়া ম্যানেজমেন্ট, ভিডিও এডিটিং এবং আইটি প্রশিক্ষণ সেবা প্রদান করি।',
+            'note' => null,
+        ],
+        [
+            'id' => 3,
+            'num' => '০৩',
+            'category' => 'courses',
+            'category_name' => 'কোর্স ও প্রশিক্ষণ',
+            'question' => 'MorningIT-এর ট্রেনিং কোর্সগুলো কার জন্য?',
+            'answer' => 'আমাদের কোর্সগুলো শিক্ষার্থী, চাকরিপ্রার্থী, চাকুরিজীবী, ফ্রিল্যান্সার, গৃহিনী, অবসর প্রাপ্ত শিক্ষক ও অন্যান্য শ্রেণী পেশার মানুষ, আধা শিক্ষিত বা অল্প শিক্ষিত ব্যক্তি, উদ্যোক্তা এবং ডিজিটাল স্কিল অর্জনে আগ্রহী সকলের জন্য উপযোগী।',
+            'note' => null,
+        ],
+        [
+            'id' => 4,
+            'num' => '০৪',
+            'category' => 'courses',
+            'category_name' => 'কোর্স ও প্রশিক্ষণ',
+            'question' => 'নতুনরা কি MorningIT-এর কোর্সে ভর্তি হতে পারবে?',
+            'answer' => 'হ্যাঁ। আমাদের যে কোন কোর্সই শুরু করার পূর্বে 1st সপ্তাহে প্রত্যেকটা Skill এর উপর রিসার্চকরা, তার অতীত, বর্তমান, ভবিষ্যৎ নিয়ে আলোচনা বা কনসালটেন্সি করানো হয়। যেখানে একজন শিক্ষার্থী জানতে পারে একটা বিষয়ে দক্ষতা অর্জনের পর সেটা দিয়ে কোন কোন মার্কেটপ্লেসে কিভাবে কাজ করতে পারবে, জবের কোন সেক্টরে আবেদন করতে পারবে, ভবিষ্যৎ Ai এর সাথে কম্বিনেশনের মাধ্যমে নিজেকে যোগ্যতার আরও উচ্চ শিখরে নিয়ে যেতে পারবে সকল কিছু।',
+            'note' => null,
+        ],
+        [
+            'id' => 5,
+            'num' => '০৫',
+            'category' => 'courses',
+            'category_name' => 'কোর্স ও প্রশিক্ষণ',
+            'question' => 'MorningIT-এ কোন কোন আইটি কোর্স বা Skill শেখানো হয়?',
+            'answer' => 'গ্রাফিক ডিজাইন, ওয়েব ডিজাইন-ডেভেলপমেন্ট, ডিজিটাল মার্কেটিং, ভিডিও এডিটিং, UI/UX ডিজাইন, ফ্রিল্যান্সিং এবং অন্যান্য প্রযুক্তি-ভিত্তিক কোর্স শেখানো হয়।',
+            'note' => null,
+        ],
+        [
+            'id' => 6,
+            'num' => '০৬',
+            'category' => 'courses',
+            'category_name' => 'কোর্স ও প্রশিক্ষণ',
+            'question' => 'MorningIT-এর কোর্সগুলো কি অনলাইন?',
+            'answer' => 'হ্যাঁ। অনলাইন ক্লাসের মাধ্যমে দেশের যেকোনো স্থান থেকে অংশগ্রহণ করা যায়।',
+            'note' => 'তবে অফলাইন ক্লাশেরও ব্যবস্থা আছে।',
+        ],
+        [
+            'id' => 7,
+            'num' => '০৭',
+            'category' => 'courses',
+            'category_name' => 'কোর্স ও প্রশিক্ষণ',
+            'question' => 'কোর্স শেষে কি সার্টিফিকেট দেওয়া হয়?',
+            'answer' => 'না। কোন শিক্ষা সার্টিফিকেট দেওয়া হয় না, তবে বাস্তব কাজের অভিজ্ঞতার ভিত্তিতে একটা অভিজ্ঞতার সনদ প্রদান করা হয়।',
+            'note' => null,
+        ],
+        [
+            'id' => 8,
+            'num' => '০৮',
+            'category' => 'courses',
+            'category_name' => 'কোর্স ও প্রশিক্ষণ',
+            'question' => 'MorningIT কি ফ্রিল্যান্সিং শেখায়?',
+            'answer' => 'হ্যাঁ। শুধু স্কিল নয়, ফ্রিল্যান্সিং মার্কেটপ্লেসে কাজ পাওয়া, প্রোফাইল তৈরি এবং ক্লায়েন্ট কমিউনিকেশন ও ম্যানেজমেন্ট সম্পর্কেও গাইডলাইন দেওয়ার পাশাপাশি সরাসরি যে কোন সমস্যায় সহযোগিতার ব্যাবস্থা আমরা রেখেছি।',
+            'note' => null,
+        ],
+        [
+            'id' => 9,
+            'num' => '০৯',
+            'category' => 'courses',
+            'category_name' => 'কোর্স ও প্রশিক্ষণ',
+            'question' => 'MorningIT থেকে শেখার পর কি অনলাইনে আয় করা সম্ভব?',
+            'answer' => 'অবশ্যই! সঠিকভাবে স্কিল অর্জন এবং নিয়মিত অনুশীলনের মাধ্যমে সকল শিক্ষার্থীই ফ্রিল্যান্সিং ও রিমোট জবের সুযোগ তৈরি করতে সক্ষম হয়।',
+            'note' => null,
+        ],
+        [
+            'id' => 10,
+            'num' => '১০',
+            'category' => 'courses',
+            'category_name' => 'কোর্স ও প্রশিক্ষণ',
+            'question' => 'MorningIT-এর প্রশিক্ষকদের অভিজ্ঞতা কেমন?',
+            'answer' => 'আমাদের প্রশিক্ষকরা বাস্তব প্রজেক্টে কাজের সাথে সরাসরি যুক্ত এবং দীর্ঘ অভিজ্ঞতা সম্পন্ন এবং ইন্ডাস্ট্রি-রিলেটেড জ্ঞানসম্পন্ন।',
+            'note' => null,
+        ],
+        [
+            'id' => 11,
+            'num' => '১১',
+            'category' => 'services',
+            'category_name' => 'ডিজিটাল সেবা',
+            'question' => 'MorningIT কী ধরনের ওয়েবসাইট বা অ্যাপ্লিকেশন তৈরি করে?',
+            'answer' => 'ব্যবসায়িক ওয়েবসাইট, ই-কমার্স ওয়েবসাইট, হসপিটাল ম্যানেজমেন্ট, পোর্টফোলিও ওয়েবসাইট, নিউজ পোর্টাল, শিক্ষা প্রতিষ্ঠানভিত্তিক ওয়েবসাইট এবং কাস্টম ওয়েব অ্যাপ্লিকেশন তৈরি করা হয়।',
+            'note' => null,
+        ],
+        [
+            'id' => 12,
+            'num' => '১২',
+            'category' => 'services',
+            'category_name' => 'ডিজিটাল সেবা',
+            'question' => 'একটি ওয়েবসাইট তৈরি করতে কত সময় লাগে?',
+            'answer' => 'প্রজেক্টের ও ব্যবসার জটিলতা এবং আপনার চাহিদা অনুযায়ী সাধারণত কয়েক দিন থেকে কয়েক সপ্তাহ সময় লাগতে পারে।',
+            'note' => null,
+        ],
+        [
+            'id' => 13,
+            'num' => '১৩',
+            'category' => 'services',
+            'category_name' => 'ডিজিটাল সেবা',
+            'question' => 'MorningIT কি ডোমেইন ও হোস্টিং সাপোর্ট দেয়?',
+            'answer' => 'হ্যাঁ। প্রয়োজনে ডোমেইন, হোস্টিং এবং ওয়েবসাইট সেটআপ সংক্রান্ত সহায়তা প্রদান করা হয়।',
+            'note' => 'ডোমেইন বা হোস্টিং বিক্রি করে না, শুধু সেটআপ করতে সহায়তা করে।',
+        ],
+        [
+            'id' => 14,
+            'num' => '১৪',
+            'category' => 'services',
+            'category_name' => 'ডিজিটাল সেবা',
+            'question' => 'MorningIT কি মোবাইল অ্যাপ ডেভেলপমেন্ট করে?',
+            'answer' => 'হ্যাঁ। Android ও iOS প্ল্যাটফর্মের জন্য কাস্টম মোবাইল অ্যাপ ডেভেলপমেন্ট সেবা প্রদান করা হয়।',
+            'note' => null,
+        ],
+        [
+            'id' => 15,
+            'num' => '১৫',
+            'category' => 'services',
+            'category_name' => 'ডিজিটাল সেবা',
+            'question' => 'অ্যাপ ডেভেলপমেন্টের আগে কীভাবে পরামর্শ নিতে পারি?',
+            'answer' => 'আপনার প্রজেক্টের ধারণা আমাদের সাথে সরাসরি অফিসে এসে বা অনলাইনে গ্রুপ কলে এক্সপার্টদের সাথে শেয়ার করলে আমরা প্রয়োজনীয় ফিচার, বাজেট এবং সময়সীমা সম্পর্কে পরামর্শ দিতে পারি।',
+            'note' => null,
+        ],
+        [
+            'id' => 16,
+            'num' => '১৬',
+            'category' => 'marketing',
+            'category_name' => 'মার্কেটিং ও এসইও',
+            'question' => 'MorningIT কি ডিজিটাল মার্কেটিং সেবা দেয়?',
+            'answer' => 'হ্যাঁ। Facebook Marketing, Google Ads, SEO, GEO, Content Marketing এবং Social Media Management সেবা প্রদান করা হয়।',
+            'note' => null,
+        ],
+        [
+            'id' => 17,
+            'num' => '১৭',
+            'category' => 'marketing',
+            'category_name' => 'মার্কেটিং ও এসইও',
+            'question' => 'SEO কী এবং এটি কেন গুরুত্বপূর্ণ?',
+            'answer' => 'SEO (Search Engine Optimization) একটি প্রক্রিয়া যা আপনার ওয়েবসাইটকে Google ও অন্যান্য সার্চ ইঞ্জিনে ভালো অবস্থানে আনতে সহায়তা করে।',
+            'note' => null,
+        ],
+        [
+            'id' => 18,
+            'num' => '১৮',
+            'category' => 'marketing',
+            'category_name' => 'মার্কেটিং ও এসইও',
+            'question' => 'MorningIT কি ছোট ব্যবসার জন্য ডিজিটাল সলিউশন দেয়?',
+            'answer' => 'হ্যাঁ। স্টার্টআপ, SME এবং স্থানীয় ব্যবসার জন্য কাস্টমাইজড ডিজিটাল সলিউশন প্রদান করা হয়।',
+            'note' => null,
+        ],
+        [
+            'id' => 19,
+            'num' => '১৯',
+            'category' => 'general',
+            'category_name' => 'পরিচিতি ও সাধারণ',
+            'question' => 'MorningIT-এর সাথে কাজ শুরু করতে কী করতে হবে?',
+            'answer' => 'ওয়েবসাইটের যোগাযোগ ফর্ম পূরণ করুন অথবা সরাসরি আমাদের সাথে যোগাযোগ করে আপনার প্রয়োজনীয়তা জানাতে পারেন।',
+            'note' => null,
+        ],
+        [
+            'id' => 20,
+            'num' => '২০',
+            'category' => 'general',
+            'category_name' => 'পরিচিতি ও সাধারণ',
+            'question' => 'কেন MorningIT বেছে নেব?',
+            'answer' => 'অভিজ্ঞ টিম, বাস্তবমুখী প্রশিক্ষণ, সরাসরি ক্লায়েন্টের কাজ চলমান অবস্থায় পাশে বসে বা অনলাইনে দেখে শিখার সুযোগ, মানসম্মত সেবা, ক্লায়েন্ট সাপোর্ট এবং দীর্ঘমেয়াদী ডিজিটাল গ্রোথের প্রতি আমাদের প্রতিশ্রুতিই আমাদের আলাদা করে।',
+            'note' => null,
+        ],
+    ];
+@endphp
+@if($faqEnabled || $isBuilderAdmin)
+<section data-section-id="about_faq" data-section-name="6. FAQ & Knowledge Guide" data-section-key="about_faq_enabled" 
+         class="py-20 md:py-24 bg-gradient-to-b from-[#F8FAFC] via-white to-[#F8FAFC] border-b border-slate-200/80 relative overflow-hidden {{ !$faqEnabled ? 'cms-hidden' : '' }}"
+         x-data="{
+             activeAccordion: 1,
+             selectedCategory: 'all',
+             searchQuery: '',
+             toggle(id) {
+                 this.activeAccordion = this.activeAccordion === id ? null : id;
+             },
+             matches(item) {
+                 const catMatch = this.selectedCategory === 'all' || item.category === this.selectedCategory;
+                 if (!catMatch) return false;
+                 if (!this.searchQuery.trim()) return true;
+                 const q = this.searchQuery.toLowerCase();
+                 return item.question.toLowerCase().includes(q) || item.answer.toLowerCase().includes(q) || (item.note && item.note.toLowerCase().includes(q));
+             }
+         }">
+    
+    <!-- Decorative Ambient Glow Background -->
+    <div class="absolute top-1/4 -left-48 w-96 h-96 bg-pink-500/5 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-1/4 -right-48 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative space-y-12">
+        
+        <!-- Section Header -->
+        <div class="text-center max-w-3xl mx-auto space-y-4">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-50 border border-pink-200 text-pink-600 text-xs font-extrabold shadow-sm">
+                <svg class="w-4 h-4 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="tracking-wide">সাধারণ জিজ্ঞাসা ও উত্তর • FAQs</span>
+            </div>
+
+            <h2 class="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-slate-950 tracking-tight leading-[1.2]">
+                সাধারণ জিজ্ঞাসা ও তার উত্তর <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500">কাস্টমার ও শিক্ষার্থীদের জন্য পূর্ণাঙ্গ গাইড</span>
+            </h2>
+
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto">
+                কাস্টমার ও শিক্ষার্থীদের সাধারণ জিজ্ঞাসা, সেবা, কোর্স ও প্রয়োজনীয় তথ্যের সহজ উত্তর জানুন। আপনার গুরুত্বপূর্ণ প্রশ্নের সমাধান ও বিস্তারিত তথ্য এক জায়গায়।
+            </p>
+
+            <!-- Search & Interactive Filter Bar -->
+            <div class="pt-2 max-w-xl mx-auto">
+                <div class="relative flex items-center">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+                    <input type="text" 
+                           x-model="searchQuery" 
+                           placeholder="যেকোনো প্রশ্ন বা তথ্যের কি-ওয়ার্ড দিয়ে খুঁজুন..." 
+                           class="w-full pl-11 pr-10 py-3.5 bg-white rounded-2xl border border-slate-200/90 shadow-sm focus:border-pink-500 focus:ring-4 focus:ring-pink-500/10 text-slate-800 text-sm placeholder-slate-400 transition-all outline-none">
+                    <button x-show="searchQuery" 
+                            x-cloak 
+                            @click="searchQuery = ''" 
+                            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Filter Tabs -->
+            <div class="flex items-center justify-center flex-wrap gap-2 pt-2">
+                <button @click="selectedCategory = 'all'" 
+                        :class="selectedCategory === 'all' ? 'bg-[#0A1128] text-white shadow-md shadow-slate-950/20 font-bold' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 font-semibold'"
+                        class="px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
+                    <span>🌟 সবগুলো (২০)</span>
+                </button>
+                <button @click="selectedCategory = 'courses'" 
+                        :class="selectedCategory === 'courses' ? 'bg-pink-600 text-white shadow-md shadow-pink-600/20 font-bold' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 font-semibold'"
+                        class="px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
+                    <span>🎓 কোর্স ও প্রশিক্ষণ</span>
+                </button>
+                <button @click="selectedCategory = 'services'" 
+                        :class="selectedCategory === 'services' ? 'bg-pink-600 text-white shadow-md shadow-pink-600/20 font-bold' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 font-semibold'"
+                        class="px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
+                    <span>💻 ডিজিটাল সেবা ও ডেভ</span>
+                </button>
+                <button @click="selectedCategory = 'marketing'" 
+                        :class="selectedCategory === 'marketing' ? 'bg-pink-600 text-white shadow-md shadow-pink-600/20 font-bold' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 font-semibold'"
+                        class="px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
+                    <span>📈 মার্কেটিং ও এসইও</span>
+                </button>
+                <button @click="selectedCategory = 'general'" 
+                        :class="selectedCategory === 'general' ? 'bg-pink-600 text-white shadow-md shadow-pink-600/20 font-bold' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 font-semibold'"
+                        class="px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
+                    <span>🏢 MorningIT পরিচিতি</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- FAQ Accordion Grid (2-Column Responsive Layout) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-start">
+            
+            @foreach($faqs as $item)
+            <div x-show="matches({{ json_encode($item) }})" 
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 transform scale-95"
+                 x-transition:enter-end="opacity-100 transform scale-100"
+                 class="rounded-3xl border transition-all duration-200 overflow-hidden group"
+                 :class="activeAccordion === {{ $item['id'] }} ? 'bg-white border-pink-300 ring-2 ring-pink-500/10 shadow-xl shadow-pink-500/5' : 'bg-white/90 hover:bg-white border-slate-200/90 hover:border-pink-200 shadow-sm hover:shadow-md'">
+                
+                <!-- Question Toggle Button -->
+                <button @click="toggle({{ $item['id'] }})" 
+                        type="button"
+                        class="w-full p-5 sm:p-6 text-left flex items-start justify-between gap-4 focus:outline-none transition-colors">
+                    
+                    <div class="flex items-start gap-3.5 sm:gap-4 flex-1">
+                        <!-- Number & Category Badge -->
+                        <div class="shrink-0 flex flex-col items-center">
+                            <span class="w-8 h-8 rounded-xl font-mono text-xs font-black flex items-center justify-center transition-colors"
+                                  :class="activeAccordion === {{ $item['id'] }} ? 'bg-pink-600 text-white shadow-md shadow-pink-500/30' : 'bg-slate-100 text-slate-600 group-hover:bg-pink-50 group-hover:text-pink-600'">
+                                {{ $item['num'] }}
+                            </span>
+                        </div>
+
+                        <!-- Question Text & Category Tag -->
+                        <div class="space-y-1.5 pt-0.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider"
+                                      :class="{
+                                          'bg-pink-100 text-pink-700': '{{ $item['category'] }}' === 'courses',
+                                          'bg-blue-100 text-blue-700': '{{ $item['category'] }}' === 'services',
+                                          'bg-emerald-100 text-emerald-700': '{{ $item['category'] }}' === 'marketing',
+                                          'bg-amber-100 text-amber-800': '{{ $item['category'] }}' === 'general'
+                                      }">
+                                    {{ $item['category_name'] }}
+                                </span>
+                            </div>
+
+                            <h3 class="font-heading font-extrabold text-base sm:text-[17px] text-slate-900 group-hover:text-pink-600 transition-colors leading-snug">
+                                {{ $item['question'] }}
+                            </h3>
+                        </div>
+                    </div>
+
+                    <!-- Animated Accordion Indicator Icon -->
+                    <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300"
+                         :class="activeAccordion === {{ $item['id'] }} ? 'rotate-180 bg-pink-100 text-pink-600' : 'bg-slate-100 text-slate-400 group-hover:text-slate-600'">
+                        <svg class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                </button>
+
+                <!-- Collapsible Answer Panel -->
+                <div x-show="activeAccordion === {{ $item['id'] }}" 
+                     x-cloak
+                     x-transition:enter="transition-all ease-out duration-250"
+                     x-transition:enter-start="opacity-0 max-h-0"
+                     x-transition:enter-end="opacity-100 max-h-[600px]"
+                     x-transition:leave="transition-all ease-in duration-200"
+                     x-transition:leave-start="opacity-100 max-h-[600px]"
+                     x-transition:leave-end="opacity-0 max-h-0"
+                     class="px-5 sm:px-6 pb-6 pt-1 text-slate-600 border-t border-slate-100/90 space-y-3.5">
+                    
+                    <p class="text-sm sm:text-base leading-relaxed text-slate-700">
+                        {{ $item['answer'] }}
+                    </p>
+
+                    @if(!empty($item['note']))
+                    <div class="flex items-center gap-2.5 p-3 rounded-2xl bg-amber-50/90 border border-amber-200 text-amber-900 text-xs sm:text-sm font-semibold">
+                        <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>{{ $item['note'] }}</span>
+                    </div>
+                    @endif
+                </div>
+
+            </div>
+            @endforeach
+
+        </div>
+
+        <!-- Need Help / Questions Not Answered Bottom Card -->
+        <div class="p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-[#0A1128] via-[#141E38] to-[#0A1128] text-white shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 border border-slate-800">
+            <div class="space-y-2 text-center md:text-left">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 text-xs font-black">
+                    <span class="w-2 h-2 rounded-full bg-pink-500 animate-ping"></span>
+                    <span>২৪/৭ সরাসরি পরামর্শ ও সহযোগিতা</span>
+                </span>
+                <h3 class="font-heading font-black text-2xl sm:text-3xl text-white">
+                    আপনার নির্দিষ্ট প্রশ্নের উত্তর পাননি?
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
+                    আমাদের ক্যারিয়ার কাউন্সেলর ও এক্সপার্ট ডেভেলপমেন্ট টিম যেকোনো কোর্স সিলেবাস ও ক্লায়েন্ট সার্ভিসের বিস্তারিত জানাতে সার্বক্ষণিক প্রস্তুত।
+                </p>
+            </div>
+
+            <div class="flex items-center flex-wrap gap-3 shrink-0 justify-center">
+                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', \App\Models\SiteSetting::get('site_whatsapp', '8801707240307')) }}" 
+                   target="_blank"
+                   class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/30 hover:scale-105 transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.275.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                    <span>হোয়াটসঅ্যাপে চ্যাট করুন</span>
+                </a>
+                
+                <a href="tel:{{ \App\Models\SiteSetting::get('site_phone', '+880 1707-240307') }}" 
+                   class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-950 font-extrabold text-xs shadow-lg hover:scale-105 transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                    <span>কল করুন সরাসরি</span>
+                </a>
+
+                <a href="{{ route('contact') }}" 
+                   class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-xs border border-white/20 transition-all flex items-center gap-1.5">
+                    <span>যোগাযোগ ফর্ম</span>
+                    <span>→</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</section>
+@endif
+
+<!-- 7. "Subscribe Our Newsletter" (Golden Card matching whole site) -->
 @php $newsletterEnabled = \App\Models\SiteSetting::get('about_newsletter_enabled', '1') !== '0'; @endphp
 @if($newsletterEnabled || $isBuilderAdmin)
-<section data-section-id="about_newsletter" data-section-name="6. Subscribe Newsletter" data-section-key="about_newsletter_enabled" class="py-16 md:py-20 bg-white {{ !$newsletterEnabled ? 'cms-hidden' : '' }}">
+<section data-section-id="about_newsletter" data-section-name="7. Subscribe Newsletter" data-section-key="about_newsletter_enabled" class="py-16 md:py-20 bg-white {{ !$newsletterEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-[#FFB800] rounded-3xl p-8 sm:p-12 text-slate-950 shadow-xl text-center space-y-5">
             
