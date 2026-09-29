@@ -239,6 +239,11 @@ COMPOSER_MEMORY_LIMIT=-1 $COMPOSER_BIN install --no-dev --no-interaction --prefe
 # ==============================================================================
 if [ "$RUN_MIGRATIONS" = "true" ]; then
     echo -e "${CLR_YELLOW}🗄️ Step 4/6: Checking and applying Database Migrations...${CLR_RESET}"
+    
+    # Baseline Sync (Safeguards existing production tables & user data)
+    echo -e "${CLR_CYAN}Protecting existing database tables & syncing baseline...${CLR_RESET}"
+    $PHP_BIN artisan db:sync-baseline || true
+
     echo -e "${CLR_CYAN}Current migration status:${CLR_RESET}"
     $PHP_BIN artisan migrate:status || true
 
