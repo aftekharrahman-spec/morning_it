@@ -73,32 +73,42 @@ class BlogPost extends Model
     ];
 
     /**
-     * Get all categories (default presets + custom admin added + existing in posts)
+     * Get all categories (from blog_categories table + any unique categories from existing posts)
      */
     public static function getAllCategories(): array
     {
-        $defaults = self::DEFAULT_CATEGORIES;
-        $custom = SiteSetting::getJson('blog_custom_categories', []);
-        $existing = static::distinct()->whereNotNull('category')->pluck('category')->toArray();
-
+        // 1. Get all categories from database table
+        $dbCategories = BlogCategory::getFormattedCategories();
         $all = [];
-        // 1. Add defaults first (guaranteed fixed presets)
-        foreach ($defaults as $cat) {
-            $cat = trim($cat);
-            if (!empty($cat) && !isset($all[$cat])) {
-                $all[$cat] = [
-                    'name' => $cat,
+
+        foreach ($dbCategories as $cat) {
+            $all[$cat['name']] = $cat;
+        }
+
+        // 2. Ensure default constants are present
+        foreach (self::DEFAULT_CATEGORIES as $defaultName) {
+            $defaultName = trim($defaultName);
+            if (!isset($all[$defaultName])) {
+                $created = BlogCategory::findOrCreateByName($defaultName, true);
+                $all[$defaultName] = [
+                    'id' => $created->id,
+                    'name' => $created->name,
+                    'slug' => $created->slug,
                     'is_default' => true,
                 ];
             }
         }
 
-        // 2. Add custom admin added and database existing categories
-        foreach (array_merge($custom, $existing) as $cat) {
-            $cat = trim($cat);
-            if (!empty($cat) && !isset($all[$cat])) {
-                $all[$cat] = [
-                    'name' => $cat,
+        // 3. Ensure any categories used in existing posts are included
+        $existing = static::distinct()->whereNotNull('category')->pluck('category')->toArray();
+        foreach ($existing as $existingName) {
+            $existingName = trim($existingName);
+            if (!empty($existingName) && !isset($all[$existingName])) {
+                $created = BlogCategory::findOrCreateByName($existingName, false);
+                $all[$existingName] = [
+                    'id' => $created->id,
+                    'name' => $created->name,
+                    'slug' => $created->slug,
                     'is_default' => false,
                 ];
             }
@@ -108,7 +118,7 @@ class BlogPost extends Model
     }
 
     /**
-     * Add a custom category permanently
+     * Add a custom category permanently to database
      */
     public static function addCustomCategory(string $category): bool
     {
@@ -117,9 +127,12 @@ class BlogPost extends Model
             return false;
         }
 
-        $custom = SiteSetting::getJson('blog_custom_categories', []);
+        $isDefault = in_array($category, self::DEFAULT_CATEGORIES);
+        BlogCategory::findOrCreateByName($category, $isDefault);
 
-        if (!in_array($category, self::DEFAULT_CATEGORIES) && !in_array($category, $custom)) {
+        // Keep SiteSetting synchronized as backup
+        $custom = SiteSetting::getJson('blog_custom_categories', []);
+        if (!$isDefault && !in_array($category, $custom)) {
             $custom[] = $category;
             SiteSetting::set('blog_custom_categories', array_values($custom), 'blog');
         }
@@ -128,13 +141,18 @@ class BlogPost extends Model
     }
 
     /**
-     * Remove a custom category
+     * Remove a custom category from database
      */
     public static function removeCustomCategory(string $category): bool
     {
         $category = trim($category);
         if (in_array($category, self::DEFAULT_CATEGORIES)) {
             return false; // Preset defaults are protected
+        }
+
+        $record = BlogCategory::where('name', $category)->first();
+        if ($record && !$record->is_default) {
+            $record->delete();
         }
 
         $custom = SiteSetting::getJson('blog_custom_categories', []);

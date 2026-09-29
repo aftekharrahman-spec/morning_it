@@ -5,22 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\BlogPost;
+use App\Models\BlogCategory;
 use Illuminate\Support\Str;
+use Carbon\Carbon;
 
 class AdminBlogController extends Controller
 {
-    protected array $suggestedCategories = [
-        'লোগো ও ব্র্যান্ডিং',
-        'ডিজিটাল মার্কেটিং',
-        'ভিডিও এডিটিং',
-        'গ্রাফিক ও UI ডিজাইন',
-        'ফ্রিল্যান্সিং ক্যারিয়ার',
-        'ভয়েস ওভার',
-        'ওয়েব ডেভেলপমেন্ট',
-        'সোশ্যাল মিডিয়া মার্কেটিং',
-        'এসইও ও ব্যাকলিংক',
-    ];
-
     public function index(Request $request)
     {
         $query = BlogPost::query();
@@ -47,14 +37,14 @@ class AdminBlogController extends Controller
             }
         }
 
-        $posts = $query->latest()->paginate(12)->withQueryString();
+        $posts = $query->latest('id')->paginate(12)->withQueryString();
 
         $stats = [
             'total' => BlogPost::count(),
             'published' => BlogPost::where('is_published', true)->count(),
             'draft' => BlogPost::where('is_published', false)->count(),
             'total_views' => BlogPost::sum('views_count') ?? 0,
-            'categories' => BlogPost::distinct()->pluck('category')->filter()->values(),
+            'categories' => BlogPost::getAllCategories(),
         ];
 
         return view('admin.blogs.index', compact('posts', 'stats'));
@@ -75,23 +65,30 @@ class AdminBlogController extends Controller
             'category' => 'required|string|max:100',
             'author' => 'required|string|max:100',
             'read_time' => 'nullable|string|max:50',
-            'thumbnail_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+            'thumbnail_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,svg|max:10240',
             'thumbnail_url' => 'nullable|string|max:500',
-            'excerpt' => 'nullable|string|max:1000',
+            'thumbnail_url_input' => 'nullable|string|max:500',
+            'excerpt' => 'nullable|string|max:1500',
             'content' => 'required|string',
         ], [
             'title.required' => 'ব্লগ পোস্টের শিরোনাম (Title) লিখুন।',
             'category.required' => 'ক্যাটাগরি নির্বাচন করুন।',
             'author.required' => 'লেখকের নাম প্রদান করুন।',
             'content.required' => 'ব্লগ পোস্টের বিস্তারিত কনটেন্ট লিখুন।',
+            'thumbnail_file.image' => 'আপলোড করা ফাইলটি অবশ্যই একটি বৈধ ছবি (JPG, PNG, WEBP, GIF) হতে হবে।',
+            'thumbnail_file.max' => 'ছবির সাইজ সর্বোচ্চ ১০ মেগাবাইটের মধ্যে হতে হবে।',
         ]);
 
-        // Automatically register custom category if not already saved
-        BlogPost::addCustomCategory($request->category);
+        $categoryName = trim($request->category);
+        BlogPost::addCustomCategory($categoryName);
 
         $slug = !empty($request->slug) 
             ? Str::slug($request->slug) 
             : BlogPost::generateUniqueSlug($request->title);
+
+        if (empty($slug)) {
+            $slug = 'article-' . time();
+        }
 
         // Ensure unique slug
         $baseSlug = $slug;
@@ -102,36 +99,43 @@ class AdminBlogController extends Controller
         }
 
         $thumbnailPath = null;
-        if ($request->hasFile('thumbnail_file')) {
+        if ($request->hasFile('thumbnail_file') && $request->file('thumbnail_file')->isValid()) {
             $file = $request->file('thumbnail_file');
-            $fileName = 'blog_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $ext = Str::lower($file->getClientOriginalExtension());
+            if (empty($ext)) {
+                $ext = 'jpg';
+            }
+            $fileName = 'blog_' . time() . '_' . Str::random(10) . '.' . $ext;
             $destinationPath = public_path('uploads/blogs');
             if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0755, true);
+                @mkdir($destinationPath, 0755, true);
             }
             $file->move($destinationPath, $fileName);
             $thumbnailPath = 'uploads/blogs/' . $fileName;
-        } elseif ($request->filled('thumbnail_url')) {
-            $thumbnailPath = trim($request->thumbnail_url);
         } else {
-            $thumbnailPath = 'images/seminar-logo-design.jpg';
+            $urlInput = trim($request->input('thumbnail_url_input') ?: $request->input('thumbnail_url', ''));
+            if (!empty($urlInput)) {
+                $thumbnailPath = $urlInput;
+            } else {
+                $thumbnailPath = 'images/seminar-logo-design.jpg';
+            }
         }
 
-        BlogPost::create([
+        $post = BlogPost::create([
             'title' => $request->title,
             'slug' => $slug,
-            'category' => $request->category,
+            'category' => $categoryName,
             'author' => $request->author,
             'read_time' => $request->read_time ?: '৫ মিনিট পাঠ',
             'thumbnail' => $thumbnailPath,
             'excerpt' => $request->excerpt ?: Str::limit(strip_tags($request->content), 180),
             'content' => $request->content,
             'is_published' => $request->boolean('is_published', true),
-            'published_at' => $request->published_at ? \Carbon\Carbon::parse($request->published_at) : now(),
+            'published_at' => $request->filled('published_at') ? Carbon::parse($request->published_at) : now(),
             'views_count' => 0,
         ]);
 
-        return redirect()->route('admin.blogs.index')->with('success', '✨ নতুন ব্লগ পোস্ট সফলভাবে প্রকাশ করা হয়েছে!');
+        return redirect()->route('admin.blogs.index')->with('success', "✨ '{$post->title}' ব্লগ পোস্টটি সফলভাবে প্রকাশ করা হয়েছে!");
     }
 
     public function edit(int $id)
@@ -154,14 +158,22 @@ class AdminBlogController extends Controller
             'category' => 'required|string|max:100',
             'author' => 'required|string|max:100',
             'read_time' => 'nullable|string|max:50',
-            'thumbnail_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+            'thumbnail_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,svg|max:10240',
             'thumbnail_url' => 'nullable|string|max:500',
-            'excerpt' => 'nullable|string|max:1000',
+            'thumbnail_url_input' => 'nullable|string|max:500',
+            'excerpt' => 'nullable|string|max:1500',
             'content' => 'required|string',
+        ], [
+            'title.required' => 'ব্লগ পোস্টের শিরোনাম (Title) লিখুন।',
+            'category.required' => 'ক্যাটাগরি নির্বাচন করুন।',
+            'author.required' => 'লেখকের নাম প্রদান করুন।',
+            'content.required' => 'ব্লগ পোস্টের বিস্তারিত কনটেন্ট লিখুন।',
+            'thumbnail_file.image' => 'আপলোড করা ফাইলটি অবশ্যই একটি বৈধ ছবি (JPG, PNG, WEBP, GIF) হতে হবে।',
+            'thumbnail_file.max' => 'ছবির সাইজ সর্বোচ্চ ১০ মেগাবাইটের মধ্যে হতে হবে।',
         ]);
 
-        // Automatically register custom category if not already saved
-        BlogPost::addCustomCategory($request->category);
+        $categoryName = trim($request->category);
+        BlogPost::addCustomCategory($categoryName);
 
         $slug = !empty($request->slug) ? Str::slug($request->slug) : Str::slug($request->title);
         if (empty($slug)) {
@@ -177,30 +189,46 @@ class AdminBlogController extends Controller
         }
 
         $thumbnailPath = $post->thumbnail;
-        if ($request->hasFile('thumbnail_file')) {
+        if ($request->hasFile('thumbnail_file') && $request->file('thumbnail_file')->isValid()) {
             $file = $request->file('thumbnail_file');
-            $fileName = 'blog_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $ext = Str::lower($file->getClientOriginalExtension());
+            if (empty($ext)) {
+                $ext = 'jpg';
+            }
+            $fileName = 'blog_' . time() . '_' . Str::random(10) . '.' . $ext;
             $destinationPath = public_path('uploads/blogs');
             if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0755, true);
+                @mkdir($destinationPath, 0755, true);
             }
             $file->move($destinationPath, $fileName);
+
+            // Clean up old file if uploaded previously
+            if ($post->thumbnail && str_starts_with($post->thumbnail, 'uploads/blogs/')) {
+                $oldPath = public_path($post->thumbnail);
+                if (file_exists($oldPath) && is_file($oldPath)) {
+                    @unlink($oldPath);
+                }
+            }
+
             $thumbnailPath = 'uploads/blogs/' . $fileName;
-        } elseif ($request->filled('thumbnail_url')) {
-            $thumbnailPath = trim($request->thumbnail_url);
+        } else {
+            $urlInput = trim($request->input('thumbnail_url_input') ?: $request->input('thumbnail_url', ''));
+            if (!empty($urlInput)) {
+                $thumbnailPath = $urlInput;
+            }
         }
 
         $post->update([
             'title' => $request->title,
             'slug' => $slug,
-            'category' => $request->category,
+            'category' => $categoryName,
             'author' => $request->author,
             'read_time' => $request->read_time ?: $post->read_time,
             'thumbnail' => $thumbnailPath,
             'excerpt' => $request->excerpt ?: Str::limit(strip_tags($request->content), 180),
             'content' => $request->content,
             'is_published' => $request->boolean('is_published', true),
-            'published_at' => $request->published_at ? \Carbon\Carbon::parse($request->published_at) : ($post->published_at ?: now()),
+            'published_at' => $request->filled('published_at') ? Carbon::parse($request->published_at) : ($post->published_at ?: now()),
         ]);
 
         return redirect()->route('admin.blogs.index')->with('success', "✅ '{$post->title}' ব্লগ পোস্টটি সফলভাবে আপডেট করা হয়েছে!");
@@ -220,29 +248,44 @@ class AdminBlogController extends Controller
     {
         $post = BlogPost::findOrFail($id);
         $title = $post->title;
+
+        // Clean up uploaded image
+        if ($post->thumbnail && str_starts_with($post->thumbnail, 'uploads/blogs/')) {
+            $filePath = public_path($post->thumbnail);
+            if (file_exists($filePath) && is_file($filePath)) {
+                @unlink($filePath);
+            }
+        }
+
         $post->delete();
 
         return back()->with('success', "ব্লগ পোস্ট '{$title}' সফলভাবে মুছে ফেলা হয়েছে।");
     }
 
     /**
-     * Store new custom blog category via AJAX
+     * Store new custom blog category via AJAX or form
      */
     public function storeCategory(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:100',
-        ]);
+        $name = trim($request->input('name', ''));
+        if (empty($name)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'ক্যাটাগরির নাম অবশ্যই লিখতে হবে।',
+            ], 422);
+        }
 
-        $name = trim($request->name);
-        BlogPost::addCustomCategory($name);
+        $category = BlogCategory::findOrCreateByName($name, false);
+        BlogPost::addCustomCategory($category->name);
 
         return response()->json([
             'success' => true,
-            'message' => "নতুন ক্যাটাগরি '{$name}' সফলভাবে যুক্ত হয়েছে!",
+            'message' => "নতুন ক্যাটাগরি '{$category->name}' সফলভাবে ডাটাবেজে যুক্ত হয়েছে!",
             'category' => [
-                'name' => $name,
-                'is_default' => in_array($name, BlogPost::DEFAULT_CATEGORIES),
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'is_default' => (bool)$category->is_default,
             ],
             'categories' => BlogPost::getAllCategories(),
         ]);
@@ -253,13 +296,15 @@ class AdminBlogController extends Controller
      */
     public function destroyCategory(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string',
-        ]);
+        $name = trim($request->input('name', ''));
+        if (empty($name)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'ক্যাটাগরির নাম নির্দিষ্ট করা হয়নি।',
+            ], 422);
+        }
 
-        $name = trim($request->name);
         $removed = BlogPost::removeCustomCategory($name);
-
         if (!$removed) {
             return response()->json([
                 'success' => false,
