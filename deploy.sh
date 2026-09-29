@@ -351,13 +351,8 @@ fi
 # STEP 7: Health Check & Deactivate Maintenance Mode
 # ==============================================================================
 echo -e "${CLR_YELLOW}🩺 Step 6/6: Verifying Application Health...${CLR_RESET}"
-$PHP_BIN -r "
-    require __DIR__.'/vendor/autoload.php';
-    \$app = require_once __DIR__."/bootstrap/app.php";
-    \$kernel = \$app->make(Illuminate\Contracts\Console\Kernel::class);
-    \$kernel->bootstrap();
-    echo '✓ Laravel Core & Service Providers Booted Cleanly!'.PHP_EOL;
-"
+$PHP_BIN artisan about --only=environment
+echo -e "${CLR_GREEN}✓ Laravel Framework Booted Cleanly & Verified!${CLR_RESET}"
 
 # Deactivate Maintenance Mode
 echo -e "${CLR_GREEN}🔓 Deactivating Maintenance Mode (Site is now LIVE)...${CLR_RESET}"
