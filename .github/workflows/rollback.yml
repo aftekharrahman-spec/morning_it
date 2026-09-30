@@ -70,8 +70,8 @@ jobs:
           username: ${{ steps.ssh_config.outputs.user }}
           key: ${{ secrets.HOSTINGER_SSH_KEY }}
           port: ${{ steps.ssh_config.outputs.port }}
-          passphrase: ${{ secrets.HOSTINGER_SSH_PASSPHRASE || '' }}
-          password: ${{ secrets.HOSTINGER_SSH_PASSWORD || '' }}
+          passphrase: ${{ secrets.HOSTINGER_SSH_PASSPHRASE }}
+          password: ${{ secrets.HOSTINGER_SSH_PASSWORD }}
           script_stop: true
           command_timeout: 10m
           script: |
