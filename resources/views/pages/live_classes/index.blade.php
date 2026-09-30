@@ -121,14 +121,7 @@
                     <!-- Top Thumbnail Poster Banner -->
                     <div class="relative h-48 bg-slate-950 overflow-hidden">
                         @php
-                            $thumb = asset('images/seminar-digital-marketing.jpg');
-                            if (stripos($lc->title, 'logo') !== false || stripos($lc->category, 'লোগো') !== false) {
-                                $thumb = asset('images/seminar-logo-design.jpg');
-                            } elseif (stripos($lc->title, 'graphic') !== false || stripos($lc->category, 'গ্রাফিক') !== false) {
-                                $thumb = asset('images/seminar-graphic-design.jpg');
-                            } elseif (stripos($lc->title, 'video') !== false || stripos($lc->category, 'ভিডিও') !== false) {
-                                $thumb = asset('images/course-graphic-design-3d.jpg');
-                            }
+                            $thumb = !empty($lc->thumbnail_url) ? $lc->thumbnail_url : asset('images/seminar-logo-design.jpg');
                         @endphp
                         
                         <img src="{{ $thumb }}" alt="{{ $lc->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
@@ -182,7 +175,7 @@
                         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
                             <div class="flex items-center gap-2">
                                 <span class="font-bold text-slate-500">স্পিকার:</span>
-                                <strong class="text-slate-900 font-black">{{ $lc->instructor_name }}</strong>
+                                <strong class="text-slate-900 font-black">{{ $lc->speaker_name ?: ($lc->instructor_name ?: 'জাকির হোসাইন ও মেন্টর প্যানেল') }}</strong>
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="font-bold text-slate-500">তারিখ ও সময়:</span>

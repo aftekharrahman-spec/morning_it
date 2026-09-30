@@ -26,10 +26,30 @@
     modalOpen: false, 
     activeTask: null, 
     previewUrl: null,
+    sourceFileName: null,
+    sourceFileSize: null,
+    isVideoPreview: false,
     openTaskModal(task) {
         this.activeTask = task;
         this.previewUrl = null;
+        this.sourceFileName = null;
+        this.sourceFileSize = null;
+        this.isVideoPreview = false;
         this.modalOpen = true;
+    },
+    handlePreviewSelect(event) {
+        const file = event.target.files[0];
+        if (file) {
+            this.isVideoPreview = file.type.startsWith('video/');
+            this.previewUrl = URL.createObjectURL(file);
+        }
+    },
+    handleSourceSelect(event) {
+        const file = event.target.files[0];
+        if (file) {
+            this.sourceFileName = file.name;
+            this.sourceFileSize = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+        }
     }
 }">
 
@@ -151,6 +171,14 @@
                     'id' => $task->id,
                     'title' => $task->title,
                     'category' => $task->category,
+                    'category_label' => $task->category_label,
+                    'category_icon' => $task->category_icon,
+                    'job_type' => $task->job_type,
+                    'is_creative' => $task->isCreative(),
+                    'is_video' => $task->isVideo(),
+                    'deliverable_format' => $task->deliverable_format,
+                    'max_file_size_mb' => $task->max_file_size_mb ?? 25,
+                    'reference_assets_url' => $task->reference_assets_url,
                     'reward_formatted' => $task->formatted_reward,
                     'reward_bdt' => number_format($task->reward_amount, 2),
                     'instructions' => $task->instructions,
@@ -167,8 +195,9 @@
                 <div class="space-y-2.5">
                     <!-- Top Category & Reward Badge -->
                     <div class="flex items-center justify-between gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-pink-50 text-pink-700 border border-pink-200">
-                            {{ $task->category }}
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-pink-50 text-pink-700 border border-pink-200 flex items-center gap-1">
+                            <span>{{ $task->category_icon }}</span>
+                            <span>{{ $task->category_label }}</span>
                         </span>
                         
                         <!-- Reward Amount in BDT (৳) -->
@@ -176,6 +205,15 @@
                             <span>{{ $task->formatted_reward }}</span>
                         </div>
                     </div>
+
+                    <!-- Deliverable tag if creative -->
+                    @if($task->deliverable_format)
+                    <div class="flex items-center gap-1.5 text-[10px] font-mono text-purple-700 font-bold bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200/60 w-max">
+                        <span>📁 {{ strtoupper($task->deliverable_format) }}</span>
+                        <span>•</span>
+                        <span>Max {{ $task->max_file_size_mb ?? 25 }}MB</span>
+                    </div>
+                    @endif
 
                     <!-- Title (Compact 2 Lines) -->
                     <h3 class="font-heading font-black text-sm sm:text-base text-slate-900 leading-snug group-hover:text-pink-600 transition-colors line-clamp-2">
@@ -270,18 +308,39 @@
             </button>
         </div>
 
-        <!-- Task Instructions & Target URL Button -->
+        <!-- Task Instructions, Reference Assets & Target URL Button -->
         <div class="space-y-3">
+            
+            <!-- Reference Assets / Design Brief Download Card (If provided by Admin) -->
+            <template x-if="activeTask && activeTask.reference_assets_url">
+                <a :href="activeTask.reference_assets_url" target="_blank" 
+                   class="w-full p-4 rounded-2xl bg-purple-50 hover:bg-purple-100 text-purple-950 border-2 border-purple-200 transition-all flex items-center justify-between gap-3 shadow-sm group">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center text-lg font-bold shrink-0">
+                            📥
+                        </span>
+                        <div class="text-left">
+                            <span class="font-bold text-xs block text-purple-900 group-hover:text-purple-700">ডিজাইন ব্রিফ ও রেফারেন্স ফাইল ডাউনলোড</span>
+                            <span class="text-[11px] text-purple-600">লোগো, ফন্ট বা নির্দেশিকা ফাইল পেতে এখানে ক্লিক করুন ↗</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-xl bg-purple-200 text-purple-800 text-[10px] font-black font-mono uppercase">
+                        Download
+                    </span>
+                </a>
+            </template>
+
+            <!-- Instructions -->
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
                 <strong class="text-xs font-black text-slate-900 block flex items-center gap-1.5">
                     <svg class="w-4 h-4 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    <span>কাজের নির্দেশিকা:</span>
+                    <span>কাজের বিস্তারিত নির্দেশিকা:</span>
                 </strong>
                 <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed" x-text="activeTask ? activeTask.instructions : ''"></p>
             </div>
 
-            <!-- Target Action Button -->
-            <template x-if="activeTask && activeTask.target_url">
+            <!-- Target Action Button (If any target link is provided) -->
+            <template x-if="activeTask && activeTask.target_url && activeTask.target_url.length > 5">
                 <a :href="activeTask.target_url" target="_blank" 
                    class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-pink-50 hover:text-pink-600 text-slate-800 font-extrabold text-xs text-center flex items-center justify-center gap-2 border border-slate-200 transition-colors">
                     <svg class="w-4 h-4 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
@@ -290,60 +349,161 @@
             </template>
 
             <!-- Proof Requirement Notice -->
-            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-                <strong class="font-bold">প্রয়োজনীয় প্রুফ:</strong> 
-                <span x-text="activeTask ? activeTask.proof_required : ''"></span>
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2">
+                <span class="text-base shrink-0">📌</span>
+                <div>
+                    <strong class="font-bold">প্রয়োজনীয় প্রুফ / রিকোয়ারমেন্ট:</strong> 
+                    <span x-text="activeTask ? activeTask.proof_required : ''"></span>
+                    <template x-if="activeTask && activeTask.deliverable_format">
+                        <div class="mt-1 text-[11px] font-mono text-amber-800 font-bold">
+                            গ্রহণযোগ্য ফরম্যাট: <span x-text="activeTask.deliverable_format.toUpperCase()"></span> (সর্বোচ্চ <span x-text="activeTask.max_file_size_mb"></span> MB)
+                        </div>
+                    </template>
+                </div>
             </div>
         </div>
 
-        <!-- Submission Form -->
+        <!-- Submission Form (Direct S3 Cloud Upload) -->
         <template x-if="activeTask">
             <form :action="activeTask.submit_url" method="POST" enctype="multipart/form-data" class="space-y-4 pt-2 border-t border-slate-100">
                 @csrf
 
-                <!-- Proof Text -->
-                <div class="space-y-1.5">
-                    <label class="text-xs font-black text-slate-800 block">১. আপনার প্রোফাইল নাম / ইউজারনেম / কাজের বিবরণ</label>
-                    <textarea name="proof_text" rows="2" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-pink-500 focus:ring-2 focus:ring-pink-500/10 outline-none"></textarea>
-                </div>
-
-                <!-- Proof Link (Optional) -->
-                <div class="space-y-1.5">
-                    <label class="text-xs font-black text-slate-800 block">২. কাজের লিংক / সোশ্যাল মিডিয়া পোস্ট URL (যদি থাকে)</label>
-                    <input type="url" name="proof_link" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
-                </div>
-
-                <!-- Screenshot Upload -->
-                <div class="space-y-1.5">
-                    <label class="text-xs font-black text-slate-800 block">৩. প্রুফ স্ক্রিনশট আপলোড (Screenshot Image)</label>
-                    <input type="file" name="screenshot" accept="image/*" 
-                           @change="const file = $event.target.files[0]; if (file) { previewUrl = URL.createObjectURL(file) }"
-                           class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-pink-100 file:text-pink-800 hover:file:bg-pink-200">
-                    
-                    <template x-if="previewUrl">
-                        <div class="mt-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-3">
-                            <img :src="previewUrl" class="w-14 h-14 object-cover rounded-lg border">
-                            <span class="text-xs text-emerald-700 font-bold flex items-center gap-1">
-                                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                <span>স্ক্রিনশট সিলেক্ট হয়েছে</span>
-                            </span>
+                <!-- CASE 1: Creative Deliverables Form (Graphics Design / Video / Motion) -->
+                <template x-if="activeTask.is_creative || (activeTask.deliverable_format && activeTask.deliverable_format.length > 0)">
+                    <div class="space-y-4">
+                        
+                        <!-- 1. Visual Preview Upload (Image or Video) -->
+                        <div class="space-y-1.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                            <label class="text-xs font-black text-slate-800 flex items-center justify-between">
+                                <span>১. ভিজ্যুয়াল প্রিভিউ ফাইল (Preview Image / Video) <span class="text-pink-600">*</span></span>
+                                <span class="text-[10px] text-slate-400 font-normal">JPG, PNG, WebP, MP4</span>
+                            </label>
+                            <input type="file" name="screenshot" accept="image/*,video/mp4,video/webm" 
+                                   @change="handlePreviewSelect($event)"
+                                   class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-pink-100 file:text-pink-800 hover:file:bg-pink-200">
+                            
+                            <!-- Image or Video Preview Card -->
+                            <template x-if="previewUrl">
+                                <div class="mt-2 p-2.5 rounded-xl border border-slate-200 bg-white">
+                                    <template x-if="isVideoPreview">
+                                        <div class="space-y-1.5">
+                                            <video :src="previewUrl" controls class="w-full max-h-48 rounded-lg bg-black object-contain"></video>
+                                            <span class="text-[11px] text-emerald-700 font-bold flex items-center gap-1">
+                                                <span>🎬 ভিডিও প্রিভিউ সিলেক্ট হয়েছে (Amazon S3-তে আপলোড হবে)</span>
+                                            </span>
+                                        </div>
+                                    </template>
+                                    <template x-if="!isVideoPreview">
+                                        <div class="flex items-center gap-3">
+                                            <img :src="previewUrl" class="w-16 h-16 object-cover rounded-lg border">
+                                            <span class="text-xs text-emerald-700 font-bold flex items-center gap-1">
+                                                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                                <span>ইমেজ প্রিভিউ সিলেক্ট হয়েছে (Amazon S3-তে আপলোড হবে)</span>
+                                            </span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
                         </div>
-                    </template>
-                </div>
+
+                        <!-- 2. Deliverable Source File (ZIP / PSD / AI / SVG / Video) -->
+                        <div class="space-y-1.5 p-3.5 rounded-2xl bg-purple-50/50 border border-purple-200/80">
+                            <label class="text-xs font-black text-slate-900 flex items-center justify-between">
+                                <span>২. মূল প্রজেক্ট সোর্স ফাইল (Raw Project Deliverable / ZIP)</span>
+                                <span class="text-[10px] text-purple-700 font-bold font-mono">Max <span x-text="activeTask.max_file_size_mb"></span>MB</span>
+                            </label>
+                            <input type="file" name="source_file" 
+                                   @change="handleSourceSelect($event)"
+                                   class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-100 file:text-purple-800 hover:file:bg-purple-200">
+                            <p class="text-[10px] text-slate-500">আপনার প্রজেক্টের সকল সোর্স ফাইল একটি `.zip` ফোল্ডারে বা ভেক্টর ফাইল হিসেবে সরাসরি আপলোড করুন।</p>
+                            
+                            <template x-if="sourceFileName">
+                                <div class="mt-2 p-2 rounded-xl bg-purple-100/70 border border-purple-200 text-purple-900 text-xs font-bold flex items-center justify-between">
+                                    <div class="flex items-center gap-2 truncate">
+                                        <span>📁</span>
+                                        <span x-text="sourceFileName" class="truncate font-mono"></span>
+                                    </div>
+                                    <span x-text="sourceFileSize" class="font-mono text-[10px] px-2 py-0.5 rounded bg-white text-purple-800 shrink-0"></span>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- 3. Cloud Link (Figma / Drive URL - Optional) -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-black text-slate-800 flex items-center justify-between">
+                                <span>৩. ক্লাউড প্রজেক্ট লিংক (Figma / Google Drive / Live URL)</span>
+                                <span class="text-[10px] text-slate-400 font-normal">ঐচ্ছিক</span>
+                            </label>
+                            <input type="url" name="deliverable_link" placeholder="https://www.figma.com/design/... অথবা ড্রাইভ লিংক"
+                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
+                        </div>
+
+                        <!-- 4. Notes / Software Used -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-black text-slate-800 block">৪. কাজের বিবরণ, ফন্ট ও নোট</label>
+                            <textarea name="proof_text" rows="2" placeholder="কোন সফটওয়্যার ব্যবহার করেছেন এবং ডিজাইন সংক্রান্ত কোনো বিশেষ নোট..." 
+                                      class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-pink-500 outline-none"></textarea>
+                        </div>
+
+                    </div>
+                </template>
+
+                <!-- CASE 2: Standard Micro-Task Form (Social Actions, Review, Blog) -->
+                <template x-if="!activeTask.is_creative && (!activeTask.deliverable_format || activeTask.deliverable_format.length === 0)">
+                    <div class="space-y-4">
+                        <!-- Proof Text -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-black text-slate-800 block">১. আপনার প্রোফাইল নাম / ইউজারনেম / কাজের বিবরণ</label>
+                            <textarea name="proof_text" rows="2" placeholder="আপনার প্রোফাইল নাম বা কমেন্ট বিবরণ লিখুন..." 
+                                      class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-pink-500 outline-none"></textarea>
+                        </div>
+
+                        <!-- Proof Link (Optional) -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-black text-slate-800 block">২. কাজের লিংক / সোশ্যাল মিডিয়া পোস্ট URL (যদি থাকে)</label>
+                            <input type="url" name="proof_link" placeholder="https://..." 
+                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
+                        </div>
+
+                        <!-- Screenshot Upload -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-black text-slate-800 block">৩. প্রুফ স্ক্রিনশট আপলোড (Screenshot Image)</label>
+                            <input type="file" name="screenshot" accept="image/*" 
+                                   @change="handlePreviewSelect($event)"
+                                   class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-pink-100 file:text-pink-800 hover:file:bg-pink-200">
+                            
+                            <template x-if="previewUrl">
+                                <div class="mt-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-3">
+                                    <img :src="previewUrl" class="w-14 h-14 object-cover rounded-lg border">
+                                    <span class="text-xs text-emerald-700 font-bold flex items-center gap-1">
+                                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                        <span>স্ক্রিনশট সিলেক্ট হয়েছে</span>
+                                    </span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
 
                 <!-- Confirmation Checkbox -->
                 <div class="flex items-start gap-2 pt-1">
                     <input type="checkbox" id="confirm_rules" required class="mt-0.5 rounded text-pink-600 focus:ring-pink-500">
                     <label for="confirm_rules" class="text-[11px] text-slate-600 select-none">
-                        আমি নিশ্চিত করছি যে আমি সম্পূর্ণ নিয়ম মেনে কাজটি সম্পন্ন করেছি এবং কোনো ফেক প্রুফ দিচ্ছি না।
+                        আমি নিশ্চিত করছি যে কাজটি আমি নিজস্ব ক্রিয়েটিভিটি ও নির্দেশিকা মেনে সম্পন্ন করেছি এবং কোনো নকল/ফেক ফাইল দিচ্ছি না।
                     </label>
                 </div>
 
-                <!-- Submit Button -->
-                <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#E11D74] to-[#C51162] hover:from-[#C51162] hover:to-[#A00D50] text-white font-black text-xs shadow-lg shadow-pink-500/25 transition-all flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                    <span>প্রুফ জমা দিন (Submit Proof for Review)</span>
-                </button>
+                <!-- Submit Button with AWS S3 Security Assurance -->
+                <div class="space-y-1.5">
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#E11D74] to-[#C51162] hover:from-[#C51162] hover:to-[#A00D50] text-white font-black text-xs shadow-lg shadow-pink-500/25 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                        <span>ডেলিভারেবল ও প্রুফ জমা দিন (Submit to Cloud Review)</span>
+                    </button>
+                    <p class="text-[10px] text-center text-slate-400 flex items-center justify-center gap-1">
+                        <span>☁️</span>
+                        <span>Amazon AWS S3 এনক্রিপ্টেড ক্লাউড স্টোরেজে ফাইলগুলো সুরক্ষিতভাবে সংরক্ষিত হবে।</span>
+                    </p>
+                </div>
             </form>
         </template>
 

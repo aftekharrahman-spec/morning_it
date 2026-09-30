@@ -7,9 +7,15 @@
     feedbackModal: false, 
     imageModal: false, 
     modalImgSrc: '', 
+    modalIsVideo: false,
     activeSubId: null, 
     selectedIds: [],
     selectAll: false,
+    openMediaModal(src, isVideo) {
+        this.modalImgSrc = src;
+        this.modalIsVideo = isVideo;
+        this.imageModal = true;
+    },
     toggleAll(total) {
         if (this.selectAll) {
             this.selectedIds = Array.from(document.querySelectorAll('.sub-checkbox')).map(el => el.value);
@@ -189,41 +195,85 @@
                         <!-- Reward -->
                         <td class="py-4 px-4">
                             <span class="font-mono font-extrabold text-sm text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl block w-max">
-                                ${{ number_format($sub->job?->reward_amount ?? 0, 2) }}
-                            </span>
-                            <span class="text-[10px] text-slate-400 font-mono mt-0.5 block">
-                                ৳ {{ number_format(($sub->job?->reward_amount ?? 0) * 120, 0) }}
+                                ৳ {{ number_format($sub->job?->reward_amount ?? 0, 2) }}
                             </span>
                         </td>
 
-                        <!-- Proof -->
+                        <!-- Proof & Deliverables -->
                         <td class="py-4 px-4 max-w-sm">
                             <div class="space-y-2">
+                                <!-- Cloud Storage Tag -->
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    @if($sub->storage_disk === 's3')
+                                        <span class="inline-flex items-center gap-1 text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                                            ☁️ AWS S3 Cloud
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                                            💾 Local Storage
+                                        </span>
+                                    @endif
+
+                                    @if($sub->file_type)
+                                        <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">
+                                            {{ $sub->file_type }}
+                                        </span>
+                                    @endif
+                                </div>
+
                                 @if($sub->proof_text)
                                 <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-[11px] text-slate-800">
-                                    <strong>বিবরণ:</strong> {{ $sub->proof_text }}
+                                    <strong>বিবরণ / নোট:</strong> {{ $sub->proof_text }}
                                 </div>
                                 @endif
 
                                 @if($sub->proof_link)
                                 <a href="{{ $sub->proof_link }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-bold text-pink-600 hover:underline">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                                    <span>লিংক: {{ Str::limit($sub->proof_link, 30) }}</span>
+                                    <span>প্রজেক্ট লিংক: {{ Str::limit($sub->proof_link, 30) }}</span>
                                 </a>
                                 @endif
 
-                                @if($sub->screenshot_path)
-                                <div class="flex items-center gap-2">
-                                    <img src="{{ asset($sub->screenshot_path) }}" 
-                                         alt="Proof" 
-                                         @click="modalImgSrc = '{{ asset($sub->screenshot_path) }}'; imageModal = true"
-                                         class="w-16 h-12 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-80 transition-opacity">
-                                    <button type="button" 
-                                            @click="modalImgSrc = '{{ asset($sub->screenshot_path) }}'; imageModal = true"
-                                            class="text-[11px] font-bold text-blue-600 hover:underline flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
-                                        <span>বড় করে দেখুন</span>
-                                    </button>
+                                <!-- Media Deliverable Preview -->
+                                @if($sub->preview_url || $sub->screenshot_path)
+                                    @php
+                                        $mediaUrl = $sub->preview_url ?: asset($sub->screenshot_path);
+                                    @endphp
+                                    @if($sub->is_video_submission)
+                                        <div class="flex items-center gap-2">
+                                            <button type="button" 
+                                                    @click="openMediaModal('{{ $mediaUrl }}', true)"
+                                                    class="px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 font-bold text-xs flex items-center gap-1.5 transition-colors border border-pink-200 shadow-sm">
+                                                <svg class="w-4 h-4 text-pink-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+                                                <span>ভিডিও প্রিভিউ প্লে করুন ↗</span>
+                                            </button>
+                                        </div>
+                                    @else
+                                        <div class="flex items-center gap-2">
+                                            <img src="{{ $mediaUrl }}" 
+                                                 alt="Proof" 
+                                                 @click="openMediaModal('{{ $mediaUrl }}', false)"
+                                                 class="w-16 h-12 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-80 transition-opacity shadow-sm">
+                                            <button type="button" 
+                                                    @click="openMediaModal('{{ $mediaUrl }}', false)"
+                                                    class="text-[11px] font-bold text-blue-600 hover:underline flex items-center gap-1">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+                                                <span>বড় করে দেখুন</span>
+                                            </button>
+                                        </div>
+                                    @endif
+                                @endif
+
+                                <!-- Source File / Creative Archive Download Link -->
+                                @if($sub->deliverable_url)
+                                <div class="pt-1">
+                                    <a href="{{ $sub->source_download_url ?? $sub->deliverable_url }}" 
+                                       target="_blank" 
+                                       download
+                                       class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-[11px] font-bold border border-blue-200 transition-colors">
+                                        <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                        <span>সোর্স ফাইল ডাউনলোড ({{ $sub->proof_data['source_original_name'] ?? 'RAW Archive' }})</span>
+                                    </a>
                                 </div>
                                 @endif
                             </div>
@@ -302,17 +352,36 @@
         @endif
     </div>
 
-    <!-- Image Zoom Modal -->
+    <!-- Image / Video Zoom Modal -->
     <div x-show="imageModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4" x-cloak>
-        <div class="bg-white rounded-3xl p-4 max-w-3xl w-full space-y-3 shadow-2xl relative" @click.away="imageModal = false">
+        <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-4xl w-full space-y-3 shadow-2xl relative" @click.away="imageModal = false">
             <div class="flex items-center justify-between px-2">
-                <h4 class="font-bold text-sm text-slate-800">প্রুফ স্ক্রিনশট প্রিভিউ</h4>
-                <button @click="imageModal = false" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full" :class="modalIsVideo ? 'bg-pink-500 animate-pulse' : 'bg-blue-500'"></span>
+                    <h4 class="font-bold text-sm text-slate-800" x-text="modalIsVideo ? '🎬 মোশন গ্রাফিক্স / ভিডিও ডেলিভারেবল প্রিভিউ' : '🖼️ প্রুফ স্ক্রিনশট / ইমেজ ডেলিভারেবল প্রিভিউ'"></h4>
+                </div>
+                <button @click="imageModal = false" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
-            <div class="max-h-[75vh] overflow-auto rounded-2xl bg-slate-900 flex items-center justify-center p-2">
-                <img :src="modalImgSrc" alt="Screenshot Full" class="max-w-full h-auto object-contain rounded-xl">
+            
+            <div class="max-h-[72vh] overflow-auto rounded-2xl bg-slate-950 flex items-center justify-center p-2">
+                <template x-if="!modalIsVideo">
+                    <img :src="modalImgSrc" alt="Deliverable Preview" class="max-w-full max-h-[68vh] object-contain rounded-xl">
+                </template>
+                <template x-if="modalIsVideo">
+                    <video :src="modalImgSrc" controls autoplay class="max-w-full max-h-[68vh] rounded-xl shadow-lg">
+                        আপনার ব্রাউজারে ভিডিও প্লেয়ার সাপোর্ট করছে না।
+                    </video>
+                </template>
+            </div>
+
+            <div class="flex items-center justify-between pt-1 px-2">
+                <span class="text-[11px] text-slate-400 font-mono">AWS S3 / Secured Stream Delivery</span>
+                <a :href="modalImgSrc" target="_blank" download class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    <span>নতুন ট্যাবে বা ফুল কোয়ালিটিতে খুলুন ↗</span>
+                </a>
             </div>
         </div>
     </div>
@@ -337,11 +406,17 @@
                     <button type="button" @click="setReason('ইউটিউব চ্যানেল সাবস্ক্রাইব করা হয়নি বা ভুল স্ক্রিনশট।')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-[10px] font-bold text-slate-700 transition-colors">
                         সাবস্ক্রাইব হয়নি
                     </button>
+                    <button type="button" @click="setReason('গ্রাফিক্স বা ভিডিও কোয়ালিটি রিকোয়ারমেন্ট ও সাইজ অনুযায়ী হয়নি।')" class="px-2.5 py-1 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-700 text-[10px] font-bold transition-colors">
+                        🎨 ক্রিয়েটিভ কোয়ালিটি সঠিক নয়
+                    </button>
+                    <button type="button" @click="setReason('সঠিক সোর্স ফাইল (ZIP/PSD/AI/Vector) আপলোড করা হয়নি।')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold transition-colors">
+                        📦 সোর্স ফাইল মিসিং
+                    </button>
                     <button type="button" @click="setReason('ভুল লিংক বা অসম্পূর্ণ প্রুফ দেওয়া হয়েছে।')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-[10px] font-bold text-slate-700 transition-colors">
                         ভুল লিংক
                     </button>
-                    <button type="button" @click="setReason('কাজের নির্দিষ্ট সময় ও নিয়ম মানা হয়নি।')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-[10px] font-bold text-slate-700 transition-colors">
-                        নিয়ম মানা হয়নি
+                    <button type="button" @click="setReason('কাজের নির্দিষ্ট সময় ও ক্লায়েন্টের ব্রিফ মানা হয়নি।')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-[10px] font-bold text-slate-700 transition-colors">
+                        ব্রিফ মানা হয়নি
                     </button>
                 </div>
             </div>

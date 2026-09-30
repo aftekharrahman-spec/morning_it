@@ -83,7 +83,11 @@ class StudentDashboardController extends Controller
 
         // Category filter
         if ($request->filled('category') && $request->category !== 'all') {
-            $query->where('category', $request->category);
+            $cat = $request->category;
+            $query->where(function ($q) use ($cat) {
+                $q->where('category', $cat)
+                  ->orWhere('job_type', $cat);
+            });
         }
 
         // Search query
@@ -109,6 +113,8 @@ class StudentDashboardController extends Controller
         
         $categories = [
             'all' => 'সকল কাজ (All Tasks)',
+            'graphics_design' => '🎨 গ্রাফিক্স ডিজাইন (Graphics)',
+            'video_editing' => '🎬 মোশন ও ভিডিও (Motion Video)',
             'facebook' => 'Facebook (Like & Follow)',
             'youtube' => 'YouTube (Subscribe & Watch)',
             'review' => 'Google / App Reviews',

@@ -347,6 +347,10 @@ if [ ! -L "public/storage" ] && [ ! -d "public/storage" ]; then
     $PHP_BIN artisan storage:link || true
 fi
 
+# Ensure public uploads directory exists with correct write permissions
+mkdir -p public/uploads/seminars public/uploads/blogs public/uploads/avatars 2>/dev/null || true
+chmod -R 775 public/uploads 2>/dev/null || true
+
 # ==============================================================================
 # STEP 7: Health Check & Deactivate Maintenance Mode
 # ==============================================================================

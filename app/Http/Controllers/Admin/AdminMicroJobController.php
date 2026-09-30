@@ -21,13 +21,17 @@ class AdminMicroJobController extends Controller
         $activeJobsCount = MicroJob::where('status', 'active')->count();
         $totalSlotsCount = MicroJob::sum('total_slots');
         $completedSlotsCount = MicroJob::sum('completed_slots');
+        $s3Active = \App\Services\CloudStorageService::isS3Configured();
+        $activeDisk = \App\Services\CloudStorageService::getActiveDisk();
 
         return view('admin.micro_jobs.index', compact(
             'jobs',
             'totalJobsCount',
             'activeJobsCount',
             'totalSlotsCount',
-            'completedSlotsCount'
+            'completedSlotsCount',
+            's3Active',
+            'activeDisk'
         ));
     }
 
@@ -36,27 +40,42 @@ class AdminMicroJobController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'category' => 'required|string|max:50',
+            'job_type' => 'nullable|string|max:50',
             'reward_amount' => 'required|numeric|min:0.50',
             'total_slots' => 'required|integer|min:1',
             'instructions' => 'required|string',
             'proof_required' => 'nullable|string|max:255',
-            'proof_type' => 'nullable|string|in:screenshot,text,both',
-            'target_url' => 'required|url|max:500',
+            'proof_type' => 'nullable|string|in:screenshot,text,both,file_upload,all',
+            'deliverable_format' => 'nullable|string|max:255',
+            'max_file_size_mb' => 'nullable|integer|min:1|max:500',
+            'target_url' => 'nullable|url|max:500',
+            'reference_assets_url' => 'nullable|url|max:500',
             'timer_seconds' => 'nullable|integer|min:0',
             'badge' => 'nullable|string|max:50',
         ]);
 
+        $category = $request->category;
+        $jobType = $request->job_type ?: match ($category) {
+            'graphics', 'graphics_design' => 'graphics_design',
+            'video_editing', 'motion_graphics' => 'video_editing',
+            default => 'micro_action',
+        };
+
         MicroJob::create([
             'title' => $request->title,
-            'category' => $request->category,
+            'category' => $category,
+            'job_type' => $jobType,
             'reward_amount' => $request->reward_amount,
             'currency' => 'BDT',
             'total_slots' => $request->total_slots,
             'completed_slots' => 0,
             'instructions' => $request->instructions,
             'proof_required' => $request->proof_required ?? 'প্রুফ হিসেবে প্রয়োজনীয় তথ্য বা স্ক্রিনশট',
-            'proof_type' => $request->proof_type ?? 'both',
-            'target_url' => $request->target_url,
+            'proof_type' => $request->proof_type ?? ($jobType !== 'micro_action' ? 'file_upload' : 'both'),
+            'deliverable_format' => $request->deliverable_format ?? ($jobType === 'graphics_design' ? 'png,jpg,svg,ai,psd,zip' : ($jobType === 'video_editing' ? 'mp4,mov,zip' : 'jpg,png,webp')),
+            'max_file_size_mb' => $request->max_file_size_mb ?: ($jobType === 'video_editing' ? 100 : 25),
+            'target_url' => $request->target_url ?: '',
+            'reference_assets_url' => $request->reference_assets_url,
             'timer_seconds' => $request->timer_seconds ?? 0,
             'badge' => $request->badge,
             'status' => 'active',
@@ -72,11 +91,16 @@ class AdminMicroJobController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'category' => 'required|string|max:50',
+            'job_type' => 'nullable|string|max:50',
             'reward_amount' => 'required|numeric|min:0.01',
             'total_slots' => 'required|integer|min:1',
             'instructions' => 'required|string',
             'proof_required' => 'nullable|string|max:255',
-            'target_url' => 'required|url|max:500',
+            'proof_type' => 'nullable|string|in:screenshot,text,both,file_upload,all',
+            'deliverable_format' => 'nullable|string|max:255',
+            'max_file_size_mb' => 'nullable|integer|min:1|max:500',
+            'target_url' => 'nullable|url|max:500',
+            'reference_assets_url' => 'nullable|url|max:500',
             'timer_seconds' => 'nullable|integer|min:0',
             'badge' => 'nullable|string|max:50',
             'status' => 'required|in:active,paused,completed',
@@ -85,17 +109,33 @@ class AdminMicroJobController extends Controller
         $job->update([
             'title' => $request->title,
             'category' => $request->category,
+            'job_type' => $request->job_type ?: $job->job_type,
             'reward_amount' => $request->reward_amount,
             'total_slots' => $request->total_slots,
             'instructions' => $request->instructions,
             'proof_required' => $request->proof_required,
-            'target_url' => $request->target_url,
+            'proof_type' => $request->proof_type ?: $job->proof_type,
+            'deliverable_format' => $request->deliverable_format ?: $job->deliverable_format,
+            'max_file_size_mb' => $request->max_file_size_mb ?: $job->max_file_size_mb,
+            'target_url' => $request->target_url ?: '',
+            'reference_assets_url' => $request->reference_assets_url,
             'timer_seconds' => $request->timer_seconds ?? 0,
             'badge' => $request->badge,
             'status' => $request->status,
         ]);
 
         return back()->with('success', 'মাইক্রো জব সফলভাবে আপডেট করা হয়েছে!');
+    }
+
+    public function testS3(Request $request)
+    {
+        $result = \App\Services\CloudStorageService::testS3Connection();
+
+        if ($result['status'] === 'success') {
+            return back()->with('success', $result['message']);
+        }
+
+        return back()->with('error', $result['message']);
     }
 
     public function toggleStatus(int $id)

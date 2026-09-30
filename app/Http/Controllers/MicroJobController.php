@@ -95,34 +95,84 @@ class MicroJobController extends Controller
             }
         }
 
+        $maxMb = $job->max_file_size_mb ?: 25;
+        $maxKb = $maxMb * 1024;
+
         $request->validate([
-            'proof_text' => 'nullable|string|max:2000',
+            'proof_text' => 'nullable|string|max:3000',
             'proof_link' => 'nullable|url|max:500',
-            'screenshot' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120', // 5MB max
+            'deliverable_link' => 'nullable|url|max:500',
+            'screenshot' => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,svg,mp4,mov,webm|max:' . min($maxKb, 51200),
+            'source_file' => 'nullable|file|mimes:zip,rar,7z,tar,gz,ai,psd,eps,svg,pdf,mp4,mov,webp,png,jpg,jpeg|max:' . $maxKb,
+        ], [
+            'screenshot.max' => 'প্রিভিউ ফাইলের সাইজ সর্বোচ্চ ৫০ মেগাবাইটের মধ্যে হতে হবে।',
+            'source_file.max' => "ডেলিভারেবল ফাইলের সাইজ সর্বোচ্চ {$maxMb} মেগাবাইটের মধ্যে হতে হবে।",
+            'source_file.mimes' => 'প্রজেক্ট ফাইল অবশ্যই ZIP, RAR, AI, PSD, SVG, PDF অথবা MP4 ফরম্যাটের হতে হবে।',
         ]);
 
-        if (empty($request->proof_text) && empty($request->proof_link) && !$request->hasFile('screenshot')) {
-            return back()->with('error', 'দয়া করে প্রুফ হিসেবে টেক্সট বিবরণ, লিংক অথবা স্ক্রিনশটের মধ্যে অন্তত যেকোনো একটি প্রদান করুন।');
+        $hasPreview = $request->hasFile('screenshot');
+        $hasSource = $request->hasFile('source_file');
+        $hasLink = !empty($request->proof_link) || !empty($request->deliverable_link);
+        $hasText = !empty($request->proof_text);
+
+        if (!$hasPreview && !$hasSource && !$hasLink && !$hasText) {
+            return back()->with('error', 'দয়া করে প্রুফ হিসেবে টেক্সট বিবরণ, কাজের লিংক অথবা ফাইল/স্ক্রিনশটের মধ্যে অন্তত যেকোনো একটি প্রদান করুন।');
         }
 
-        $screenshotPath = null;
-        if ($request->hasFile('screenshot')) {
-            $file = $request->file('screenshot');
-            $filename = 'proof_' . $job->id . '_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('proofs', $filename, 'public');
-            $screenshotPath = '/storage/' . $path;
+        $folder = "microjobs/{$job->id}/user_{$user->id}";
+        $previewMeta = null;
+        $sourceMeta = null;
+        $storageDisk = 'public';
+        $fileType = 'text';
+
+        // 1. Upload Preview File to S3 / Cloud Storage
+        if ($hasPreview) {
+            $previewMeta = \App\Services\CloudStorageService::uploadDeliverable($request->file('screenshot'), $folder, 'preview');
+            $storageDisk = $previewMeta['disk'];
+            $fileType = $previewMeta['is_video'] ? 'video' : 'image';
         }
+
+        // 2. Upload Raw Deliverable / Source File to S3 / Cloud Storage
+        if ($hasSource) {
+            $sourceMeta = \App\Services\CloudStorageService::uploadDeliverable($request->file('source_file'), $folder, 'source');
+            $storageDisk = $sourceMeta['disk'];
+            if ($sourceMeta['is_video']) {
+                $fileType = 'video';
+            } elseif ($sourceMeta['is_source_archive']) {
+                $fileType = 'archive';
+            } elseif ($sourceMeta['is_vector']) {
+                $fileType = 'vector';
+            }
+        }
+
+        if (!$hasPreview && !$hasSource && $hasLink) {
+            $fileType = 'link';
+        }
+
+        $screenshotPath = $previewMeta['path'] ?? ($sourceMeta['path'] ?? null);
+        $deliverableUrl = $request->deliverable_link ?: ($request->proof_link ?: ($sourceMeta['url'] ?? null));
 
         JobSubmission::create([
             'job_id' => $job->id,
             'user_id' => $user->id,
             'proof_text' => $request->proof_text,
-            'proof_link' => $request->proof_link,
+            'proof_link' => $request->proof_link ?: $request->deliverable_link,
+            'deliverable_url' => $deliverableUrl,
+            'storage_disk' => $storageDisk,
+            'file_type' => $fileType,
+            'proof_data' => [
+                'preview_file' => $previewMeta,
+                'source_file' => $sourceMeta,
+                'deliverable_link' => $request->deliverable_link ?: $request->proof_link,
+                'job_type' => $job->job_type,
+                'uploaded_at' => now()->toIso8601String(),
+            ],
             'screenshot_path' => $screenshotPath,
             'submitted_ip' => $request->ip(),
             'status' => 'pending',
         ]);
 
-        return back()->with('success', 'আপনার কাজের প্রুফ সফলভাবে জমা হয়েছে! অ্যাডমিন/মেন্টর ভেরিফাই করলেই রিওয়ার্ড অ্যামাউন্ট আপনার ওয়ালেটে যুক্ত হবে।');
+        $cloudNote = ($storageDisk === 's3') ? ' এবং ফাইলসমূহ Amazon AWS ক্লাউড স্টোরেজে সুরক্ষিতভাবে সংরক্ষিত হয়েছে' : '';
+        return back()->with('success', 'আপনার কাজের প্রুফ ও ডেলিভারেবল সফলভাবে জমা হয়েছে' . $cloudNote . '! মেন্টর/অ্যাডমিন ভেরিফাই করলেই রিওয়ার্ড অ্যামাউন্ট আপনার ওয়ালেটে ক্রেডিট হবে।');
     }
 }

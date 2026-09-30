@@ -12,6 +12,7 @@ class MicroJob extends Model
     protected $fillable = [
         'title',
         'category',
+        'job_type',
         'reward_amount',
         'currency',
         'total_slots',
@@ -21,7 +22,10 @@ class MicroJob extends Model
         'warning_rules',
         'proof_required',
         'proof_type',
+        'deliverable_format',
+        'max_file_size_mb',
         'target_url',
+        'reference_assets_url',
         'timer_seconds',
         'estimated_minutes',
         'badge',
@@ -34,6 +38,7 @@ class MicroJob extends Model
         'completed_slots' => 'integer',
         'timer_seconds' => 'integer',
         'estimated_minutes' => 'integer',
+        'max_file_size_mb' => 'integer',
         'step_instructions' => 'array',
     ];
 
@@ -50,29 +55,55 @@ class MicroJob extends Model
     public function getCategoryLabelAttribute(): string
     {
         return match ($this->category) {
+            'graphics', 'graphics_design' => 'গ্রাফিক্স ডিজাইন (Logo, Banner, Vector Art)',
+            'video_editing', 'motion_graphics' => 'মোশন গ্রাফিক্স ও ভিডিও (Reels, Ads, Animation)',
             'facebook' => 'Facebook (Like, Follow, Share)',
             'youtube' => 'YouTube (Subscribe, Watch, Comment)',
             'review' => 'Google / App Reviews & Ratings',
             'smm' => 'Social Media Action (Instagram, TikTok, X)',
             'seo' => 'SEO, Backlinks & Search Action',
             'blog_read' => 'Article Reading & Learning Timer',
+            'content_writing' => 'কনটেন্ট ও আর্টিকেল রাইটিং',
+            'web_tech' => 'ওয়েব ও টেকনিক্যাল টাস্ক',
             'app_test' => 'App Download & Testing',
-            default => 'Special Micro-Task',
+            default => 'Creative / Micro-Task',
         };
     }
 
     public function getCategoryIconAttribute(): string
     {
         return match ($this->category) {
+            'graphics', 'graphics_design' => '🎨',
+            'video_editing', 'motion_graphics' => '🎬',
             'facebook' => '👍',
             'youtube' => '▶️',
             'review' => '⭐',
             'smm' => '📱',
             'seo' => '🔍',
             'blog_read' => '📖',
+            'content_writing' => '✍️',
+            'web_tech' => '💻',
             'app_test' => '📲',
             default => '💼',
         };
+    }
+
+    public function isCreative(): bool
+    {
+        return in_array($this->category, ['graphics', 'graphics_design', 'video_editing', 'motion_graphics', 'web_tech'])
+            || in_array($this->job_type, ['graphics_design', 'video_editing', 'web_tech']);
+    }
+
+    public function isVideo(): bool
+    {
+        return in_array($this->category, ['video_editing', 'motion_graphics'])
+            || $this->job_type === 'video_editing';
+    }
+
+    public function isGraphics(): bool
+    {
+        return in_array($this->category, ['graphics', 'graphics_design'])
+            || $this->job_type === 'graphics_design';
     }
 
     public function getRemainingSlotsAttribute(): int

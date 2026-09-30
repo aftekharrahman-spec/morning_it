@@ -310,6 +310,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Free Public Seminars & Workshops (ফ্রি সেমিনার ও ক্যারিয়ার ওয়ার্কশপ)
     Route::get('/seminars', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'index'])->name('seminars.index');
     Route::post('/seminars', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'store'])->name('seminars.store');
+    Route::put('/seminars/{id}', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'update'])->name('seminars.update');
     Route::post('/seminars/{id}/update-link', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'updateLink'])->name('seminars.update-link');
     Route::post('/seminars/{id}/toggle-live', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'toggleLive'])->name('seminars.toggle-live');
     Route::delete('/seminars/{id}', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'destroy'])->name('seminars.destroy');
@@ -320,6 +321,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/micro-jobs/{id}', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'update'])->name('micro-jobs.update');
     Route::post('/micro-jobs/{id}/toggle', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'toggle'])->name('micro-jobs.toggle');
     Route::delete('/micro-jobs/{id}', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'destroy'])->name('micro-jobs.destroy');
+    Route::post('/micro-jobs/test-s3', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'testS3'])->name('micro-jobs.test-s3');
 
     // Payment Gateway (UddoktaPay) Integration Management
     Route::get('/payments', [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'index'])->name('payments.index');

@@ -35,9 +35,16 @@ class AdminSeminarController extends Controller
             'end_at' => 'nullable|date',
             'topic_outline' => 'nullable|string',
             'recording_url' => 'nullable|url|max:500',
+            'thumbnail_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
+            'thumbnail_preset' => 'nullable|string|max:255',
+            'thumbnail_url' => 'nullable|string|max:500',
+        ], [
+            'thumbnail_file.image' => 'সেমিনার ব্যানার ফাইলটি অবশ্যই একটি ইমেজ (JPG, PNG, WEBP) হতে হবে।',
+            'thumbnail_file.max' => 'ব্যানার ফাইলের সাইজ সর্বোচ্চ ৫ মেগাবাইট হতে পারে।',
         ]);
 
         $endAt = $request->end_at ?: \Carbon\Carbon::parse($request->start_at)->addHours(2);
+        $thumbnailPath = $this->handleThumbnailUpload($request);
 
         Seminar::create([
             'title' => $request->title,
@@ -48,12 +55,100 @@ class AdminSeminarController extends Controller
             'start_at' => $request->start_at,
             'end_at' => $endAt,
             'topic_outline' => $request->topic_outline ?? 'ফ্রি ক্যারিয়ার সেমিনার ও গাইডলাইন সেশন।',
+            'thumbnail' => $thumbnailPath,
             'recording_url' => $request->recording_url,
             'is_live' => $request->boolean('is_live'),
             'registered_count' => rand(15, 45),
         ]);
 
-        return back()->with('success', 'ফ্রি সেমিনার সফলভাবে তৈরি ও পাবলিশ করা হয়েছে!');
+        return back()->with('success', 'ফ্রি সেমিনার সফলভাবে তৈরি ও কাস্টম ব্যানারসহ পাবলিশ করা হয়েছে!');
+    }
+
+    public function update(Request $request, int $id)
+    {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'category' => 'required|string|max:100',
+            'speaker_name' => 'required|string|max:255',
+            'platform' => 'required|string|max:100',
+            'meet_link' => 'required|url|max:500',
+            'start_at' => 'required|date',
+            'end_at' => 'nullable|date',
+            'topic_outline' => 'nullable|string',
+            'recording_url' => 'nullable|url|max:500',
+            'thumbnail_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
+            'thumbnail_preset' => 'nullable|string|max:255',
+            'thumbnail_url' => 'nullable|string|max:500',
+        ]);
+
+        $seminar = Seminar::findOrFail($id);
+        $endAt = $request->end_at ?: \Carbon\Carbon::parse($request->start_at)->addHours(2);
+        $thumbnailPath = $this->handleThumbnailUpload($request, $seminar->thumbnail);
+
+        $seminar->update([
+            'title' => $request->title,
+            'category' => $request->category,
+            'speaker_name' => $request->speaker_name,
+            'platform' => $request->platform,
+            'meet_link' => $request->meet_link,
+            'start_at' => $request->start_at,
+            'end_at' => $endAt,
+            'topic_outline' => $request->topic_outline,
+            'thumbnail' => $thumbnailPath,
+            'recording_url' => $request->recording_url,
+            'is_live' => $request->boolean('is_live'),
+        ]);
+
+        return back()->with('success', '"' . $seminar->title . '" সেমিনারের তথ্য ও ব্যানার সফলভাবে আপডেট করা হয়েছে।');
+    }
+
+    /**
+     * Handle seminar poster / banner image upload with multi-storage and preset support
+     */
+    protected function handleThumbnailUpload(Request $request, ?string $currentThumbnail = null): ?string
+    {
+        // 1. Direct file upload
+        if ($request->hasFile('thumbnail_file') && $request->file('thumbnail_file')->isValid()) {
+            $file = $request->file('thumbnail_file');
+            $ext = strtolower($file->getClientOriginalExtension()) ?: 'jpg';
+            $fileName = 'seminar_banner_' . time() . '_' . \Illuminate\Support\Str::random(10) . '.' . $ext;
+
+            // Ensure public uploads directory exists
+            $destinationPath = public_path('uploads/seminars');
+            if (!file_exists($destinationPath)) {
+                @mkdir($destinationPath, 0755, true);
+            }
+
+            $file->move($destinationPath, $fileName);
+            $localPath = 'uploads/seminars/' . $fileName;
+
+            // Also stream to AWS S3 if active for dual cloud persistence
+            if (class_exists(\App\Services\CloudStorageService::class)) {
+                $cloud = app(\App\Services\CloudStorageService::class);
+                if ($cloud->getActiveDisk() === 's3' && file_exists(public_path($localPath))) {
+                    try {
+                        \Illuminate\Support\Facades\Storage::disk('s3')->putFileAs('seminars', new \Illuminate\Http\File(public_path($localPath)), $fileName);
+                    } catch (\Throwable $e) {
+                        \Illuminate\Support\Facades\Log::warning('S3 Seminar Upload fallback to local: ' . $e->getMessage());
+                    }
+                }
+            }
+
+            return $localPath;
+        }
+
+        // 2. Preset banner selection
+        if ($request->filled('thumbnail_preset')) {
+            return trim($request->thumbnail_preset);
+        }
+
+        // 3. Custom image URL
+        if ($request->filled('thumbnail_url')) {
+            return trim($request->thumbnail_url);
+        }
+
+        // 4. Retain current or fallback
+        return $currentThumbnail;
     }
 
     public function updateLink(Request $request, int $id)

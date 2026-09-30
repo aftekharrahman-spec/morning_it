@@ -3,7 +3,25 @@
 @section('title', 'Manage Micro-Jobs — Morning-IT Admin')
 
 @section('content')
-<div class="space-y-6 max-w-7xl mx-auto" x-data="{ showCreateModal: false, selectedProofType: 'both' }">
+<div class="space-y-6 max-w-7xl mx-auto" x-data="{ 
+    showCreateModal: false, 
+    selectedProofType: 'both',
+    selectedCategory: 'graphics_design',
+    jobType: 'graphics_design',
+    categoryName: 'গ্রাফিক্স ডিজাইন',
+    formats: 'png,jpg,svg,ai,psd,zip',
+    maxMb: 25,
+    proofDetails: 'ভিজ্যুয়াল প্রিভিউ ইমেজ (PNG/JPG) ও মূল সোর্স ফাইল (ZIP/AI/PSD)',
+    setCategoryPreset(catKey, catLabel, type, defaultFormats, defaultMb, proof, details) {
+        this.selectedCategory = catKey;
+        this.categoryName = catLabel;
+        this.jobType = type;
+        this.formats = defaultFormats;
+        this.maxMb = defaultMb;
+        this.selectedProofType = proof;
+        this.proofDetails = details;
+    }
+}">
     
     <!-- Top Header -->
     <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -11,22 +29,44 @@
             <div class="flex items-center gap-2 text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">
                 <span>Management</span>
                 <span>/</span>
-                <span class="text-pink-600">Micro-Jobs</span>
+                <span class="text-pink-600">Micro-Jobs & Creative Gigs</span>
             </div>
-            <h1 class="font-heading font-black text-2xl sm:text-3xl text-slate-900 tracking-tight">মাইক্রো জব ম্যানেজার</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">শিক্ষার্থীদের জন্য ফেসবুক, ইউটিউব, গুগল রিভিউ, এসইও ও কাস্টম মাইক্রো জব তৈরি ও পরিচালনা করুন।</p>
+            <h1 class="font-heading font-black text-2xl sm:text-3xl text-slate-900 tracking-tight">মাইক্রো জব ও ক্রিয়েটিভ গিগ ম্যানেজার</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">গ্রাফিক্স ডিজাইন, মোশন গ্রাফিক্স ভিডিও, সোশ্যাল মিডিয়া ও এসইও টাস্ক তৈরি ও পরিচালনা করুন। সকল ফাইল Amazon AWS S3-তে সংরক্ষিত হবে।</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
-            <span class="px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-extrabold text-xs border border-slate-200">
-                মোট কাজ: <strong class="text-pink-600">{{ $totalJobsCount }}</strong> টি (সক্রিয়: {{ $activeJobsCount }})
+        <div class="flex flex-wrap items-center gap-2.5">
+            <!-- AWS S3 Status Badge -->
+            @if(!empty($s3Active))
+            <div class="px-3.5 py-2 rounded-2xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black flex items-center gap-1.5 shadow-sm" title="Amazon AWS S3 Bucket সক্রিয়">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>☁️ AWS S3 Active</span>
+            </div>
+            @else
+            <div class="px-3.5 py-2 rounded-2xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 shadow-sm" title="AWS credentials সেট করা নেই, লোকাল ডিস্ক ব্যবহার হচ্ছে">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span>💾 Local Storage (Fallback)</span>
+            </div>
+            @endif
+
+            <!-- 1-Click AWS S3 Diagnostic Test -->
+            <form method="POST" action="{{ route('admin.micro-jobs.test-s3') }}" class="inline">
+                @csrf
+                <button type="submit" class="px-3.5 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition-colors flex items-center gap-1.5 shadow-sm" title="AWS S3 Bucket কানেকশন টেস্ট করুন">
+                    <svg class="w-3.5 h-3.5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <span>S3 টেস্ট</span>
+                </button>
+            </form>
+
+            <span class="px-4 py-2 rounded-2xl bg-slate-100 text-slate-700 font-extrabold text-xs border border-slate-200">
+                মোট: <strong class="text-pink-600">{{ $totalJobsCount }}</strong> টি
             </span>
 
             <!-- + New Micro Job Popup Trigger -->
             <button type="button" @click="showCreateModal = true" 
-                    class="px-5 py-2.5 rounded-2xl bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-xs shadow-lg shadow-pink-500/25 transition-all flex items-center gap-2 hover:scale-105 cursor-pointer">
+                    class="px-5 py-2 rounded-2xl bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-xs shadow-lg shadow-pink-500/25 transition-all flex items-center gap-2 hover:scale-105 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                <span>নতুন মাইক্রো জব তৈরি করুন</span>
+                <span>+ নতুন জব পোস্ট করুন</span>
             </button>
         </div>
     </div>
@@ -35,6 +75,13 @@
     <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 text-xs font-extrabold flex items-center gap-2">
         <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
         <span>{{ session('success') }}</span>
+    </div>
+    @endif
+
+    @if(session('error'))
+    <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-900 text-xs font-extrabold flex items-center gap-2">
+        <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span>{{ session('error') }}</span>
     </div>
     @endif
 
@@ -53,8 +100,8 @@
     <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden space-y-4 p-6 sm:p-8">
         <div class="flex items-center justify-between border-b border-slate-100 pb-4">
             <div>
-                <h3 class="font-heading font-black text-xl text-slate-900">প্রকাশিত মাইক্রো জব তালিকা</h3>
-                <p class="text-xs text-slate-400">প্রতিটি কাজের বিবরণ, প্রুফ পদ্ধতি, স্লট ও স্ট্যাটাস তালিকা আকারে নিচে প্রদর্শিত হলো</p>
+                <h3 class="font-heading font-black text-xl text-slate-900">প্রকাশিত মাইক্রো জব ও ক্রিয়েটিভ গিগ তালিকা</h3>
+                <p class="text-xs text-slate-400">প্রতিটি কাজের বিষয়, প্রুফ/ডেলিভারেবল রিকোয়ারমেন্ট, ক্লাউড সেটিংস ও স্ট্যাটাস তালিকা</p>
             </div>
         </div>
 
@@ -66,31 +113,28 @@
                 <!-- Left: Category, Badge, Title & Target Link -->
                 <div class="space-y-2 flex-1 min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-pink-100/70 text-pink-700 border border-pink-200">
-                            {{ $job->category }}
+                        <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-pink-100/70 text-pink-700 border border-pink-200 flex items-center gap-1">
+                            <span>{{ $job->category_icon }}</span>
+                            <span>{{ $job->category_label }}</span>
                         </span>
+                        
+                        @if($job->job_type && $job->job_type !== 'micro_action')
+                        <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-purple-100 text-purple-800 border border-purple-200">
+                            {{ strtoupper(str_replace('_', ' ', $job->job_type)) }}
+                        </span>
+                        @endif
+
                         @if($job->badge)
                         <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-200">
                             {{ $job->badge }}
                         </span>
                         @endif
 
-                        <!-- Proof Method Badge -->
-                        @if($job->proof_type === 'screenshot')
-                            <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-purple-100 text-purple-800 border border-purple-200 flex items-center gap-1">
-                                <svg class="w-3 h-3 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                <span>শুধুমাত্র স্ক্রিনশট প্রুফ</span>
-                            </span>
-                        @elseif($job->proof_type === 'text')
-                            <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200 flex items-center gap-1">
-                                <svg class="w-3 h-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                <span>শুধুমাত্র টেক্সট / লিংক প্রুফ</span>
-                            </span>
-                        @else
-                            <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-indigo-100 text-indigo-800 border border-indigo-200 flex items-center gap-1">
-                                <svg class="w-3 h-3 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                <span>উভয় প্রুফ (স্ক্রিনশট + টেক্সট)</span>
-                            </span>
+                        <!-- Deliverables format badge -->
+                        @if($job->deliverable_format)
+                        <span class="px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                            📁 {{ strtoupper($job->deliverable_format) }} (Max {{ $job->max_file_size_mb ?? 25 }}MB)
+                        </span>
                         @endif
 
                         <span class="px-2.5 py-1 rounded-xl text-[10px] font-black flex items-center gap-1 {{ $job->status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600' }}">
@@ -102,13 +146,22 @@
                     <h4 class="font-heading font-black text-base text-slate-900 leading-snug">{{ $job->title }}</h4>
 
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                        @if($job->reference_assets_url)
+                        <a href="{{ $job->reference_assets_url }}" target="_blank" class="text-purple-600 font-bold hover:underline flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 text-purple-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                            <span>রেফারেন্স/ব্রিফ ফাইল (Download ↗)</span>
+                        </a>
+                        <span class="text-slate-400">•</span>
+                        @endif
+
                         @if($job->target_url)
-                        <a href="{{ $job->target_url }}" target="_blank" class="text-pink-600 font-mono font-bold hover:underline flex items-center gap-1 truncate max-w-md">
+                        <a href="{{ $job->target_url }}" target="_blank" class="text-pink-600 font-mono font-bold hover:underline flex items-center gap-1 truncate max-w-xs">
                             <svg class="w-3.5 h-3.5 text-pink-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                             <span>{{ $job->target_url }}</span>
                         </a>
-                        @endif
                         <span class="text-slate-400">•</span>
+                        @endif
+
                         <span class="text-slate-700 font-medium">
                             <strong class="text-slate-900 font-bold">প্রয়োজনীয় প্রুফ:</strong> {{ $job->proof_required ?? 'কাজের সঠিক প্রমাণ জমা দিন' }}
                         </span>
@@ -118,7 +171,7 @@
                 <!-- Middle: Reward & Slot Progress -->
                 <div class="flex items-center gap-6 lg:border-l lg:border-r border-slate-200/80 lg:px-6 shrink-0">
                     
-                    <!-- Reward -->
+                    <!-- Reward in BDT (৳) -->
                     <div class="text-left sm:text-center min-w-[90px]">
                         <span class="text-[10px] font-bold text-slate-400 uppercase block">রিওয়ার্ড</span>
                         <span class="font-mono font-black text-xl text-emerald-600 block leading-tight">৳ {{ number_format($job->reward_amount, 2) }}</span>
@@ -138,7 +191,7 @@
                             <div class="bg-gradient-to-r from-pink-500 to-rose-500 h-2 rounded-full" style="width: {{ $pct }}%"></div>
                         </div>
                         @if($job->pending_submissions_count > 0)
-                        <a href="{{ route('admin.submissions.index') }}" class="px-2 py-0.5 rounded-lg bg-pink-500 text-white font-black text-[10px] animate-pulse inline-block">
+                        <a href="{{ route('admin.submissions.index', ['job_id' => $job->id]) }}" class="px-2 py-0.5 rounded-lg bg-pink-500 text-white font-black text-[10px] animate-pulse inline-block">
                             {{ $job->pending_submissions_count }} টি পেন্ডিং প্রুফ →
                         </a>
                         @endif
@@ -178,7 +231,7 @@
                 <div class="w-12 h-12 rounded-full bg-pink-50 text-[#E11D74] flex items-center justify-center mx-auto">
                     <svg class="w-6 h-6 text-[#E11D74]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                 </div>
-                <p class="text-slate-500 text-xs font-bold">বর্তমানে কোনো মাইক্রো জব তৈরি করা নেই।</p>
+                <p class="text-slate-500 text-xs font-bold">বর্তমানে কোনো মাইক্রো জব বা ক্রিয়েটিভ গিগ তৈরি করা নেই।</p>
                 <button type="button" @click="showCreateModal = true" class="px-5 py-2.5 rounded-2xl bg-[#E11D74] text-white font-extrabold text-xs shadow-md">
                     + প্রথম মাইক্রো জব তৈরি করুন
                 </button>
@@ -191,7 +244,7 @@
         </div>
     </div>
 
-    <!-- POPUP MODAL: Create Micro Job with Proof Type Selector (Alpine.js) -->
+    <!-- POPUP MODAL: Create Micro Job / Creative Gig with AWS S3 Deliverables -->
     <div x-show="showCreateModal" 
          class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 min-h-screen"
          x-transition:enter="transition ease-out duration-300"
@@ -205,43 +258,124 @@
         <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto"
              @click.away="showCreateModal = false">
             
-            <!-- Modal Header (Fixed, Never Cut Off) -->
+            <!-- Modal Header -->
             <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white shrink-0">
                 <div class="space-y-0.5">
-                    <h3 class="font-heading font-black text-xl text-slate-950">+ নতুন মাইক্রো জব তৈরি করুন</h3>
-                    <p class="text-xs text-slate-500">কাজের বিষয়, রিওয়ার্ড, প্রুফ পদ্ধতি ও নির্দেশাবলী নির্ধারণ করুন।</p>
+                    <h3 class="font-heading font-black text-xl text-slate-950">+ নতুন জব বা ক্রিয়েটিভ গিগ তৈরি করুন</h3>
+                    <p class="text-xs text-slate-500">গ্রাফিক্স ডিজাইন, ভিডিও এডিটিং বা সোশ্যাল টাস্কের রিকোয়ারমেন্ট নির্ধারণ করুন।</p>
                 </div>
                 <button type="button" @click="showCreateModal = false" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
-            <!-- Modal Form (Scrollable Body + Sticky Footer) -->
+            <!-- Modal Form -->
             <form method="POST" action="{{ route('admin.micro-jobs.store') }}" class="flex flex-col flex-1 overflow-hidden">
                 @csrf
+                <input type="hidden" name="job_type" :value="jobType">
 
                 <!-- Scrollable Fields Area -->
                 <div class="p-6 overflow-y-auto space-y-4 flex-1">
                     
+                    <!-- 1. Quick Category Presets Bar -->
+                    <div class="space-y-1.5 p-3.5 rounded-2xl bg-gradient-to-r from-pink-50/70 via-purple-50/50 to-indigo-50/70 border border-pink-200/80">
+                        <label class="text-xs font-black text-slate-800 block">কাজের ধরণ নির্বাচন করুন (Quick Presets):</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                            
+                            <!-- Preset 1: Graphics Design -->
+                            <button type="button" 
+                                    @click="setCategoryPreset('graphics_design', 'গ্রাফিক্স ডিজাইন', 'graphics_design', 'png,jpg,svg,ai,psd,zip', 30, 'file_upload', 'ভিজ্যুয়াল প্রিভিউ ইমেজ (PNG/JPG) এবং র-সোর্স প্রজেক্ট ফাইল (ZIP/AI/PSD)')"
+                                    class="p-2.5 rounded-xl border text-left transition-all text-xs flex items-center gap-2"
+                                    :class="jobType === 'graphics_design' ? 'bg-pink-600 text-white font-extrabold shadow-sm border-pink-600' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'">
+                                <span class="text-base">🎨</span>
+                                <div>
+                                    <div class="font-bold leading-tight">গ্রাফিক্স ডিজাইন</div>
+                                    <div class="text-[9px] opacity-80">লোগো, ব্যানার, পোস্ট</div>
+                                </div>
+                            </button>
+
+                            <!-- Preset 2: Motion Graphics / Video -->
+                            <button type="button" 
+                                    @click="setCategoryPreset('video_editing', 'মোশন গ্রাফিক্স ও ভিডিও', 'video_editing', 'mp4,mov,zip', 100, 'file_upload', 'ভিডিও প্রিভিউ ফাইল (MP4/MOV) ও প্রজেক্ট সোর্স ফাইল (ZIP)')"
+                                    class="p-2.5 rounded-xl border text-left transition-all text-xs flex items-center gap-2"
+                                    :class="jobType === 'video_editing' ? 'bg-purple-600 text-white font-extrabold shadow-sm border-purple-600' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'">
+                                <span class="text-base">🎬</span>
+                                <div>
+                                    <div class="font-bold leading-tight">ভিডিও ও মোশন</div>
+                                    <div class="text-[9px] opacity-80">Reels, Shorts, Ads</div>
+                                </div>
+                            </button>
+
+                            <!-- Preset 3: Social Media Action -->
+                            <button type="button" 
+                                    @click="setCategoryPreset('facebook', 'ফেসবুক প্রমোশন', 'micro_action', 'jpg,png,webp', 10, 'screenshot', 'কাজের সঠিক স্ক্রিনশট ও প্রোফাইল নাম')"
+                                    class="p-2.5 rounded-xl border text-left transition-all text-xs flex items-center gap-2"
+                                    :class="jobType === 'micro_action' && selectedCategory === 'facebook' ? 'bg-blue-600 text-white font-extrabold shadow-sm border-blue-600' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'">
+                                <span class="text-base">👍</span>
+                                <div>
+                                    <div class="font-bold leading-tight">সোশ্যাল অ্যাকশন</div>
+                                    <div class="text-[9px] opacity-80">Like, Follow, Share</div>
+                                </div>
+                            </button>
+
+                            <!-- Preset 4: YouTube -->
+                            <button type="button" 
+                                    @click="setCategoryPreset('youtube', 'ইউটিউব সাবস্ক্রাইব ও ওয়াচ', 'micro_action', 'jpg,png,webp', 10, 'screenshot', 'ইউটিউব সাবস্ক্রিপশন স্ক্রিনশট ও চ্যানেল লিংক')"
+                                    class="p-2.5 rounded-xl border text-left transition-all text-xs flex items-center gap-2"
+                                    :class="selectedCategory === 'youtube' ? 'bg-rose-600 text-white font-extrabold shadow-sm border-rose-600' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'">
+                                <span class="text-base">▶️</span>
+                                <div>
+                                    <div class="font-bold leading-tight">ইউটিউব প্রমোশন</div>
+                                    <div class="text-[9px] opacity-80">Watch, Subscribe</div>
+                                </div>
+                            </button>
+
+                            <!-- Preset 5: SEO & Backlink -->
+                            <button type="button" 
+                                    @click="setCategoryPreset('seo', 'এসইও ও ব্যাকলিংক', 'micro_action', 'jpg,png,webp', 10, 'both', 'লাইভ ব্যাকলিংক URL ও স্ক্রিনশট')"
+                                    class="p-2.5 rounded-xl border text-left transition-all text-xs flex items-center gap-2"
+                                    :class="selectedCategory === 'seo' ? 'bg-emerald-600 text-white font-extrabold shadow-sm border-emerald-600' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'">
+                                <span class="text-base">🔍</span>
+                                <div>
+                                    <div class="font-bold leading-tight">এসইও ও ব্যাকলিংক</div>
+                                    <div class="text-[9px] opacity-80">Link Building</div>
+                                </div>
+                            </button>
+
+                            <!-- Preset 6: Blog Read Timer -->
+                            <button type="button" 
+                                    @click="setCategoryPreset('blog_read', 'ব্লগ রিডিং ও টাইমার', 'micro_action', 'jpg,png,webp', 10, 'both', 'আর্টিকেল রিডিং টাইমার ও রিভিয়েন্ট কোড')"
+                                    class="p-2.5 rounded-xl border text-left transition-all text-xs flex items-center gap-2"
+                                    :class="selectedCategory === 'blog_read' ? 'bg-amber-600 text-white font-extrabold shadow-sm border-amber-600' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'">
+                                <span class="text-base">📖</span>
+                                <div>
+                                    <div class="font-bold leading-tight">ব্লগ রিডিং টাইমার</div>
+                                    <div class="text-[9px] opacity-80">Stay & Learn</div>
+                                </div>
+                            </button>
+
+                        </div>
+                    </div>
+
                     <!-- Title -->
                     <div class="space-y-1.5">
                         <label class="text-xs font-bold text-slate-700">কাজের শিরোনাম (Title) <span class="text-pink-600">*</span></label>
-                        <input type="text" name="title" required 
+                        <input type="text" name="title" required placeholder="যেমন: Morning-IT এর ফেসবুক পেজের জন্য ১টি আকর্ষণীয় ব্যানার ডিজাইন"
                                class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Category (Text Input - NO Dropdown) -->
+                        <!-- Category Input -->
                         <div class="space-y-1.5">
-                            <label class="text-xs font-bold text-slate-700">ক্যাটাগরি <span class="text-pink-600">*</span></label>
-                            <input type="text" name="category" required value="ফেসবুক প্রমোশন" 
+                            <label class="text-xs font-bold text-slate-700">ক্যাটাগরি কি / ট্যাগ <span class="text-pink-600">*</span></label>
+                            <input type="text" name="category" required x-model="selectedCategory" 
                                    class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
                         </div>
 
                         <!-- Reward Amount (৳ BDT) -->
                         <div class="space-y-1.5">
                             <label class="text-xs font-bold text-slate-700">রিওয়ার্ড (টাকা / ৳ BDT) <span class="text-pink-600">*</span></label>
-                            <input type="number" step="0.50" min="0.50" name="reward_amount" value="25.00" required 
+                            <input type="number" step="0.50" min="0.50" name="reward_amount" value="50.00" required 
                                    class="w-full px-4 py-2.5 rounded-2xl bg-pink-50/60 border border-pink-200 text-xs font-mono font-black text-pink-600 focus:bg-white focus:border-pink-500 outline-none">
                         </div>
                     </div>
@@ -250,92 +384,84 @@
                         <!-- Total Slots -->
                         <div class="space-y-1.5">
                             <label class="text-xs font-bold text-slate-700">মোট স্লট / শিক্ষার্থী সংখ্যা <span class="text-pink-600">*</span></label>
-                            <input type="number" min="1" name="total_slots" value="50" required 
+                            <input type="number" min="1" name="total_slots" value="20" required 
                                    class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-mono font-bold text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
                         </div>
 
-                        <!-- Badge (Text Input) -->
+                        <!-- Badge -->
                         <div class="space-y-1.5">
                             <label class="text-xs font-bold text-slate-700">ব্যাজ / ট্যাগ (ঐচ্ছিক)</label>
-                            <input type="text" name="badge" 
+                            <input type="text" name="badge" placeholder="যেমন: Creative Gig, High Reward"
                                    class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
                         </div>
                     </div>
 
-                    <!-- Target URL -->
+                    <!-- Deliverable Formats & Max File Size (AWS S3) -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-slate-900 flex items-center gap-1.5">
+                                <span>☁️ ক্লাউড ফাইল ডেলিভারেবল সেটিংস (Amazon S3)</span>
+                            </span>
+                            <span class="text-[10px] text-pink-600 font-bold">AWS Bucket Stream</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-bold text-slate-600">গ্রহণযোগ্য ফাইল ফরম্যাট (কমা দিয়ে লিখুন)</label>
+                                <input type="text" name="deliverable_format" x-model="formats" placeholder="e.g. png,jpg,svg,ai,psd,zip,mp4"
+                                       class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-mono font-bold text-slate-900 focus:border-pink-500 outline-none">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-bold text-slate-600">সর্বোচ্চ ফাইল সাইজ (MB)</label>
+                                <input type="number" min="1" max="500" name="max_file_size_mb" x-model="maxMb"
+                                       class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-mono font-bold text-slate-900 focus:border-pink-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reference Assets Download URL (Optional Google Drive / Brief Link) -->
                     <div class="space-y-1.5">
-                        <label class="text-xs font-bold text-slate-700">কাজের টার্গেট লিংক (Target URL) <span class="text-pink-600">*</span></label>
-                        <input type="url" name="target_url" required 
-                               class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-mono font-medium text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
-                    </div>
-
-                    <!-- PROOF SUBMISSION METHOD SELECTOR -->
-                    <div class="space-y-2 p-4 rounded-2xl bg-slate-50 border-2 border-slate-200/90">
-                        <label class="text-xs font-black text-slate-800 flex items-center justify-between">
-                            <span>প্রুফ সাবমিশন পদ্ধতি সিলেক্ট করুন (Proof Submission Method) <span class="text-pink-600">*</span></span>
+                        <label class="text-xs font-bold text-slate-700 flex items-center justify-between">
+                            <span>রেফারেন্স ফাইল / ডিজাইন ব্রিফ ডাউনলোড লিংক (Google Drive / Figma)</span>
+                            <span class="text-[10px] text-slate-400 font-normal">ঐচ্ছিক</span>
                         </label>
-                        
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                            
-                            <!-- Option 1: Screenshot Only -->
-                            <label class="flex items-center gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                                   :class="selectedProofType === 'screenshot' ? 'bg-pink-50 border-pink-500 text-pink-900 font-extrabold shadow-sm' : 'bg-white border-slate-200 text-slate-700 font-bold hover:bg-slate-100'">
-                                <input type="radio" name="proof_type" value="screenshot" x-model="selectedProofType" class="text-pink-600 focus:ring-pink-500">
-                                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                <span class="text-xs leading-tight">স্ক্রিনশট শুধুমাত্র</span>
-                            </label>
-
-                            <!-- Option 2: Text / Link Only -->
-                            <label class="flex items-center gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                                   :class="selectedProofType === 'text' ? 'bg-pink-50 border-pink-500 text-pink-900 font-extrabold shadow-sm' : 'bg-white border-slate-200 text-slate-700 font-bold hover:bg-slate-100'">
-                                <input type="radio" name="proof_type" value="text" x-model="selectedProofType" class="text-pink-600 focus:ring-pink-500">
-                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                <span class="text-xs leading-tight">টেক্সট / লিংক শুধুমাত্র</span>
-                            </label>
-
-                            <!-- Option 3: Both -->
-                            <label class="flex items-center gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                                   :class="selectedProofType === 'both' ? 'bg-pink-50 border-pink-500 text-pink-900 font-extrabold shadow-sm' : 'bg-white border-slate-200 text-slate-700 font-bold hover:bg-slate-100'">
-                                <input type="radio" name="proof_type" value="both" x-model="selectedProofType" class="text-pink-600 focus:ring-pink-500">
-                                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                <span class="text-xs leading-tight">উভয়ই (স্ক্রিনশট + টেক্সট)</span>
-                            </label>
-
-                        </div>
+                        <input type="url" name="reference_assets_url" placeholder="https://drive.google.com/... অথবা ফন্ট/লোগো ড্রাইভ লিংক"
+                               class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <!-- Required Proof Description -->
-                        <div class="sm:col-span-2 space-y-1.5">
-                            <label class="text-xs font-bold text-slate-700">কী প্রুফ জমা দিতে হবে? (Proof Details)</label>
-                            <input type="text" name="proof_required" value="আপনার প্রোফাইল ইউজারনেম ও কাজের স্পষ্ট স্ক্রিনশট" 
-                                   class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
-                        </div>
+                    <!-- Target URL (Optional) -->
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-slate-700 flex items-center justify-between">
+                            <span>কাজের এক্সটার্নাল টার্গেট লিংক (Target URL)</span>
+                            <span class="text-[10px] text-slate-400 font-normal">ঐচ্ছিক</span>
+                        </label>
+                        <input type="url" name="target_url" placeholder="https://..."
+                               class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
+                    </div>
 
-                        <!-- Timer Seconds -->
-                        <div class="space-y-1.5">
-                            <label class="text-xs font-bold text-slate-700">টাইমার (সেকেন্ড)</label>
-                            <input type="number" min="0" name="timer_seconds" value="0" 
-                                   class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
-                        </div>
+                    <!-- Required Proof Description -->
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-slate-700">কী প্রুফ / ডেলিভারেবল জমা দিতে হবে? (Proof Details) <span class="text-pink-600">*</span></label>
+                        <input type="text" name="proof_required" x-model="proofDetails" required 
+                               class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
                     </div>
 
                     <!-- Instructions -->
                     <div class="space-y-1.5">
-                        <label class="text-xs font-bold text-slate-700">কাজের বিস্তারিত নিয়মাবলী (Instructions) <span class="text-pink-600">*</span></label>
-                        <textarea name="instructions" rows="3" required 
+                        <label class="text-xs font-bold text-slate-700">কাজের বিস্তারিত নিয়মাবলী ও নির্দেশিকা (Instructions) <span class="text-pink-600">*</span></label>
+                        <textarea name="instructions" rows="3" required placeholder="কাজের সাইজ, কালার কোড বা যে যে শর্ত মেনে ডিজাইন/ভিডিও বানাতে হবে..."
                                   class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-pink-500 outline-none"></textarea>
                     </div>
 
                 </div>
 
-                <!-- Fixed Modal Actions Footer (Never Cut Off) -->
+                <!-- Fixed Modal Actions Footer -->
                 <div class="px-6 py-3.5 border-t border-slate-100 flex items-center justify-end gap-3 bg-slate-50/90 shrink-0">
                     <button type="button" @click="showCreateModal = false" class="px-5 py-2.5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition-colors">
                         বাতিল
                     </button>
                     <button type="submit" class="px-6 py-2.5 rounded-2xl bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-xs shadow-lg shadow-pink-500/25 transition-all">
-                        + মাইক্রো জব পাবলিশ করুন →
+                        + মাইক্রো জব / গিগ পাবলিশ করুন →
                     </button>
                 </div>
             </form>
