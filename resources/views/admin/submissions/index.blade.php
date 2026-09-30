@@ -235,9 +235,9 @@
                                 @endif
 
                                 <!-- Media Deliverable Preview -->
-                                @if($sub->preview_url || $sub->screenshot_path)
+                                @if(!empty($sub->preview_url) || !empty($sub->screenshot_path))
                                     @php
-                                        $mediaUrl = $sub->preview_url ?: asset($sub->screenshot_path);
+                                        $mediaUrl = $sub->preview_url ?: \App\Services\CloudStorageService::getUrl($sub->screenshot_path);
                                     @endphp
                                     @if($sub->is_video_submission)
                                         <div class="flex items-center gap-2">
@@ -252,8 +252,10 @@
                                         <div class="flex items-center gap-2">
                                             <img src="{{ $mediaUrl }}" 
                                                  alt="Proof" 
+                                                 loading="lazy"
                                                  @click="openMediaModal('{{ $mediaUrl }}', false)"
-                                                 class="w-16 h-12 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-80 transition-opacity shadow-sm">
+                                                 onerror="this.onerror=null; this.src='/images/logo-dark-transparent.png'; this.classList.add('p-2','bg-slate-100');"
+                                                 class="w-16 h-12 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-80 transition-opacity shadow-sm bg-slate-50">
                                             <button type="button" 
                                                     @click="openMediaModal('{{ $mediaUrl }}', false)"
                                                     class="text-[11px] font-bold text-blue-600 hover:underline flex items-center gap-1">

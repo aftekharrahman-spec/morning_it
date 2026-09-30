@@ -381,3 +381,29 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
 // Google Search Console Dynamic HTML File Verification (e.g. /google1234567890abcdef.html)
 Route::get('/google{code}.html', [\App\Http\Controllers\Admin\AdminAnalyticsController::class, 'verifyGoogleHtmlFile'])->where('code', '[a-zA-Z0-9_\-]+');
+
+// Direct Storage Fallback Engine (Guarantees image/file visibility on shared hosting even if symlinks fail)
+Route::get('/storage/{path}', function ($path) {
+    $cleanPath = ltrim(preg_replace('#^/?storage/#i', '', $path), '/');
+    
+    // 1. Check in storage/app/public/
+    $filePath = storage_path('app/public/' . $cleanPath);
+    if (file_exists($filePath) && is_file($filePath)) {
+        return response()->file($filePath);
+    }
+
+    // 2. Check in public/uploads/
+    $uploadsPath = public_path('uploads/' . $cleanPath);
+    if (file_exists($uploadsPath) && is_file($uploadsPath)) {
+        return response()->file($uploadsPath);
+    }
+
+    // 3. Check directly in public/storage/
+    $directStorage = public_path('storage/' . $cleanPath);
+    if (file_exists($directStorage) && is_file($directStorage)) {
+        return response()->file($directStorage);
+    }
+
+    abort(404);
+})->where('path', '.*')->name('storage.fallback');
+

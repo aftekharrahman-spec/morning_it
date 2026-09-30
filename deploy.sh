@@ -342,8 +342,12 @@ $PHP_BIN artisan route:cache
 $PHP_BIN artisan view:cache
 $PHP_BIN artisan event:cache || true
 
-# Storage link check
-if [ ! -L "public/storage" ] && [ ! -d "public/storage" ]; then
+# Storage link check & Auto-Repair for shared hosting
+if [ -L "public/storage" ] && [ ! -e "public/storage" ]; then
+    echo -e "${CLR_YELLOW}⚠️ Detected broken storage symlink. Rebuilding...${CLR_RESET}"
+    rm -f "public/storage"
+fi
+if [ ! -e "public/storage" ]; then
     $PHP_BIN artisan storage:link || true
 fi
 

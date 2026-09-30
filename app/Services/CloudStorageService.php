@@ -114,21 +114,28 @@ class CloudStorageService
             return $path;
         }
 
+        // Clean redundant storage prefixes and leading slashes
+        $cleanPath = ltrim($path, '/');
+        while (preg_match('#^storage/#i', $cleanPath)) {
+            $cleanPath = preg_replace('#^storage/#i', '', $cleanPath);
+            $cleanPath = ltrim($cleanPath, '/');
+        }
+
         if ($disk === 's3') {
             try {
-                $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                $ext = strtolower(pathinfo($cleanPath, PATHINFO_EXTENSION));
                 // If it's a private source file (ZIP/AI/PSD) or video, issue secure temporary URL
                 if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'])) {
-                    return Storage::disk('s3')->temporaryUrl($path, now()->addMinutes($expiresMinutes));
+                    return Storage::disk('s3')->temporaryUrl($cleanPath, now()->addMinutes($expiresMinutes));
                 }
-                return Storage::disk('s3')->url($path);
+                return Storage::disk('s3')->url($cleanPath);
             } catch (\Throwable $e) {
-                return Storage::disk('s3')->url($path);
+                return Storage::disk('s3')->url($cleanPath);
             }
         }
 
-        // Local public storage
-        return asset(Str::startsWith($path, 'storage/') ? $path : "storage/{$path}");
+        // Local public storage: always produces clean /storage/{cleanPath}
+        return asset("storage/{$cleanPath}");
     }
 
     /**
