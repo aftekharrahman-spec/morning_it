@@ -18,22 +18,42 @@ class CloudStorageService
     protected static ?Cloudinary $cloudinaryClient = null;
 
     /**
-     * Retrieve Cloudinary credentials from .env, config, or database SiteSetting.
+     * Retrieve Cloudinary credentials from database SiteSetting (Admin UI override) or fallback to .env/config.
      */
     public static function getCredentials(): array
     {
-        $url = config('cloudinary.cloud_url') ?: env('CLOUDINARY_URL');
-        $cloudName = config('cloudinary.cloud_name') ?: env('CLOUDINARY_CLOUD_NAME');
-        $apiKey = config('cloudinary.api_key') ?: env('CLOUDINARY_API_KEY');
-        $apiSecret = config('cloudinary.api_secret') ?: env('CLOUDINARY_API_SECRET');
+        $url = null;
+        $cloudName = null;
+        $apiKey = null;
+        $apiSecret = null;
+        $folder = null;
+        $secure = null;
 
-        // Check database SiteSetting if not set in environment
-        if (empty($url) && (empty($cloudName) || empty($apiKey) || empty($apiSecret))) {
-            if (class_exists(SiteSetting::class)) {
-                $url = $url ?: SiteSetting::get('cloudinary_url', null);
-                $cloudName = $cloudName ?: SiteSetting::get('cloudinary_cloud_name', null);
-                $apiKey = $apiKey ?: SiteSetting::get('cloudinary_api_key', null);
-                $apiSecret = $apiSecret ?: SiteSetting::get('cloudinary_api_secret', null);
+        // 1. Check database SiteSetting first (Allows Admin Panel configuration without modifying .env)
+        if (class_exists(SiteSetting::class)) {
+            $url = SiteSetting::get('cloudinary_url', null);
+            $cloudName = SiteSetting::get('cloudinary_cloud_name', null);
+            $apiKey = SiteSetting::get('cloudinary_api_key', null);
+            $apiSecret = SiteSetting::get('cloudinary_api_secret', null);
+            $folder = SiteSetting::get('cloudinary_folder', null);
+            $secure = SiteSetting::get('cloudinary_secure', null);
+        }
+
+        // 2. Fallback to .env / config if not stored in SiteSetting
+        $url = $url ?: (config('cloudinary.cloud_url') ?: env('CLOUDINARY_URL'));
+        $cloudName = $cloudName ?: (config('cloudinary.cloud_name') ?: env('CLOUDINARY_CLOUD_NAME'));
+        $apiKey = $apiKey ?: (config('cloudinary.api_key') ?: env('CLOUDINARY_API_KEY'));
+        $apiSecret = $apiSecret ?: (config('cloudinary.api_secret') ?: env('CLOUDINARY_API_SECRET'));
+        $folder = $folder ?: (config('cloudinary.folder') ?: env('CLOUDINARY_FOLDER', 'morning_it'));
+        $secure = $secure !== null ? (bool)$secure : (bool)env('CLOUDINARY_SECURE', true);
+
+        // 3. If CLOUDINARY_URL connection string is provided, auto-parse missing components
+        if (!empty($url) && (empty($cloudName) || empty($apiKey) || empty($apiSecret))) {
+            $parsed = self::parseCloudinaryUrl($url);
+            if ($parsed) {
+                $cloudName = $cloudName ?: $parsed['cloud_name'];
+                $apiKey = $apiKey ?: $parsed['api_key'];
+                $apiSecret = $apiSecret ?: $parsed['api_secret'];
             }
         }
 
@@ -42,9 +62,56 @@ class CloudStorageService
             'cloud_name' => $cloudName,
             'api_key' => $apiKey,
             'api_secret' => $apiSecret,
-            'secure' => (bool) env('CLOUDINARY_SECURE', true),
-            'folder' => env('CLOUDINARY_FOLDER', 'morning_it'),
+            'secure' => (bool)$secure,
+            'folder' => $folder ?: 'morning_it',
+            'is_database_override' => class_exists(SiteSetting::class) && !empty(SiteSetting::get('cloudinary_cloud_name', null)),
         ];
+    }
+
+    /**
+     * Parse a Cloudinary connection URL: cloudinary://<api_key>:<api_secret>@<cloud_name>
+     */
+    public static function parseCloudinaryUrl(?string $url): ?array
+    {
+        if (empty($url)) {
+            return null;
+        }
+
+        $url = trim($url);
+        if (preg_match('#^cloudinary://([^:]+):([^@]+)@([^/?]+)#i', $url, $matches)) {
+            return [
+                'api_key' => trim($matches[1]),
+                'api_secret' => trim($matches[2]),
+                'cloud_name' => trim($matches[3]),
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * Reset cached Cloudinary client instance (forces client re-instantiation on credentials change).
+     */
+    public static function resetClient(): void
+    {
+        self::$cloudinaryClient = null;
+    }
+
+    /**
+     * Mask API Key or Secret for safe UI presentation.
+     */
+    public static function maskKey(?string $value, int $visibleStart = 4, int $visibleEnd = 4): string
+    {
+        if (empty($value)) {
+            return '';
+        }
+
+        $length = strlen($value);
+        if ($length <= ($visibleStart + $visibleEnd)) {
+            return str_repeat('*', $length);
+        }
+
+        return substr($value, 0, $visibleStart) . str_repeat('*', max(6, $length - ($visibleStart + $visibleEnd))) . substr($value, -$visibleEnd);
     }
 
     /**
@@ -523,38 +590,64 @@ class CloudStorageService
 
     /**
      * Test connectivity to Cloudinary with diagnostic Upload and Delete operations.
+     * Supports testing active credentials or custom runtime parameters.
      */
-    public static function testCloudinaryConnection(): array
+    public static function testCloudinaryConnection(?array $customCreds = null): array
     {
-        $creds = self::getCredentials();
+        $startTime = microtime(true);
 
-        if (!self::isCloudinaryConfigured()) {
-            return [
-                'status' => 'error',
-                'message' => 'Cloudinary credentials missing. Please set CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in your .env file.',
-                'cloud_name' => $creds['cloud_name'] ?: 'Not Set',
-                'disk' => 'public (fallback)',
-            ];
+        if ($customCreds !== null) {
+            $creds = $customCreds;
+            // Parse if URL provided
+            if (!empty($creds['url']) && (empty($creds['cloud_name']) || empty($creds['api_key']) || empty($creds['api_secret']))) {
+                $parsed = self::parseCloudinaryUrl($creds['url']);
+                if ($parsed) {
+                    $creds['cloud_name'] = $creds['cloud_name'] ?? $parsed['cloud_name'];
+                    $creds['api_key'] = $creds['api_key'] ?? $parsed['api_key'];
+                    $creds['api_secret'] = $creds['api_secret'] ?? $parsed['api_secret'];
+                }
+            }
+            $creds['folder'] = $creds['folder'] ?? 'morning_it';
+            $creds['secure'] = $creds['secure'] ?? true;
+        } else {
+            $creds = self::getCredentials();
         }
 
-        $client = self::getClient();
-        if ($client === null) {
+        if (empty($creds['url']) && (empty($creds['cloud_name']) || empty($creds['api_key']) || empty($creds['api_secret']))) {
             return [
                 'status' => 'error',
-                'message' => 'Could not initialize Cloudinary SDK client. Check your credentials.',
-                'cloud_name' => $creds['cloud_name'] ?: 'Invalid',
+                'success' => false,
+                'latency_ms' => 0,
+                'message' => 'Cloudinary credentials missing. Please provide CLOUDINARY_URL or Cloud Name, API Key, and API Secret.',
+                'cloud_name' => $creds['cloud_name'] ?? 'Not Set',
                 'disk' => 'public (fallback)',
             ];
         }
 
         try {
-            $testFolder = trim(env('CLOUDINARY_FOLDER', 'morning_it'), '/') . '/diagnostics';
+            $testClient = null;
+            if (!empty($creds['url'])) {
+                $testClient = new Cloudinary($creds['url']);
+            } else {
+                $testClient = new Cloudinary([
+                    'cloud' => [
+                        'cloud_name' => $creds['cloud_name'],
+                        'api_key' => $creds['api_key'],
+                        'api_secret' => $creds['api_secret'],
+                    ],
+                    'url' => [
+                        'secure' => (bool)($creds['secure'] ?? true),
+                    ],
+                ]);
+            }
+
+            $testFolder = trim($creds['folder'] ?? 'morning_it', '/') . '/diagnostics';
             $testPublicId = $testFolder . '/test_connection_' . time();
 
             // 1. Upload a transparent 1x1 diagnostic pixel
             $dataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
-            $uploadResponse = $client->uploadApi()->upload($dataUri, [
+            $uploadResponse = $testClient->uploadApi()->upload($dataUri, [
                 'public_id' => $testPublicId,
                 'resource_type' => 'image',
                 'tags' => ['diagnostic_test', 'morning_it'],
@@ -563,22 +656,31 @@ class CloudStorageService
             $uploadedUrl = $uploadResponse['secure_url'] ?? '';
 
             // 2. Delete the diagnostic test file
-            $client->uploadApi()->destroy($testPublicId, [
+            $testClient->uploadApi()->destroy($testPublicId, [
                 'resource_type' => 'image',
             ]);
 
+            $latencyMs = (int) round((microtime(true) - $startTime) * 1000);
+
             return [
                 'status' => 'success',
-                'message' => 'Cloudinary Cloud Storage connection verified successfully! High-Speed CDN deliverable upload and auto-deletion test passed.',
-                'cloud_name' => $creds['cloud_name'] ?: ($uploadResponse['public_id'] ?? 'Connected'),
+                'success' => true,
+                'latency_ms' => $latencyMs,
+                'message' => "Cloudinary সংযোগ সফল! Latency: {$latencyMs}ms | টেস্ট ফাইল আপলোড ও অটো-ডিলিট সফলভাবে সম্পন্ন হয়েছে।",
+                'cloud_name' => $creds['cloud_name'] ?? ($uploadResponse['public_id'] ?? 'Connected'),
+                'api_key_masked' => self::maskKey($creds['api_key'] ?? ''),
+                'folder' => $creds['folder'] ?? 'morning_it',
                 'secure_url' => $uploadedUrl,
                 'disk' => 'cloudinary',
             ];
         } catch (\Throwable $e) {
+            $latencyMs = (int) round((microtime(true) - $startTime) * 1000);
             return [
                 'status' => 'error',
-                'message' => 'Cloudinary Connection Test Failed: ' . $e->getMessage(),
-                'cloud_name' => $creds['cloud_name'] ?: 'Unknown',
+                'success' => false,
+                'latency_ms' => $latencyMs,
+                'message' => 'Cloudinary সংযোগ ব্যর্থ হয়েছে: ' . $e->getMessage(),
+                'cloud_name' => $creds['cloud_name'] ?? 'Unknown',
                 'disk' => 'public (fallback)',
             ];
         }

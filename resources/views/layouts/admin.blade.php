@@ -438,6 +438,22 @@
                     </a>
                     @endif
 
+                    @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('manage_settings'))
+                    <!-- Cloudinary Cloud Storage & CDN Settings -->
+                    <a href="{{ route('admin.cloudinary.index') }}" 
+                       class="flex items-center justify-between px-3.5 py-3 rounded-2xl {{ request()->routeIs('admin.cloudinary.*') ? 'bg-pink-50 text-pink-900 font-extrabold border-2 border-pink-300/80 shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-pink-600 font-bold' }} text-sm transition-all group">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-9 h-9 rounded-xl {{ request()->routeIs('admin.cloudinary.*') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25' : 'bg-slate-100 group-hover:bg-indigo-100 text-slate-600 group-hover:text-indigo-600' }} flex items-center justify-center shrink-0 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+                            </div>
+                            <span>Cloudinary Storage</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ \App\Services\CloudStorageService::isCloudinaryConfigured() ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                            {{ \App\Services\CloudStorageService::isCloudinaryConfigured() ? 'Live' : 'Setup' }}
+                        </span>
+                    </a>
+                    @endif
+
                     @if(auth()->user()->isAdmin())
                     <!-- Database & Migration (ডাটাবেজ ও ১-ক্লিক মাইগ্রেশন) -->
                     <a href="{{ route('admin.database.index') }}" 

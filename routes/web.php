@@ -324,6 +324,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/micro-jobs/test-cloudinary', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'testCloudinary'])->name('micro-jobs.test-cloudinary');
     Route::post('/micro-jobs/test-s3', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'testCloudinary'])->name('micro-jobs.test-s3');
 
+    // Cloudinary Cloud Storage Integration & Settings
+    Route::get('/cloudinary', [\App\Http\Controllers\Admin\AdminCloudinaryController::class, 'index'])->name('cloudinary.index');
+    Route::post('/cloudinary/save', [\App\Http\Controllers\Admin\AdminCloudinaryController::class, 'update'])->name('cloudinary.update');
+    Route::post('/cloudinary/test', [\App\Http\Controllers\Admin\AdminCloudinaryController::class, 'testConnection'])->name('cloudinary.test');
+    Route::post('/cloudinary/reset', [\App\Http\Controllers\Admin\AdminCloudinaryController::class, 'resetToEnv'])->name('cloudinary.reset');
+
     // Payment Gateway (UddoktaPay) Integration Management
     Route::get('/payments', [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'index'])->name('payments.index');
     Route::post('/payments', [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'update'])->name('payments.update');
