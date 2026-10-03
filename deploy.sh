@@ -101,6 +101,14 @@ MAIL_PASSWORD=bskDbwdDmMw8avw
 MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS=b75ed7001@smtp-brevo.com
 MAIL_FROM_NAME="Morning-IT"
+
+# Cloudinary Cloud Storage Configuration (Student Micro Jobs & Media)
+CLOUDINARY_URL=cloudinary://945113489772551:m5l73p6HhDaLEmFt_NlCDIfnGSw@dfim2aryr
+CLOUDINARY_CLOUD_NAME=dfim2aryr
+CLOUDINARY_API_KEY=945113489772551
+CLOUDINARY_API_SECRET=m5l73p6HhDaLEmFt_NlCDIfnGSw
+CLOUDINARY_SECURE=true
+CLOUDINARY_FOLDER=morning_it
 EOF
 else
     # If .env contains sqlite on Hostinger, switch it to MySQL
@@ -115,7 +123,25 @@ else
             echo 'DB_PASSWORD="u388444897_morninG"' >> .env
         fi
     fi
+
+    # Ensure Cloudinary credentials exist in production .env
+    if ! grep -q "CLOUDINARY_URL=" .env 2>/dev/null; then
+        echo -e "${CLR_YELLOW}☁️ Appending Cloudinary cloud storage credentials to production .env...${CLR_RESET}"
+        cat << 'CLOUDINARY_EOF' >> .env
+
+# Cloudinary Cloud Storage Configuration (Student Micro Jobs & Media)
+CLOUDINARY_URL=cloudinary://945113489772551:m5l73p6HhDaLEmFt_NlCDIfnGSw@dfim2aryr
+CLOUDINARY_CLOUD_NAME=dfim2aryr
+CLOUDINARY_API_KEY=945113489772551
+CLOUDINARY_API_SECRET=m5l73p6HhDaLEmFt_NlCDIfnGSw
+CLOUDINARY_SECURE=true
+CLOUDINARY_FOLDER=morning_it
+CLOUDINARY_EOF
+    fi
 fi
+
+# Purge deprecated or vulnerable standalone scripts from public directory
+rm -f public/updater.php public/check_server.php public/fix_cache.php public/update_database.php 2>/dev/null || true
 
 # Preserve .env file
 if [ -f ".env" ]; then

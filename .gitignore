@@ -39,6 +39,7 @@ WhatsAppService.php
 !/storage/app/.gitignore
 /storage/app/public/*
 !/storage/app/public/.gitignore
+!/storage/app/public/.htaccess
 /storage/app/temp_nid/*
 !/storage/app/temp_nid/.gitignore
 /storage/framework/cache/*

@@ -33,11 +33,14 @@ class JobSubmission extends Model
     ];
 
     /**
-     * Get the visual preview URL (image / video preview)
+     * Get the visual preview URL (image, video, or rasterized PSD preview)
      */
     public function getPreviewUrlAttribute(): ?string
     {
-        // 1. Check proof_data for structured preview
+        // 1. Check proof_data for structured preview file
+        if (!empty($this->proof_data['preview_file']['preview_url'])) {
+            return $this->proof_data['preview_file']['preview_url'];
+        }
         if (!empty($this->proof_data['preview_file']['url'])) {
             return $this->proof_data['preview_file']['url'];
         }
@@ -48,12 +51,20 @@ class JobSubmission extends Model
             );
         }
 
-        // 2. Check screenshot_path
+        // 2. If source_file has a visual preview (e.g. Cloudinary JPG rendering of a PSD or video poster)
+        if (!empty($this->proof_data['source_file']['preview_url'])) {
+            return $this->proof_data['source_file']['preview_url'];
+        }
+        if (!empty($this->proof_data['source_file']['url']) && in_array(strtolower($this->proof_data['source_file']['extension'] ?? ''), ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'])) {
+            return $this->proof_data['source_file']['url'];
+        }
+
+        // 3. Check screenshot_path
         if ($this->screenshot_path) {
             return \App\Services\CloudStorageService::getUrl($this->screenshot_path, $this->storage_disk);
         }
 
-        // 3. Deliverable url if direct image/video
+        // 4. Deliverable url if direct image/video
         if ($this->deliverable_url && in_array($this->file_type, ['image', 'video'])) {
             return $this->deliverable_url;
         }
@@ -62,29 +73,110 @@ class JobSubmission extends Model
     }
 
     /**
-     * Get the source / raw deliverable file download URL (e.g. S3 pre-signed link for ZIP/PSD)
+     * Get the source / raw deliverable file download URL (e.g. Cloudinary CDN attachment link or local download link)
      */
     public function getSourceDownloadUrlAttribute(): ?string
     {
-        // 1. Check proof_data for structured source file
-        if (!empty($this->proof_data['source_file']['path'])) {
-            return \App\Services\CloudStorageService::getUrl(
-                $this->proof_data['source_file']['path'],
-                $this->proof_data['source_file']['disk'] ?? $this->storage_disk,
-                120 // 2 hours valid
-            );
+        // 1. Structured source file deliverable (PSD, AI, ZIP, RAR, etc.)
+        if (!empty($this->proof_data['source_file']['download_url'])) {
+            return \App\Services\CloudStorageService::getAttachmentUrl($this->proof_data['source_file']['download_url']);
         }
         if (!empty($this->proof_data['source_file']['url'])) {
-            return $this->proof_data['source_file']['url'];
+            return \App\Services\CloudStorageService::getAttachmentUrl($this->proof_data['source_file']['url']);
+        }
+        if (!empty($this->proof_data['source_file']['path'])) {
+            $url = \App\Services\CloudStorageService::getUrl(
+                $this->proof_data['source_file']['path'],
+                $this->proof_data['source_file']['disk'] ?? $this->storage_disk
+            );
+            return \App\Services\CloudStorageService::getAttachmentUrl($url);
         }
 
-        // 2. Deliverable URL
+        // 2. Structured preview file (when student submitted an image/file as work)
+        if (!empty($this->proof_data['preview_file']['download_url'])) {
+            return \App\Services\CloudStorageService::getAttachmentUrl($this->proof_data['preview_file']['download_url']);
+        }
+        if (!empty($this->proof_data['preview_file']['url'])) {
+            return \App\Services\CloudStorageService::getAttachmentUrl($this->proof_data['preview_file']['url']);
+        }
+        if (!empty($this->proof_data['preview_file']['path'])) {
+            $url = \App\Services\CloudStorageService::getUrl(
+                $this->proof_data['preview_file']['path'],
+                $this->proof_data['preview_file']['disk'] ?? $this->storage_disk
+            );
+            return \App\Services\CloudStorageService::getAttachmentUrl($url);
+        }
+
+        // 3. Stored screenshot path
+        if ($this->screenshot_path) {
+            $url = \App\Services\CloudStorageService::getUrl($this->screenshot_path, $this->storage_disk);
+            return \App\Services\CloudStorageService::getAttachmentUrl($url);
+        }
+
+        // 4. Stored deliverable URL - ONLY if it's an uploaded file on Cloudinary or local storage
         if ($this->deliverable_url) {
-            return $this->deliverable_url;
+            // NEVER return external website links (like proof_link) as a downloadable file
+            if ($this->proof_link && trim($this->deliverable_url) === trim($this->proof_link)) {
+                return null;
+            }
+            if (str_contains($this->deliverable_url, 'res.cloudinary.com')) {
+                return \App\Services\CloudStorageService::getAttachmentUrl($this->deliverable_url);
+            }
+            if (str_contains($this->deliverable_url, '/storage/')) {
+                return $this->deliverable_url;
+            }
         }
 
-        // 3. Fallback to screenshot path
-        return $this->preview_url;
+        return null;
+    }
+
+    /**
+     * Check if submission has an actual downloadable deliverable file.
+     */
+    public function hasDownloadableFile(): bool
+    {
+        return !empty($this->source_download_url);
+    }
+
+    public function getHasDownloadableFileAttribute(): bool
+    {
+        return $this->hasDownloadableFile();
+    }
+
+    /**
+     * Get a human-readable label for the file download button.
+     */
+    public function getDownloadFileLabelAttribute(): string
+    {
+        if (!empty($this->proof_data['source_original_name'])) {
+            return $this->proof_data['source_original_name'];
+        }
+        if (!empty($this->proof_data['source_file']['original_name'])) {
+            return $this->proof_data['source_file']['original_name'];
+        }
+        if (!empty($this->proof_data['preview_file']['original_name'])) {
+            return $this->proof_data['preview_file']['original_name'];
+        }
+
+        $ext = strtolower($this->proof_data['source_file']['extension'] 
+            ?? ($this->proof_data['preview_file']['extension'] 
+            ?? ($this->file_type ?? '')));
+
+        if ($ext && !in_array($ext, ['link', 'text'])) {
+            return strtoupper($ext) . ' প্রজেক্ট ফাইল ডাউনলোড';
+        }
+
+        return 'ডাউনলোড ফাইল';
+    }
+
+    /**
+     * Get formatted file size for the downloadable file.
+     */
+    public function getDownloadFileSizeAttribute(): ?string
+    {
+        return $this->proof_data['source_size_formatted'] 
+            ?? ($this->proof_data['source_file']['size_formatted'] 
+            ?? ($this->proof_data['preview_file']['size_formatted'] ?? null));
     }
 
     /**

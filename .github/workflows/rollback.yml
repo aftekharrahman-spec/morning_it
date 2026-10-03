@@ -72,6 +72,7 @@ jobs:
           port: ${{ steps.ssh_config.outputs.port }}
           passphrase: ${{ secrets.HOSTINGER_SSH_PASSPHRASE }}
           password: ${{ secrets.HOSTINGER_SSH_PASSWORD }}
+          debug: true
           script_stop: true
           command_timeout: 10m
           script: |

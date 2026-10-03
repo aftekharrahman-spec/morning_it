@@ -96,7 +96,7 @@ Route::get('/microsoft-panel', function () {
 Route::get('/micro-jobs', [MicroJobController::class, 'index'])->name('micro-jobs.index');
 Route::get('/micro-jobs/{id}', [MicroJobController::class, 'show'])->name('micro-jobs.show');
 Route::post('/micro-jobs/{id}/submit', [MicroJobController::class, 'submitProof'])
-    ->middleware('auth')
+    ->middleware(['auth', 'throttle:15,1'])
     ->name('micro-jobs.submit');
 
 // Authentication & Demo Instant Access
@@ -321,7 +321,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/micro-jobs/{id}', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'update'])->name('micro-jobs.update');
     Route::post('/micro-jobs/{id}/toggle', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'toggle'])->name('micro-jobs.toggle');
     Route::delete('/micro-jobs/{id}', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'destroy'])->name('micro-jobs.destroy');
-    Route::post('/micro-jobs/test-s3', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'testS3'])->name('micro-jobs.test-s3');
+    Route::post('/micro-jobs/test-cloudinary', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'testCloudinary'])->name('micro-jobs.test-cloudinary');
+    Route::post('/micro-jobs/test-s3', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'testCloudinary'])->name('micro-jobs.test-s3');
 
     // Payment Gateway (UddoktaPay) Integration Management
     Route::get('/payments', [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'index'])->name('payments.index');

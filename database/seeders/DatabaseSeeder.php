@@ -263,12 +263,12 @@ class DatabaseSeeder extends Seeder
                 'currency' => 'BDT',
                 'total_slots' => 300,
                 'completed_slots' => 88,
-                'instructions' => "১. সম্পূর্ণ ব্লগ টিউটোরিয়াল মনোযোগ সহকারে পড়ুন।\n২. পেজে অন্তত ৪৫ সেকেন্ড অবস্থান করে ভেরিফিকেশন কোড নিন।\n৩. প্রুফ টেক্সটে কোড ও সংক্ষিপ্ত সারাংশ লিখুন।",
-                'proof_required' => 'পেইজে থাকা ভেরিফিকেশন কোড ও সারাংশ',
+                'instructions' => "১. সম্পূর্ণ ব্লগ টিউটোরিয়াল মনোযোগ সহকারে পড়ুন।\n২. কাজের প্রমাণ হিসেবে পেইজ থেকে প্রয়োজনীয় অংশ বা স্ক্রিনশট নিন।\n৩. প্রুফ টেক্সটে সারাংশ লিখুন বা স্ক্রিনশট আপলোড করুন।",
+                'proof_required' => 'পেইজ ভিজিট / রিডিংয়ের প্রুফ সারাংশ বা স্ক্রিনশট',
                 'target_url' => 'https://morning-it.com/blog',
-                'timer_seconds' => 45,
+                'timer_seconds' => 0,
                 'estimated_minutes' => 2,
-                'badge' => '⏱️ 45s Timer',
+                'badge' => '📖 Blog Read',
                 'status' => 'active',
             ]
         );

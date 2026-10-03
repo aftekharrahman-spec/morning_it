@@ -4,216 +4,592 @@ namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use App\Models\SiteSetting;
+use Cloudinary\Cloudinary;
+use Cloudinary\Configuration\Configuration;
 
 class CloudStorageService
 {
     /**
-     * Determine the active storage disk for student deliverables.
-     * Uses 's3' if credentials are set, otherwise gracefully falls back to 'public'.
+     * Cached Cloudinary instance.
      */
-    public static function getActiveDisk(): string
-    {
-        $hasKey = !empty(config('filesystems.disks.s3.key')) || !empty(env('AWS_ACCESS_KEY_ID'));
-        $hasSecret = !empty(config('filesystems.disks.s3.secret')) || !empty(env('AWS_SECRET_ACCESS_KEY'));
-        $hasBucket = !empty(config('filesystems.disks.s3.bucket')) || !empty(env('AWS_BUCKET'));
+    protected static ?Cloudinary $cloudinaryClient = null;
 
-        if ($hasKey && $hasSecret && $hasBucket) {
-            return 's3';
+    /**
+     * Retrieve Cloudinary credentials from .env, config, or database SiteSetting.
+     */
+    public static function getCredentials(): array
+    {
+        $url = config('cloudinary.cloud_url') ?: env('CLOUDINARY_URL');
+        $cloudName = config('cloudinary.cloud_name') ?: env('CLOUDINARY_CLOUD_NAME');
+        $apiKey = config('cloudinary.api_key') ?: env('CLOUDINARY_API_KEY');
+        $apiSecret = config('cloudinary.api_secret') ?: env('CLOUDINARY_API_SECRET');
+
+        // Check database SiteSetting if not set in environment
+        if (empty($url) && (empty($cloudName) || empty($apiKey) || empty($apiSecret))) {
+            if (class_exists(SiteSetting::class)) {
+                $url = $url ?: SiteSetting::get('cloudinary_url', null);
+                $cloudName = $cloudName ?: SiteSetting::get('cloudinary_cloud_name', null);
+                $apiKey = $apiKey ?: SiteSetting::get('cloudinary_api_key', null);
+                $apiSecret = $apiSecret ?: SiteSetting::get('cloudinary_api_secret', null);
+            }
         }
 
-        return 'public';
+        return [
+            'url' => $url,
+            'cloud_name' => $cloudName,
+            'api_key' => $apiKey,
+            'api_secret' => $apiSecret,
+            'secure' => (bool) env('CLOUDINARY_SECURE', true),
+            'folder' => env('CLOUDINARY_FOLDER', 'morning_it'),
+        ];
     }
 
     /**
-     * Check if AWS S3 is fully configured and ready.
+     * Check if Cloudinary cloud storage is fully configured.
+     */
+    public static function isCloudinaryConfigured(): bool
+    {
+        $creds = self::getCredentials();
+
+        if (!empty($creds['url'])) {
+            return true;
+        }
+
+        return !empty($creds['cloud_name']) && !empty($creds['api_key']) && !empty($creds['api_secret']);
+    }
+
+    /**
+     * Legacy alias for backward compatibility.
      */
     public static function isS3Configured(): bool
     {
-        return self::getActiveDisk() === 's3';
+        return false;
     }
 
     /**
-     * Store an uploaded deliverable or preview file into AWS S3 (or fallback disk).
+     * Determine active storage disk: 'cloudinary' or local 'public' fallback.
+     */
+    public static function getActiveDisk(): string
+    {
+        return self::isCloudinaryConfigured() ? 'cloudinary' : 'public';
+    }
+
+    /**
+     * Get or initialize Cloudinary client instance.
+     */
+    public static function getClient(): ?Cloudinary
+    {
+        if (self::$cloudinaryClient !== null) {
+            return self::$cloudinaryClient;
+        }
+
+        $creds = self::getCredentials();
+
+        try {
+            if (!empty($creds['url'])) {
+                self::$cloudinaryClient = new Cloudinary($creds['url']);
+            } elseif (!empty($creds['cloud_name']) && !empty($creds['api_key']) && !empty($creds['api_secret'])) {
+                self::$cloudinaryClient = new Cloudinary([
+                    'cloud' => [
+                        'cloud_name' => $creds['cloud_name'],
+                        'api_key' => $creds['api_key'],
+                        'api_secret' => $creds['api_secret'],
+                    ],
+                    'url' => [
+                        'secure' => $creds['secure'] ?? true,
+                    ],
+                ]);
+            }
+        } catch (\Throwable $e) {
+            Log::error('Cloudinary client initialization failed: ' . $e->getMessage());
+            return null;
+        }
+
+        return self::$cloudinaryClient;
+    }
+
+    /**
+     * Store an uploaded deliverable or preview file into Cloudinary (or fallback public disk).
      *
      * @param UploadedFile $file
-     * @param string $folder  e.g. 'microjobs/15/user_42'
-     * @param string $prefix  e.g. 'preview', 'source', 'proof'
-     * @return array  Detailed metadata array
+     * @param string $subFolder e.g. 'microjobs/15/user_42'
+     * @param string $prefix    e.g. 'preview', 'source', 'proof'
+     * @return array Detailed metadata array
      */
-    public static function uploadDeliverable(UploadedFile $file, string $folder = 'microjobs', string $prefix = 'deliverable'): array
+    public static function uploadDeliverable(
+        UploadedFile $file, 
+        string $subFolder = 'microjobs', 
+        string $prefix = 'deliverable',
+        array $metadata = []
+    ): array
     {
-        $disk = self::getActiveDisk();
         $extension = strtolower($file->getClientOriginalExtension());
         $cleanName = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
         $timestamp = time();
         $random = Str::random(6);
-        $filename = "{$prefix}_{$timestamp}_{$random}_{$cleanName}.{$extension}";
 
-        // Normalize folder
-        $cleanFolder = trim($folder, '/');
-        $fullPath = $cleanFolder ? "{$cleanFolder}/{$filename}" : $filename;
+        // Resolve uploader user information (from parameter or current auth)
+        $user = $metadata['user'] ?? auth()->user();
+        $userId = $user?->id ?? ($metadata['user_id'] ?? null);
+        $userName = $user?->name ?? ($metadata['user_name'] ?? 'User');
+        $userEmail = $user?->email ?? ($metadata['user_email'] ?? 'student@morning-it.com');
+        $userPhone = $user?->phone ?? ($user?->whatsapp ?? ($metadata['user_phone'] ?? ''));
 
-        // Store file with visibility
-        $visibility = ($disk === 's3' && in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'mp4', 'mov', 'webm'])) 
-            ? 'public' 
-            : 'private';
+        // Resolve job information
+        $job = $metadata['job'] ?? null;
+        $jobId = $job?->id ?? ($metadata['job_id'] ?? null);
+        $jobTitle = $job?->title ?? ($metadata['job_title'] ?? null);
 
-        try {
-            Storage::disk($disk)->putFileAs($cleanFolder, $file, $filename, $visibility);
-        } catch (\Throwable $e) {
-            // If S3 fails unexpectedly, attempt safe local fallback
-            if ($disk === 's3') {
-                \Log::warning("AWS S3 upload failed for {$filename}: " . $e->getMessage() . ". Falling back to public disk.");
+        // Generate user-prefixed filename for crystal-clear identification in storage
+        $userTag = $userId ? "u{$userId}_" : "";
+        $filename = "{$userTag}{$prefix}_{$timestamp}_{$random}_{$cleanName}.{$extension}";
+
+        $isVideo = in_array($extension, ['mp4', 'mov', 'webm', 'mkv', 'avi', '3gp']);
+        $isImage = in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg']);
+        $isVector = in_array($extension, ['ai', 'psd', 'eps', 'svg', 'cdr', 'fig', 'xd']);
+        $isSourceArchive = in_array($extension, ['zip', 'rar', '7z', 'tar', 'gz']);
+        $sizeBytes = $file->getSize() ?: 0;
+
+        $disk = self::getActiveDisk();
+        $client = ($disk === 'cloudinary') ? self::getClient() : null;
+
+        if ($client !== null) {
+            try {
+                // Determine Cloudinary resource_type:
+                // - 'image' for images & PSDs (Cloudinary renders PSD layers into preview thumbnails!)
+                // - 'video' for video formats
+                // - 'raw' for zip, rar, ai, eps, and general project binaries
+                $resourceType = 'auto';
+                if ($isVideo) {
+                    $resourceType = 'video';
+                } elseif ($isImage) {
+                    $resourceType = 'image';
+                } else {
+                    // For PSD, AI, EPS, ZIP, RAR, 7Z and all project deliverables, store as 'raw'
+                    // This guarantees 100% byte fidelity without image decoder crashes
+                    $resourceType = 'raw';
+                }
+
+                $baseFolder = trim(env('CLOUDINARY_FOLDER', 'morning_it'), '/');
+                $targetFolder = $baseFolder . '/' . trim($subFolder, '/');
+
+                // For raw files, keep extension in public_id so Cloudinary CDN delivers exact filename
+                $filePublicId = ($resourceType === 'raw')
+                    ? "{$userTag}{$prefix}_{$timestamp}_{$random}_{$cleanName}.{$extension}"
+                    : "{$userTag}{$prefix}_{$timestamp}_{$random}_{$cleanName}";
+
+                $publicId = "{$targetFolder}/{$filePublicId}";
+
+                // Sanitize helper to avoid pipe or equals characters breaking Cloudinary serialization
+                $cleanContext = function($val) {
+                    return Str::limit(str_replace(['|', '=', "\r", "\n"], ['-', '-', ' ', ' '], (string)$val), 150, '');
+                };
+
+                // Structured Custom Metadata (Context) for Cloudinary Console Assets & Details tab
+                $cloudinaryContext = [
+                    'uploaded_by' => $cleanContext("{$userName} ({$userEmail})"),
+                    'user_id' => (string)($userId ?? 'guest'),
+                    'user_name' => $cleanContext($userName),
+                    'user_email' => $cleanContext($userEmail),
+                    'original_filename' => $cleanContext($file->getClientOriginalName()),
+                    'uploaded_at' => now()->format('Y-m-d H:i:s T'),
+                    'file_type' => $extension,
+                ];
+
+                if (!empty($userPhone)) {
+                    $cloudinaryContext['user_phone'] = $cleanContext($userPhone);
+                }
+                if (!empty($jobId)) {
+                    $cloudinaryContext['job_id'] = (string)$jobId;
+                }
+                if (!empty($jobTitle)) {
+                    $cloudinaryContext['job_title'] = $cleanContext($jobTitle);
+                }
+                if (!empty($metadata['purpose'])) {
+                    $cloudinaryContext['purpose'] = $cleanContext($metadata['purpose']);
+                }
+
+                // Cloudinary Tags for instant Media Library search & filter
+                $cloudinaryTags = [
+                    'morning_it',
+                    'microjob',
+                ];
+                if ($userId) {
+                    $cloudinaryTags[] = "user_{$userId}";
+                    $userSlug = Str::slug($userName, '_');
+                    if ($userSlug) {
+                        $cloudinaryTags[] = "u_" . Str::limit($userSlug, 25, '');
+                    }
+                }
+                if ($jobId) {
+                    $cloudinaryTags[] = "job_{$jobId}";
+                }
+                if ($extension) {
+                    $cloudinaryTags[] = "ext_{$extension}";
+                }
+                if ($isVideo) {
+                    $cloudinaryTags[] = 'video';
+                } elseif ($isImage) {
+                    $cloudinaryTags[] = 'image';
+                } elseif ($isVector) {
+                    $cloudinaryTags[] = 'vector_deliverable';
+                } elseif ($isSourceArchive) {
+                    $cloudinaryTags[] = 'archive_zip';
+                }
+                if (!empty($metadata['extra_tags']) && is_array($metadata['extra_tags'])) {
+                    $cloudinaryTags = array_merge($cloudinaryTags, $metadata['extra_tags']);
+                }
+
+                // Display Name shown in Cloudinary Assets UI
+                $displayName = $userId
+                    ? "[User #{$userId}: {$userName}] - " . Str::limit($file->getClientOriginalName(), 60, '')
+                    : Str::limit($file->getClientOriginalName(), 80, '');
+
+                $uploadOptions = [
+                    'folder' => $targetFolder,
+                    'asset_folder' => $targetFolder,
+                    'public_id' => $filePublicId,
+                    'display_name' => $displayName,
+                    'resource_type' => $resourceType,
+                    'tags' => array_values(array_unique($cloudinaryTags)),
+                    'context' => $cloudinaryContext,
+                    'use_filename' => true,
+                    'unique_filename' => true,
+                    'overwrite' => true,
+                ];
+
+                $response = $client->uploadApi()->upload($file->getRealPath(), $uploadOptions);
+
+                $secureUrl = $response['secure_url'] ?? ($response['url'] ?? '');
+                $actualPublicId = $response['public_id'] ?? $publicId;
+                $cloudFormat = $response['format'] ?? $extension;
+
+                // Smart preview & download URLs
+                $previewUrl = $secureUrl;
+
+                // For PSD: Cloudinary can render a web-viewable JPG/PNG raster while preserving PSD download
+                if ($extension === 'psd') {
+                    $previewUrl = preg_replace('/\.psd(\?.*)?$/i', '.jpg', $secureUrl);
+                    if ($previewUrl === $secureUrl) {
+                        // If no extension in URL, append extension transformation
+                        $previewUrl = Str::replaceLast('/upload/', '/upload/f_jpg/', $secureUrl);
+                    }
+                }
+
+                // For videos: generate poster preview image
+                if ($isVideo) {
+                    $previewUrl = preg_replace('/\.(mp4|mov|webm|mkv|avi)(\?.*)?$/i', '.jpg', $secureUrl);
+                    if ($previewUrl === $secureUrl) {
+                        $previewUrl = Str::replaceLast('/upload/', '/upload/so_0,f_jpg/', $secureUrl);
+                    }
+                }
+
+                // Force attachment download header for direct file download
+                $downloadUrl = self::getAttachmentUrl($secureUrl, $file->getClientOriginalName());
+
+                return [
+                    'disk' => 'cloudinary',
+                    'path' => $actualPublicId,
+                    'public_id' => $actualPublicId,
+                    'url' => $secureUrl,
+                    'preview_url' => $previewUrl,
+                    'download_url' => $downloadUrl,
+                    'filename' => $filename,
+                    'original_name' => $file->getClientOriginalName(),
+                    'mime_type' => $file->getClientMimeType() ?: $file->getMimeType(),
+                    'extension' => $extension,
+                    'size_bytes' => $sizeBytes,
+                    'size_formatted' => self::formatBytes($sizeBytes),
+                    'resource_type' => $resourceType,
+                    'cloud_format' => $cloudFormat,
+                    'is_video' => $isVideo,
+                    'is_image' => $isImage,
+                    'is_source_archive' => $isSourceArchive,
+                    'is_vector' => $isVector,
+                    'created_at' => now()->toIso8601String(),
+                    'uploader' => [
+                        'user_id' => $userId,
+                        'user_name' => $userName,
+                        'user_email' => $userEmail,
+                        'user_phone' => $userPhone,
+                        'job_id' => $jobId,
+                        'job_title' => $jobTitle,
+                    ],
+                    'cloudinary_tags' => array_values(array_unique($cloudinaryTags)),
+                    'cloudinary_context' => $cloudinaryContext,
+                ];
+            } catch (\Throwable $e) {
+                Log::warning("Cloudinary upload failed for {$filename}: " . $e->getMessage() . ". Falling back to local public disk.");
                 $disk = 'public';
-                Storage::disk('public')->putFileAs($cleanFolder, $file, $filename);
-            } else {
-                throw $e;
             }
         }
 
-        $sizeBytes = $file->getSize();
+        // Local public storage fallback
+        $cleanFolder = trim($subFolder, '/');
+        $fullPath = $cleanFolder ? "{$cleanFolder}/{$filename}" : $filename;
+
+        Storage::disk('public')->putFileAs($cleanFolder, $file, $filename);
+
+        $localUrl = asset("storage/{$fullPath}");
 
         return [
-            'disk' => $disk,
+            'disk' => 'public',
             'path' => $fullPath,
+            'public_id' => $fullPath,
+            'url' => $localUrl,
+            'preview_url' => $localUrl,
+            'download_url' => $localUrl,
             'filename' => $filename,
             'original_name' => $file->getClientOriginalName(),
             'mime_type' => $file->getClientMimeType() ?: $file->getMimeType(),
             'extension' => $extension,
             'size_bytes' => $sizeBytes,
             'size_formatted' => self::formatBytes($sizeBytes),
-            'url' => self::getUrl($fullPath, $disk),
-            'is_video' => in_array($extension, ['mp4', 'mov', 'webm', 'mkv', 'avi']),
-            'is_image' => in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg']),
-            'is_source_archive' => in_array($extension, ['zip', 'rar', '7z', 'tar', 'gz']),
-            'is_vector' => in_array($extension, ['ai', 'psd', 'eps', 'svg', 'cdr', 'fig', 'xd']),
+            'resource_type' => $isVideo ? 'video' : ($isImage ? 'image' : 'raw'),
+            'cloud_format' => $extension,
+            'is_video' => $isVideo,
+            'is_image' => $isImage,
+            'is_source_archive' => $isSourceArchive,
+            'is_vector' => $isVector,
             'created_at' => now()->toIso8601String(),
+            'uploader' => [
+                'user_id' => $userId,
+                'user_name' => $userName,
+                'user_email' => $userEmail,
+                'user_phone' => $userPhone,
+                'job_id' => $jobId,
+                'job_title' => $jobTitle,
+            ],
         ];
     }
 
     /**
-     * Generate appropriate public or secure pre-signed download URL.
-     *
-     * @param string $path
-     * @param string|null $disk
-     * @param int $expiresMinutes  Valid duration for private files
-     * @return string
+     * Generate appropriate public or secure deliverable URL.
      */
     public static function getUrl(string $path, ?string $disk = null, int $expiresMinutes = 60): string
     {
-        $disk = $disk ?: self::getActiveDisk();
-
         if (empty($path)) {
             return '';
         }
 
-        // If already full HTTP URL
+        // Already full URL
         if (Str::startsWith($path, ['http://', 'https://'])) {
             return $path;
         }
 
-        // Clean redundant storage prefixes and leading slashes
+        $disk = $disk ?: self::getActiveDisk();
+
+        // If Cloudinary disk
+        if ($disk === 'cloudinary') {
+            $client = self::getClient();
+            $cloudName = self::getCredentials()['cloud_name'];
+            if (!empty($cloudName)) {
+                $cleanPath = ltrim($path, '/');
+                return "https://res.cloudinary.com/{$cloudName}/image/upload/{$cleanPath}";
+            }
+        }
+
+        // Local public storage
         $cleanPath = ltrim($path, '/');
         while (preg_match('#^storage/#i', $cleanPath)) {
             $cleanPath = preg_replace('#^storage/#i', '', $cleanPath);
             $cleanPath = ltrim($cleanPath, '/');
         }
 
-        if ($disk === 's3') {
-            try {
-                $ext = strtolower(pathinfo($cleanPath, PATHINFO_EXTENSION));
-                // If it's a private source file (ZIP/AI/PSD) or video, issue secure temporary URL
-                if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'])) {
-                    return Storage::disk('s3')->temporaryUrl($cleanPath, now()->addMinutes($expiresMinutes));
-                }
-                return Storage::disk('s3')->url($cleanPath);
-            } catch (\Throwable $e) {
-                return Storage::disk('s3')->url($cleanPath);
-            }
-        }
-
-        // Local public storage: always produces clean /storage/{cleanPath}
         return asset("storage/{$cleanPath}");
     }
 
     /**
-     * Delete a stored deliverable file.
+     * Convert any Cloudinary or stored asset URL into a force-download attachment URL.
      */
-    public static function deleteDeliverable(string $path, ?string $disk = null): bool
+    public static function getAttachmentUrl(?string $url, ?string $filename = null): ?string
     {
+        if (empty($url)) {
+            return null;
+        }
+
+        // If it's a Cloudinary asset URL
+        if (str_contains($url, 'res.cloudinary.com') && str_contains($url, '/upload/')) {
+            if (str_contains($url, 'fl_attachment')) {
+                return $url;
+            }
+
+            return Str::replaceFirst('/upload/', '/upload/fl_attachment/', $url);
+        }
+
+        return $url;
+    }
+
+    /**
+     * Delete a stored deliverable file (from Cloudinary or local fallback).
+     */
+    public static function deleteDeliverable(string $path, ?string $disk = null, ?string $resourceType = null): bool
+    {
+        if (empty($path)) {
+            return false;
+        }
+
         $disk = $disk ?: self::getActiveDisk();
-        
+
+        // If path looks like Cloudinary or disk is cloudinary
+        if ($disk === 'cloudinary' || str_contains($path, 'morning_it/')) {
+            $client = self::getClient();
+            if ($client !== null) {
+                try {
+                    $cleanId = $path;
+                    // If full URL was passed, extract public_id
+                    if (str_contains($cleanId, 'res.cloudinary.com')) {
+                        if (preg_match('#/upload/(?:v\d+/)?([^?#]+)#', $cleanId, $m)) {
+                            $cleanId = $m[1];
+                        }
+                    }
+
+                    if ($resourceType) {
+                        $res = $client->uploadApi()->destroy($cleanId, ['resource_type' => $resourceType]);
+                        if (($res['result'] ?? '') === 'ok') {
+                            return true;
+                        }
+                    }
+
+                    // Try image first
+                    $res = $client->uploadApi()->destroy($cleanId, ['resource_type' => 'image']);
+                    if (($res['result'] ?? '') === 'ok') {
+                        return true;
+                    }
+
+                    // Try raw
+                    $res = $client->uploadApi()->destroy($cleanId, ['resource_type' => 'raw']);
+                    if (($res['result'] ?? '') === 'ok') {
+                        return true;
+                    }
+
+                    // Try video
+                    $res = $client->uploadApi()->destroy($cleanId, ['resource_type' => 'video']);
+                    if (($res['result'] ?? '') === 'ok') {
+                        return true;
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning("Failed to delete Cloudinary asset {$path}: " . $e->getMessage());
+                }
+            }
+            return false;
+        }
+
         try {
-            if (Storage::disk($disk)->exists($path)) {
-                return Storage::disk($disk)->delete($path);
+            if (Storage::disk('public')->exists($path)) {
+                return Storage::disk('public')->delete($path);
+            }
+            if (file_exists(public_path($path))) {
+                return @unlink(public_path($path));
             }
         } catch (\Throwable $e) {
-            \Log::warning("Failed to delete deliverable from {$disk}: {$path}. " . $e->getMessage());
+            Log::warning("Failed to delete local deliverable: {$path}. " . $e->getMessage());
         }
 
         return false;
     }
 
     /**
-     * Test connectivity to AWS S3 bucket with Put, Get & Delete operations.
+     * Delete all stored files (Cloudinary or local) associated with a JobSubmission.
      */
-    public static function testS3Connection(): array
+    public static function deleteSubmissionFiles(\App\Models\JobSubmission $submission): void
     {
-        $key = config('filesystems.disks.s3.key') ?: env('AWS_ACCESS_KEY_ID');
-        $secret = config('filesystems.disks.s3.secret') ?: env('AWS_SECRET_ACCESS_KEY');
-        $bucket = config('filesystems.disks.s3.bucket') ?: env('AWS_BUCKET');
-        $region = config('filesystems.disks.s3.region') ?: env('AWS_DEFAULT_REGION', 'us-east-1');
+        $proofData = is_array($submission->proof_data) ? $submission->proof_data : json_decode($submission->proof_data ?? '[]', true);
 
-        if (empty($key) || empty($secret) || empty($bucket)) {
+        // 1. Delete preview file
+        if (!empty($proofData['preview_file']['public_id']) || !empty($proofData['preview_file']['path'])) {
+            $pId = $proofData['preview_file']['public_id'] ?? $proofData['preview_file']['path'];
+            $disk = $proofData['preview_file']['disk'] ?? $submission->storage_disk;
+            $resType = $proofData['preview_file']['resource_type'] ?? null;
+            self::deleteDeliverable($pId, $disk, $resType);
+        }
+
+        // 2. Delete source deliverable file
+        if (!empty($proofData['source_file']['public_id']) || !empty($proofData['source_file']['path'])) {
+            $sId = $proofData['source_file']['public_id'] ?? $proofData['source_file']['path'];
+            $disk = $proofData['source_file']['disk'] ?? $submission->storage_disk;
+            $resType = $proofData['source_file']['resource_type'] ?? null;
+            self::deleteDeliverable($sId, $disk, $resType);
+        }
+
+        // 3. Fallback for legacy screenshot_path
+        if (!empty($submission->screenshot_path)) {
+            self::deleteDeliverable($submission->screenshot_path, $submission->storage_disk);
+        }
+    }
+
+    /**
+     * Test connectivity to Cloudinary with diagnostic Upload and Delete operations.
+     */
+    public static function testCloudinaryConnection(): array
+    {
+        $creds = self::getCredentials();
+
+        if (!self::isCloudinaryConfigured()) {
             return [
                 'status' => 'error',
-                'message' => 'AWS credentials are incomplete. Please set AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and AWS_BUCKET in .env.',
-                'bucket' => $bucket ?: 'Not Set',
-                'region' => $region,
+                'message' => 'Cloudinary credentials missing. Please set CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in your .env file.',
+                'cloud_name' => $creds['cloud_name'] ?: 'Not Set',
+                'disk' => 'public (fallback)',
+            ];
+        }
+
+        $client = self::getClient();
+        if ($client === null) {
+            return [
+                'status' => 'error',
+                'message' => 'Could not initialize Cloudinary SDK client. Check your credentials.',
+                'cloud_name' => $creds['cloud_name'] ?: 'Invalid',
                 'disk' => 'public (fallback)',
             ];
         }
 
         try {
-            $testFilename = 'diagnostics/test_s3_' . time() . '.txt';
-            $testContent = 'Morning-IT AWS S3 Cloud Storage Diagnostic Test at ' . now()->toDateTimeString();
+            $testFolder = trim(env('CLOUDINARY_FOLDER', 'morning_it'), '/') . '/diagnostics';
+            $testPublicId = $testFolder . '/test_connection_' . time();
 
-            // 1. Put
-            Storage::disk('s3')->put($testFilename, $testContent);
+            // 1. Upload a transparent 1x1 diagnostic pixel
+            $dataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
-            // 2. Read
-            $readContent = Storage::disk('s3')->get($testFilename);
+            $uploadResponse = $client->uploadApi()->upload($dataUri, [
+                'public_id' => $testPublicId,
+                'resource_type' => 'image',
+                'tags' => ['diagnostic_test', 'morning_it'],
+            ]);
 
-            // 3. Delete
-            Storage::disk('s3')->delete($testFilename);
+            $uploadedUrl = $uploadResponse['secure_url'] ?? '';
 
-            if ($readContent !== $testContent) {
-                return [
-                    'status' => 'error',
-                    'message' => 'S3 Write succeeded but verification read mismatch.',
-                    'bucket' => $bucket,
-                    'region' => $region,
-                ];
-            }
+            // 2. Delete the diagnostic test file
+            $client->uploadApi()->destroy($testPublicId, [
+                'resource_type' => 'image',
+            ]);
 
             return [
                 'status' => 'success',
-                'message' => 'Amazon AWS S3 Bucket connection verified successfully! Put, Get & Delete operations passed.',
-                'bucket' => $bucket,
-                'region' => $region,
-                'disk' => 's3',
+                'message' => 'Cloudinary Cloud Storage connection verified successfully! High-Speed CDN deliverable upload and auto-deletion test passed.',
+                'cloud_name' => $creds['cloud_name'] ?: ($uploadResponse['public_id'] ?? 'Connected'),
+                'secure_url' => $uploadedUrl,
+                'disk' => 'cloudinary',
             ];
         } catch (\Throwable $e) {
             return [
                 'status' => 'error',
-                'message' => 'AWS S3 Connection Failed: ' . $e->getMessage(),
-                'bucket' => $bucket,
-                'region' => $region,
+                'message' => 'Cloudinary Connection Test Failed: ' . $e->getMessage(),
+                'cloud_name' => $creds['cloud_name'] ?: 'Unknown',
                 'disk' => 'public (fallback)',
             ];
         }
+    }
+
+    /**
+     * Legacy alias for backward compatibility.
+     */
+    public static function testS3Connection(): array
+    {
+        return self::testCloudinaryConnection();
     }
 
     /**

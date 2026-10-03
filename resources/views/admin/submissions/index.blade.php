@@ -202,11 +202,15 @@
                         <!-- Proof & Deliverables -->
                         <td class="py-4 px-4 max-w-sm">
                             <div class="space-y-2">
-                                <!-- Cloud Storage Tag -->
+                                <!-- Cloud Storage Tag & File Type -->
                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                    @if($sub->storage_disk === 's3')
-                                        <span class="inline-flex items-center gap-1 text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                                            ☁️ AWS S3 Cloud
+                                    @if($sub->storage_disk === 'cloudinary')
+                                        <span class="inline-flex items-center gap-1 text-[9px] font-mono font-black px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                            ☁️ Cloudinary CDN
+                                        </span>
+                                    @elseif($sub->storage_disk === 's3')
+                                        <span class="inline-flex items-center gap-1 text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                            ☁️ Cloud Storage
                                         </span>
                                     @else
                                         <span class="inline-flex items-center gap-1 text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
@@ -214,9 +218,30 @@
                                         </span>
                                     @endif
 
-                                    @if($sub->file_type)
-                                        <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">
+                                    @php
+                                        $fileTypeLower = strtolower($sub->file_type ?? '');
+                                        $srcExt = strtolower($sub->proof_data['source_file']['extension'] ?? ($sub->proof_data['preview_file']['extension'] ?? ''));
+                                        $srcSize = $sub->proof_data['source_size_formatted'] ?? ($sub->proof_data['source_file']['size_formatted'] ?? ($sub->proof_data['preview_file']['size_formatted'] ?? null));
+                                    @endphp
+
+                                    @if($srcExt)
+                                        <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded font-bold
+                                            @if(in_array($srcExt, ['psd', 'ai', 'eps', 'svg', 'fig', 'xd'])) bg-purple-50 text-purple-700 border border-purple-200
+                                            @elseif(in_array($srcExt, ['mp4', 'mov', 'webm', 'avi'])) bg-pink-50 text-pink-700 border border-pink-200
+                                            @elseif(in_array($srcExt, ['zip', 'rar', '7z', 'tar', 'gz'])) bg-amber-50 text-amber-700 border border-amber-200
+                                            @else bg-blue-50 text-blue-700 border border-blue-200
+                                            @endif">
+                                            {{ $srcExt }}
+                                        </span>
+                                    @elseif($sub->file_type)
+                                        <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-bold border border-blue-200">
                                             {{ $sub->file_type }}
+                                        </span>
+                                    @endif
+
+                                    @if($srcSize)
+                                        <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
+                                            {{ $srcSize }}
                                         </span>
                                     @endif
                                 </div>
@@ -228,13 +253,16 @@
                                 @endif
 
                                 @if($sub->proof_link)
-                                <a href="{{ $sub->proof_link }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-bold text-pink-600 hover:underline">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                                    <span>প্রজেক্ট লিংক: {{ Str::limit($sub->proof_link, 30) }}</span>
-                                </a>
+                                <div class="flex items-center gap-1.5 text-[11px] font-bold text-pink-600">
+                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    <span class="text-slate-600 font-semibold shrink-0">প্রজেক্ট লিংক:</span>
+                                    <a href="{{ $sub->proof_link }}" target="_blank" rel="noopener noreferrer" class="hover:underline truncate max-w-[220px]" title="{{ $sub->proof_link }}">
+                                        {{ $sub->proof_link }}
+                                    </a>
+                                </div>
                                 @endif
 
-                                <!-- Media Deliverable Preview -->
+                                <!-- Media / Visual Deliverable Preview (Images, PSD Preview, Video Player) -->
                                 @if(!empty($sub->preview_url) || !empty($sub->screenshot_path))
                                     @php
                                         $mediaUrl = $sub->preview_url ?: \App\Services\CloudStorageService::getUrl($sub->screenshot_path);
@@ -250,12 +278,17 @@
                                         </div>
                                     @else
                                         <div class="flex items-center gap-2">
-                                            <img src="{{ $mediaUrl }}" 
-                                                 alt="Proof" 
-                                                 loading="lazy"
-                                                 @click="openMediaModal('{{ $mediaUrl }}', false)"
-                                                 onerror="this.onerror=null; this.src='/images/logo-dark-transparent.png'; this.classList.add('p-2','bg-slate-100');"
-                                                 class="w-16 h-12 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-80 transition-opacity shadow-sm bg-slate-50">
+                                            <div class="relative group">
+                                                <img src="{{ $mediaUrl }}" 
+                                                     alt="Proof" 
+                                                     loading="lazy"
+                                                     @click="openMediaModal('{{ $mediaUrl }}', false)"
+                                                     onerror="this.onerror=null; this.src='/images/logo-dark-transparent.png'; this.classList.add('p-2','bg-slate-100');"
+                                                     class="w-16 h-12 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-80 transition-opacity shadow-sm bg-slate-50">
+                                                @if(in_array($srcExt, ['psd', 'ai', 'eps']))
+                                                    <span class="absolute bottom-0 right-0 px-1 py-0.2 bg-purple-700 text-[8px] font-mono font-bold text-white rounded-tl">PSD</span>
+                                                @endif
+                                            </div>
                                             <button type="button" 
                                                     @click="openMediaModal('{{ $mediaUrl }}', false)"
                                                     class="text-[11px] font-bold text-blue-600 hover:underline flex items-center gap-1">
@@ -266,15 +299,19 @@
                                     @endif
                                 @endif
 
-                                <!-- Source File / Creative Archive Download Link -->
-                                @if($sub->deliverable_url)
+                                <!-- Deliverable File Download Button (Images, PSD, AI, EPS, ZIP, RAR, Videos) -->
+                                @if($sub->source_download_url)
                                 <div class="pt-1">
-                                    <a href="{{ $sub->source_download_url ?? $sub->deliverable_url }}" 
+                                    <a href="{{ $sub->source_download_url }}" 
                                        target="_blank" 
                                        download
-                                       class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-[11px] font-bold border border-blue-200 transition-colors">
-                                        <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                        <span>সোর্স ফাইল ডাউনলোড ({{ $sub->proof_data['source_original_name'] ?? 'RAW Archive' }})</span>
+                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 text-indigo-900 text-[11px] font-bold border border-indigo-200 shadow-sm hover:shadow transition-all group">
+                                        <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0 group-hover:translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                        <span class="truncate max-w-[190px]" title="{{ $sub->download_file_label }}">{{ $sub->download_file_label }}</span>
+                                        @if($sub->download_file_size)
+                                            <span class="text-[9px] font-mono text-indigo-600 bg-white/90 px-1.5 py-0.5 rounded border border-indigo-100 shrink-0">({{ $sub->download_file_size }})</span>
+                                        @endif
+                                        <span class="text-[10px] text-indigo-500 shrink-0">⬇️</span>
                                     </a>
                                 </div>
                                 @endif
@@ -379,7 +416,7 @@
             </div>
 
             <div class="flex items-center justify-between pt-1 px-2">
-                <span class="text-[11px] text-slate-400 font-mono">AWS S3 / Secured Stream Delivery</span>
+                <span class="text-[11px] text-slate-400 font-mono">Cloudinary Cloud CDN / High-Speed Secured Delivery</span>
                 <a :href="modalImgSrc" target="_blank" download class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                     <span>নতুন ট্যাবে বা ফুল কোয়ালিটিতে খুলুন ↗</span>

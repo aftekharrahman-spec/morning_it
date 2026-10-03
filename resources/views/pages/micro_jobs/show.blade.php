@@ -72,44 +72,6 @@
                     </div>
                 </div>
 
-                <!-- Blog Reading Timer Interactive Widget (If Blog Read category) -->
-                @if($job->category === 'blog_read' && $job->timer_seconds > 0)
-                <div x-data="blogTimerComponent({{ $job->timer_seconds }}, {{ $job->id }})" 
-                     class="card-clean p-6 bg-gradient-to-br from-amber-50/60 to-orange-50/60 border-orange-200 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            <h3 class="font-heading font-bold text-base text-slate-900">Active Reading Stay Timer</h3>
-                        </div>
-                        <span class="text-xs font-mono-amt font-bold text-orange-700" x-text="remaining + 's left'"></span>
-                    </div>
-
-                    <p class="text-xs text-slate-600">
-                        Stay active on this page. Timer automatically pauses if you switch tabs. Once complete, your completion unlock code will appear below.
-                    </p>
-
-                    <!-- Progress Bar -->
-                    <div class="w-full h-3 rounded-full bg-slate-100 border border-slate-200 overflow-hidden">
-                        <div class="h-full bg-gradient-to-r from-[#F37021] to-[#FFAA33] transition-all duration-300" :style="'width: ' + progressPercent + '%'"></div>
-                    </div>
-
-                    <!-- Completion Unlock Code -->
-                    <div x-show="isCompleted" x-transition class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 space-y-2">
-                        <p class="text-xs font-bold flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                            <span>Timer requirement met! Copy your verification code below:</span>
-                        </p>
-                        <div class="flex items-center gap-2">
-                            <input type="text" readonly :value="verificationCode" 
-                                   class="flex-1 px-3 py-2 rounded-xl bg-white border border-emerald-300 text-xs font-mono-amt text-emerald-800">
-                            <button type="button" @click="copyToClipboard(verificationCode, $el)" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
-                                Copy Code
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                @endif
-
                 <!-- Detailed Step Instructions -->
                 <div class="card-clean p-6 space-y-4">
                     <h3 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2">
@@ -128,7 +90,7 @@
                 <div class="card-clean p-6 space-y-5 sticky top-28">
                     <h3 class="font-heading font-bold text-lg text-slate-900 flex items-center gap-2">
                         <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                        <span>Submit Verification Proof</span>
+                        <span>কাজের প্রুফ জমা দিন (Submit Proof)</span>
                     </h3>
 
                     @if($userSubmission)

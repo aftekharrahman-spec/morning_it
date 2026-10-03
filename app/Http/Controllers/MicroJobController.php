@@ -54,12 +54,6 @@ class MicroJobController extends Controller
                 ->first();
         }
 
-        // For blog reading timer jobs, issue a timer session start timestamp
-        $timerSessionKey = 'job_timer_' . $job->id;
-        if ($job->category === 'blog_read' && !session()->has($timerSessionKey)) {
-            session([$timerSessionKey => now()->timestamp]);
-        }
-
         return view('pages.micro_jobs.show', compact('job', 'userSubmission'));
     }
 
@@ -87,14 +81,6 @@ class MicroJobController extends Controller
             return back()->with('error', 'দুঃখিত, এই কাজের সকল স্লট পূর্ণ হয়ে গেছে।');
         }
 
-        // Timer validation for blog_read tasks
-        if ($job->category === 'blog_read' && $job->timer_seconds > 0) {
-            $timerStart = session('job_timer_' . $job->id);
-            if (!$timerStart || (now()->timestamp - $timerStart) < ($job->timer_seconds - 3)) {
-                return back()->with('error', 'টাইমার রিকোয়ারমেন্ট পূরণ হয়নি। কাজটির জন্য নির্দিষ্ট ' . $job->timer_seconds . ' সেকেন্ড অপেক্ষা করে প্রুফ জমা দিন।');
-            }
-        }
-
         $maxMb = $job->max_file_size_mb ?: 25;
         $maxKb = $maxMb * 1024;
 
@@ -102,21 +88,85 @@ class MicroJobController extends Controller
             'proof_text' => 'nullable|string|max:3000',
             'proof_link' => 'nullable|url|max:500',
             'deliverable_link' => 'nullable|url|max:500',
-            'screenshot' => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,svg,mp4,mov,webm|max:' . min($maxKb, 51200),
-            'source_file' => 'nullable|file|mimes:zip,rar,7z,tar,gz,ai,psd,eps,svg,pdf,mp4,mov,webp,png,jpg,jpeg|max:' . $maxKb,
+            'screenshot' => 'nullable|file|max:' . min($maxKb, 51200),
+            'source_file' => 'nullable|file|max:' . $maxKb,
         ], [
             'screenshot.max' => 'প্রিভিউ ফাইলের সাইজ সর্বোচ্চ ৫০ মেগাবাইটের মধ্যে হতে হবে।',
             'source_file.max' => "ডেলিভারেবল ফাইলের সাইজ সর্বোচ্চ {$maxMb} মেগাবাইটের মধ্যে হতে হবে।",
-            'source_file.mimes' => 'প্রজেক্ট ফাইল অবশ্যই ZIP, RAR, AI, PSD, SVG, PDF অথবা MP4 ফরম্যাটের হতে হবে।',
         ]);
+
+        $dangerousExtensions = [
+            'php', 'php3', 'php4', 'php5', 'php7', 'phtml', 'phar', 'phps',
+            'exe', 'bat', 'cmd', 'sh', 'bash', 'bin', 'dll', 'so', 'vbs', 'vbe',
+            'js', 'jse', 'wsf', 'wsh', 'msc', 'cgi', 'pl', 'py', 'asp', 'aspx',
+            'jsp', 'htaccess', 'htpasswd', 'env', 'ini', 'conf'
+        ];
+
+        if ($request->hasFile('screenshot')) {
+            $file = $request->file('screenshot');
+            $previewExt = strtolower($file->getClientOriginalExtension());
+            $previewMime = strtolower($file->getMimeType() ?: '');
+
+            if (in_array($previewExt, $dangerousExtensions)) {
+                return back()->with('error', 'নিরাপত্তাজনিত কারণে এই ধরনের ফাইল আপলোড করা নিষিদ্ধ।')->withInput();
+            }
+
+            if (!in_array($previewExt, ['jpeg', 'png', 'jpg', 'webp', 'gif', 'svg', 'mp4', 'mov', 'webm'])) {
+                return back()->with('error', 'প্রিভিউ ফাইল অবশ্যই JPG, PNG, WEBP, GIF, SVG অথবা MP4 ভিডিও হতে হবে।')->withInput();
+            }
+
+            // SVG Script Injection / XSS Defense
+            if ($previewExt === 'svg' || str_contains($previewMime, 'svg')) {
+                $content = @file_get_contents($file->getRealPath(), false, null, 0, 500000);
+                if ($content && preg_match('/<script|javascript:|onerror\s*=|onload\s*=|onclick\s*=|xlink:href\s*=\s*["\']javascript:/i', $content)) {
+                    return back()->with('error', 'নিরাপত্তাজনিত কারণে স্ক্রিপ্ট বা ক্ষতিকর কোডযুক্ত SVG ফাইল গ্রহণ করা যাবে না।')->withInput();
+                }
+            }
+        }
+
+        if ($request->hasFile('source_file')) {
+            $file = $request->file('source_file');
+            $sourceExt = strtolower($file->getClientOriginalExtension());
+            $sourceMime = strtolower($file->getMimeType() ?: '');
+
+            if (in_array($sourceExt, $dangerousExtensions)) {
+                return back()->with('error', 'নিরাপত্তাজনিত কারণে এই ধরনের এক্সিকিউটেবল ফাইল আপলোড করা সম্পূর্ণ নিষিদ্ধ।')->withInput();
+            }
+
+            $allowedSource = ['zip', 'rar', '7z', 'tar', 'gz', 'ai', 'psd', 'eps', 'svg', 'cdr', 'fig', 'xd', 'pdf', 'mp4', 'mov', 'webm', 'png', 'jpg', 'jpeg', 'webp'];
+            if (!in_array($sourceExt, $allowedSource)) {
+                return back()->with('error', 'প্রজেক্ট ফাইল অবশ্যই ZIP, RAR, 7Z, AI, PSD, EPS, SVG, PDF অথবা MP4 ফরম্যাটের হতে হবে।')->withInput();
+            }
+
+            // SVG Script Injection / XSS Defense
+            if ($sourceExt === 'svg' || str_contains($sourceMime, 'svg')) {
+                $content = @file_get_contents($file->getRealPath(), false, null, 0, 500000);
+                if ($content && preg_match('/<script|javascript:|onerror\s*=|onload\s*=|onclick\s*=|xlink:href\s*=\s*["\']javascript:/i', $content)) {
+                    return back()->with('error', 'নিরাপত্তাজনিত কারণে স্ক্রিপ্ট বা ক্ষতিকর কোডযুক্ত SVG ফাইল গ্রহণ করা যাবে না।')->withInput();
+                }
+            }
+        }
+
+        // Sanitize external project & deliverable URLs to strictly allow http/https protocols
+        $sanitizeUrl = function(?string $url): ?string {
+            if (empty($url)) return null;
+            $url = trim($url);
+            if (!preg_match('#^https?://#i', $url)) {
+                return null;
+            }
+            return filter_var($url, FILTER_VALIDATE_URL) ?: null;
+        };
+
+        $safeProofLink = $sanitizeUrl($request->proof_link);
+        $safeDeliverableLink = $sanitizeUrl($request->deliverable_link);
 
         $hasPreview = $request->hasFile('screenshot');
         $hasSource = $request->hasFile('source_file');
-        $hasLink = !empty($request->proof_link) || !empty($request->deliverable_link);
+        $hasLink = !empty($safeProofLink) || !empty($safeDeliverableLink);
         $hasText = !empty($request->proof_text);
 
         if (!$hasPreview && !$hasSource && !$hasLink && !$hasText) {
-            return back()->with('error', 'দয়া করে প্রুফ হিসেবে টেক্সট বিবরণ, কাজের লিংক অথবা ফাইল/স্ক্রিনশটের মধ্যে অন্তত যেকোনো একটি প্রদান করুন।');
+            return back()->with('error', 'দয়া করে প্রুফ হিসেবে টেক্সট বিবরণ, কাজের ভ্যালিড ওয়েব লিংক অথবা ফাইল/স্ক্রিনশটের মধ্যে অন্তত যেকোনো একটি প্রদান করুন।');
         }
 
         $folder = "microjobs/{$job->id}/user_{$user->id}";
@@ -125,16 +175,31 @@ class MicroJobController extends Controller
         $storageDisk = 'public';
         $fileType = 'text';
 
-        // 1. Upload Preview File to S3 / Cloud Storage
+        $uploadMeta = [
+            'user' => $user,
+            'job' => $job,
+        ];
+
+        // 1. Upload Preview File to Cloud Storage
         if ($hasPreview) {
-            $previewMeta = \App\Services\CloudStorageService::uploadDeliverable($request->file('screenshot'), $folder, 'preview');
+            $previewMeta = \App\Services\CloudStorageService::uploadDeliverable(
+                $request->file('screenshot'), 
+                $folder, 
+                'preview',
+                array_merge($uploadMeta, ['purpose' => 'proof_preview'])
+            );
             $storageDisk = $previewMeta['disk'];
             $fileType = $previewMeta['is_video'] ? 'video' : 'image';
         }
 
-        // 2. Upload Raw Deliverable / Source File to S3 / Cloud Storage
+        // 2. Upload Raw Deliverable / Source File to Cloud Storage
         if ($hasSource) {
-            $sourceMeta = \App\Services\CloudStorageService::uploadDeliverable($request->file('source_file'), $folder, 'source');
+            $sourceMeta = \App\Services\CloudStorageService::uploadDeliverable(
+                $request->file('source_file'), 
+                $folder, 
+                'source',
+                array_merge($uploadMeta, ['purpose' => 'source_deliverable'])
+            );
             $storageDisk = $sourceMeta['disk'];
             if ($sourceMeta['is_video']) {
                 $fileType = 'video';
@@ -150,19 +215,23 @@ class MicroJobController extends Controller
         }
 
         $screenshotPath = $previewMeta['path'] ?? ($sourceMeta['path'] ?? null);
-        $deliverableUrl = $request->deliverable_link ?: ($request->proof_link ?: ($sourceMeta['url'] ?? null));
+        $deliverableUrl = $sourceMeta['url'] 
+            ?? ($previewMeta['url'] 
+            ?? ($safeDeliverableLink ?: null));
 
         JobSubmission::create([
             'job_id' => $job->id,
             'user_id' => $user->id,
             'proof_text' => $request->proof_text,
-            'proof_link' => $request->proof_link ?: $request->deliverable_link,
+            'proof_link' => $safeProofLink ?: $safeDeliverableLink,
             'deliverable_url' => $deliverableUrl,
             'storage_disk' => $storageDisk,
             'file_type' => $fileType,
             'proof_data' => [
                 'preview_file' => $previewMeta,
                 'source_file' => $sourceMeta,
+                'source_original_name' => $sourceMeta['original_name'] ?? null,
+                'source_size_formatted' => $sourceMeta['size_formatted'] ?? null,
                 'deliverable_link' => $request->deliverable_link ?: $request->proof_link,
                 'job_type' => $job->job_type,
                 'uploaded_at' => now()->toIso8601String(),
@@ -172,7 +241,7 @@ class MicroJobController extends Controller
             'status' => 'pending',
         ]);
 
-        $cloudNote = ($storageDisk === 's3') ? ' এবং ফাইলসমূহ Amazon AWS ক্লাউড স্টোরেজে সুরক্ষিতভাবে সংরক্ষিত হয়েছে' : '';
+        $cloudNote = ($storageDisk === 'cloudinary') ? ' এবং ফাইলসমূহ Cloudinary ক্লাউড স্টোরেজে সুরক্ষিতভাবে সংরক্ষিত হয়েছে' : '';
         return back()->with('success', 'আপনার কাজের প্রুফ ও ডেলিভারেবল সফলভাবে জমা হয়েছে' . $cloudNote . '! মেন্টর/অ্যাডমিন ভেরিফাই করলেই রিওয়ার্ড অ্যামাউন্ট আপনার ওয়ালেটে ক্রেডিট হবে।');
     }
 }

@@ -86,9 +86,9 @@ class Seminar extends Model
                 return asset(ltrim($path, '/'));
             }
 
-            // 4. Check if AWS S3 path or CloudStorageService
+            // 4. Check CloudStorageService or CDN
             if (class_exists(\App\Services\CloudStorageService::class)) {
-                return \App\Services\CloudStorageService::getUrl($path, 's3');
+                return \App\Services\CloudStorageService::getUrl($path);
             }
 
             return asset(ltrim($path, '/'));

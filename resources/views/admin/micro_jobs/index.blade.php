@@ -32,29 +32,29 @@
                 <span class="text-pink-600">Micro-Jobs & Creative Gigs</span>
             </div>
             <h1 class="font-heading font-black text-2xl sm:text-3xl text-slate-900 tracking-tight">মাইক্রো জব ও ক্রিয়েটিভ গিগ ম্যানেজার</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">গ্রাফিক্স ডিজাইন, মোশন গ্রাফিক্স ভিডিও, সোশ্যাল মিডিয়া ও এসইও টাস্ক তৈরি ও পরিচালনা করুন। সকল ফাইল Amazon AWS S3-তে সংরক্ষিত হবে।</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">গ্রাফিক্স ডিজাইন, মোশন গ্রাফিক্স ভিডিও, সোশ্যাল মিডিয়া ও এসইও টাস্ক তৈরি ও পরিচালনা করুন। সকল ফাইল Cloudinary ক্লাউড স্টোরেজে সুরক্ষিতভাবে সংরক্ষিত হবে।</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-            <!-- AWS S3 Status Badge -->
-            @if(!empty($s3Active))
-            <div class="px-3.5 py-2 rounded-2xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black flex items-center gap-1.5 shadow-sm" title="Amazon AWS S3 Bucket সক্রিয়">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>☁️ AWS S3 Active</span>
+            <!-- Cloudinary Status Badge -->
+            @if(!empty($cloudinaryActive) || !empty($s3Active))
+            <div class="px-3.5 py-2 rounded-2xl bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-black flex items-center gap-1.5 shadow-sm" title="Cloudinary Cloud CDN সক্রিয়">
+                <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                <span>☁️ Cloudinary Active</span>
             </div>
             @else
-            <div class="px-3.5 py-2 rounded-2xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 shadow-sm" title="AWS credentials সেট করা নেই, লোকাল ডিস্ক ব্যবহার হচ্ছে">
+            <div class="px-3.5 py-2 rounded-2xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 shadow-sm" title="Cloudinary credentials সেট করা নেই, লোকাল ডিস্ক ব্যবহার হচ্ছে">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                 <span>💾 Local Storage (Fallback)</span>
             </div>
             @endif
 
-            <!-- 1-Click AWS S3 Diagnostic Test -->
-            <form method="POST" action="{{ route('admin.micro-jobs.test-s3') }}" class="inline">
+            <!-- 1-Click Cloudinary Diagnostic Test -->
+            <form method="POST" action="{{ route('admin.micro-jobs.test-cloudinary') }}" class="inline">
                 @csrf
-                <button type="submit" class="px-3.5 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition-colors flex items-center gap-1.5 shadow-sm" title="AWS S3 Bucket কানেকশন টেস্ট করুন">
+                <button type="submit" class="px-3.5 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition-colors flex items-center gap-1.5 shadow-sm" title="Cloudinary CDN ও স্টোরেজ কানেকশন টেস্ট করুন">
                     <svg class="w-3.5 h-3.5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    <span>S3 টেস্ট</span>
+                    <span>Cloudinary টেস্ট</span>
                 </button>
             </form>
 
@@ -244,7 +244,7 @@
         </div>
     </div>
 
-    <!-- POPUP MODAL: Create Micro Job / Creative Gig with AWS S3 Deliverables -->
+    <!-- POPUP MODAL: Create Micro Job / Creative Gig with Cloudinary Deliverables -->
     <div x-show="showCreateModal" 
          class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 min-h-screen"
          x-transition:enter="transition ease-out duration-300"
@@ -396,13 +396,13 @@
                         </div>
                     </div>
 
-                    <!-- Deliverable Formats & Max File Size (AWS S3) -->
+                    <!-- Deliverable Formats & Max File Size (Cloudinary) -->
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-black text-slate-900 flex items-center gap-1.5">
-                                <span>☁️ ক্লাউড ফাইল ডেলিভারেবল সেটিংস (Amazon S3)</span>
+                                <span>☁️ ক্লাউড ফাইল ডেলিভারেবল সেটিংস (Cloudinary Cloud CDN)</span>
                             </span>
-                            <span class="text-[10px] text-pink-600 font-bold">AWS Bucket Stream</span>
+                            <span class="text-[10px] text-indigo-600 font-bold">Cloudinary High-Speed Stream</span>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

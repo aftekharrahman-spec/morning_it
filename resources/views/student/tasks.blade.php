@@ -493,7 +493,7 @@
                     </label>
                 </div>
 
-                <!-- Submit Button with AWS S3 Security Assurance -->
+                <!-- Submit Button with Cloudinary Cloud Security Assurance -->
                 <div class="space-y-1.5">
                     <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#E11D74] to-[#C51162] hover:from-[#C51162] hover:to-[#A00D50] text-white font-black text-xs shadow-lg shadow-pink-500/25 transition-all flex items-center justify-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
@@ -501,7 +501,7 @@
                     </button>
                     <p class="text-[10px] text-center text-slate-400 flex items-center justify-center gap-1">
                         <span>☁️</span>
-                        <span>Amazon AWS S3 এনক্রিপ্টেড ক্লাউড স্টোরেজে ফাইলগুলো সুরক্ষিতভাবে সংরক্ষিত হবে।</span>
+                        <span>Cloudinary হাই-স্পিড ক্লাউড স্টোরেজে ফাইলগুলো সুরক্ষিতভাবে সংরক্ষিত হবে।</span>
                     </p>
                 </div>
             </form>

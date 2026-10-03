@@ -173,12 +173,11 @@ class AdminJobSubmissionController extends Controller
     {
         $submission = JobSubmission::findOrFail($id);
 
-        if ($submission->screenshot_path && file_exists(public_path($submission->screenshot_path))) {
-            @unlink(public_path($submission->screenshot_path));
-        }
+        // Delete deliverables from Cloudinary and local storage
+        \App\Services\CloudStorageService::deleteSubmissionFiles($submission);
 
         $submission->delete();
 
-        return back()->with('success', 'সাবমিশন রেকর্ড #' . $id . ' সফলভাবে মুছে ফেলা হয়েছে।');
+        return back()->with('success', 'সাবমিশন রেকর্ড #' . $id . ' এবং সংশ্লিষ্ট ক্লাউড/লোকাল ফাইলসমূহ সফলভাবে মুছে ফেলা হয়েছে।');
     }
 }

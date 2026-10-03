@@ -21,7 +21,8 @@ class AdminMicroJobController extends Controller
         $activeJobsCount = MicroJob::where('status', 'active')->count();
         $totalSlotsCount = MicroJob::sum('total_slots');
         $completedSlotsCount = MicroJob::sum('completed_slots');
-        $s3Active = \App\Services\CloudStorageService::isS3Configured();
+        $cloudinaryActive = \App\Services\CloudStorageService::isCloudinaryConfigured();
+        $s3Active = $cloudinaryActive; // backward compatibility for view
         $activeDisk = \App\Services\CloudStorageService::getActiveDisk();
 
         return view('admin.micro_jobs.index', compact(
@@ -30,6 +31,7 @@ class AdminMicroJobController extends Controller
             'activeJobsCount',
             'totalSlotsCount',
             'completedSlotsCount',
+            'cloudinaryActive',
             's3Active',
             'activeDisk'
         ));
@@ -127,15 +129,20 @@ class AdminMicroJobController extends Controller
         return back()->with('success', 'মাইক্রো জব সফলভাবে আপডেট করা হয়েছে!');
     }
 
-    public function testS3(Request $request)
+    public function testCloudinary(Request $request)
     {
-        $result = \App\Services\CloudStorageService::testS3Connection();
+        $result = \App\Services\CloudStorageService::testCloudinaryConnection();
 
         if ($result['status'] === 'success') {
             return back()->with('success', $result['message']);
         }
 
         return back()->with('error', $result['message']);
+    }
+
+    public function testS3(Request $request)
+    {
+        return $this->testCloudinary($request);
     }
 
     public function toggleStatus(int $id)

@@ -122,14 +122,24 @@ class AdminSeminarController extends Controller
             $file->move($destinationPath, $fileName);
             $localPath = 'uploads/seminars/' . $fileName;
 
-            // Also stream to AWS S3 if active for dual cloud persistence
+            // Also stream to Cloudinary if active for cloud CDN persistence
             if (class_exists(\App\Services\CloudStorageService::class)) {
-                $cloud = app(\App\Services\CloudStorageService::class);
-                if ($cloud->getActiveDisk() === 's3' && file_exists(public_path($localPath))) {
+                if (\App\Services\CloudStorageService::isCloudinaryConfigured() && file_exists(public_path($localPath))) {
                     try {
-                        \Illuminate\Support\Facades\Storage::disk('s3')->putFileAs('seminars', new \Illuminate\Http\File(public_path($localPath)), $fileName);
+                        $client = \App\Services\CloudStorageService::getClient();
+                        if ($client) {
+                            $res = $client->uploadApi()->upload(public_path($localPath), [
+                                'folder' => 'morning_it/seminars',
+                                'public_id' => pathinfo($fileName, PATHINFO_FILENAME),
+                                'resource_type' => 'image',
+                                'overwrite' => true,
+                            ]);
+                            if (!empty($res['secure_url'])) {
+                                return $res['secure_url'];
+                            }
+                        }
                     } catch (\Throwable $e) {
-                        \Illuminate\Support\Facades\Log::warning('S3 Seminar Upload fallback to local: ' . $e->getMessage());
+                        \Illuminate\Support\Facades\Log::warning('Cloudinary Seminar Upload fallback to local: ' . $e->getMessage());
                     }
                 }
             }
