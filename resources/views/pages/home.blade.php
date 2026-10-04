@@ -4,13 +4,138 @@
 @section('meta_description', 'Morning-IT is the leading IT training institute & digital solutions firm in Rajshahi & Chapainawabganj. Master Web Development, Digital Marketing, Graphic Design, Video Editing, and Office Computing with live & on-campus mentorship.')
 
 @section('content')
+<!-- 0. Promotional Top Banner Slider / Showcase -->
+@php
+    $promoSectionEnabled = \App\Models\SiteSetting::get('promo_banner_enabled', '1') !== '0';
+    $promotionalBanners = $promoSectionEnabled 
+        ? \App\Models\PromotionalBanner::active()->ordered()->get() 
+        : collect();
+@endphp
+
+@if($promotionalBanners->count() > 0)
+<section data-section-id="promotional_banners" class="pt-4 sm:pt-6 pb-2 bg-white">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+        
+        @if($promotionalBanners->count() === 1)
+            @php $singleBanner = $promotionalBanners->first(); @endphp
+            <div class="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 group border border-slate-200/80 bg-slate-900">
+                <a href="{{ route('banner.click', $singleBanner->id) }}" target="{{ $singleBanner->target ?? '_self' }}" class="block relative w-full overflow-hidden">
+                    <picture>
+                        @if(!empty($singleBanner->mobile_image_url))
+                        <source media="(max-width: 640px)" srcset="{{ $singleBanner->mobile_image_asset_url }}">
+                        @endif
+                        <img src="{{ $singleBanner->image_asset_url }}" 
+                             alt="{{ $singleBanner->title ?? 'Morning-IT Special Promotional Banner' }}" 
+                             class="w-full h-auto max-h-[360px] sm:max-h-[400px] object-cover group-hover:scale-[1.015] transition-transform duration-500">
+                    </picture>
+
+                    @if(!empty($singleBanner->badge_text))
+                    <div class="absolute top-3 left-3 sm:top-5 sm:left-5 z-10 pointer-events-none">
+                        <span class="px-3 py-1 rounded-full text-[10px] sm:text-xs font-black bg-[#E11D74] text-white shadow-lg uppercase tracking-wider flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                            <span>{{ $singleBanner->badge_text }}</span>
+                        </span>
+                    </div>
+                    @endif
+                </a>
+            </div>
+        @else
+            <!-- Multi-Banner Carousel / Slider with Alpine.js -->
+            <div x-data="{
+                    active: 0,
+                    total: {{ $promotionalBanners->count() }},
+                    autoplayTimer: null,
+                    startAutoplay() {
+                        this.autoplayTimer = setInterval(() => {
+                            this.next();
+                        }, 5000);
+                    },
+                    stopAutoplay() {
+                        if (this.autoplayTimer) clearInterval(this.autoplayTimer);
+                    },
+                    next() {
+                        this.active = (this.active + 1) % this.total;
+                    },
+                    prev() {
+                        this.active = (this.active - 1 + this.total) % this.total;
+                    }
+                 }" 
+                 x-init="startAutoplay()" 
+                 @mouseenter="stopAutoplay()" 
+                 @mouseleave="startAutoplay()"
+                 class="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-slate-200/80 bg-slate-900 group">
+                
+                <!-- Slides Container -->
+                <div class="relative w-full overflow-hidden">
+                    @foreach($promotionalBanners as $index => $banner)
+                    <div x-show="active === {{ $index }}" 
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 scale-95"
+                         x-transition:enter-end="opacity-100 scale-100"
+                         x-transition:leave="transition ease-in duration-300"
+                         x-transition:leave-start="opacity-100 scale-100"
+                         x-transition:leave-end="opacity-0 scale-95"
+                         class="relative w-full">
+                        <a href="{{ route('banner.click', $banner->id) }}" target="{{ $banner->target ?? '_self' }}" class="block relative w-full overflow-hidden">
+                            <picture>
+                                @if(!empty($banner->mobile_image_url))
+                                <source media="(max-width: 640px)" srcset="{{ $banner->mobile_image_asset_url }}">
+                                @endif
+                                <img src="{{ $banner->image_asset_url }}" 
+                                     alt="{{ $banner->title ?? 'Morning-IT Promotional Banner' }}" 
+                                     class="w-full h-auto max-h-[360px] sm:max-h-[400px] object-cover group-hover:scale-[1.015] transition-transform duration-500">
+                            </picture>
+
+                            @if(!empty($banner->badge_text))
+                            <div class="absolute top-3 left-3 sm:top-5 sm:left-5 z-10 pointer-events-none">
+                                <span class="px-3 py-1 rounded-full text-[10px] sm:text-xs font-black bg-[#E11D74] text-white shadow-lg uppercase tracking-wider flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                                    <span>{{ $banner->badge_text }}</span>
+                                </span>
+                            </div>
+                            @endif
+                        </a>
+                    </div>
+                    @endforeach
+                </div>
+
+                <!-- Carousel Controls (Previous / Next Arrows) -->
+                <button type="button" @click="prev()" 
+                        class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/60 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20"
+                        title="পূর্ববর্তী ব্যানার">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+
+                <button type="button" @click="next()" 
+                        class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/60 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20"
+                        title="পরবর্তী ব্যানার">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                </button>
+
+                <!-- Indicator Dots -->
+                <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 z-20 bg-slate-950/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
+                    @foreach($promotionalBanners as $dotIndex => $banner)
+                    <button type="button" @click="active = {{ $dotIndex }}" 
+                            :class="active === {{ $dotIndex }} ? 'w-6 bg-[#E11D74]' : 'w-2 bg-white/60 hover:bg-white'" 
+                            class="h-2 rounded-full transition-all duration-300" 
+                            title="Slide {{ $dotIndex + 1 }}"></button>
+                    @endforeach
+                </div>
+
+            </div>
+        @endif
+
+    </div>
+</section>
+@endif
+
 <!-- 1. Hero Section (Looking For Best IT Course in Rajshahi, Chapainawabganj?) -->
 @php
     $heroEnabled = \App\Models\SiteSetting::get('section_hero_enabled', '1') !== '0';
     $isBuilderAdmin = auth()->check() && (auth()->user()->isAdmin() || in_array(auth()->user()->role, ['admin', 'superadmin'])) && request()->has('editor');
 @endphp
 @if($heroEnabled || $isBuilderAdmin)
-<section data-section-id="hero" data-section-name="1. Hero Banner" data-section-key="section_hero_enabled" class="relative pt-10 pb-16 md:pt-16 md:pb-24 overflow-hidden bg-white {{ (!$heroEnabled && $isBuilderAdmin) ? 'cms-hidden' : '' }}">
+<section data-section-id="hero" data-section-name="1. Hero Banner" data-section-key="section_hero_enabled" class="relative pt-8 pb-16 md:pt-12 md:pb-24 overflow-hidden bg-white {{ (!$heroEnabled && $isBuilderAdmin) ? 'cms-hidden' : '' }}">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             

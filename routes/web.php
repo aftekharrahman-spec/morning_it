@@ -56,6 +56,9 @@ Route::get('/seminars/{id}/join', [LiveClassController::class, 'join'])->name('s
 Route::get('/live-classes', [LiveClassController::class, 'index'])->name('live-classes.index');
 Route::get('/live-classes/{id}/join', [LiveClassController::class, 'join'])->name('live-classes.join');
 
+// Promotional Banner Click Tracker
+Route::get('/banner/click/{id}', [\App\Http\Controllers\Admin\AdminPromotionalBannerController::class, 'click'])->name('banner.click');
+
 // Notices & Academic News
 Route::get('/notices', [NoticeController::class, 'index'])->name('notices.index');
 Route::get('/notices/{slug}', [NoticeController::class, 'show'])->name('notices.show');
@@ -221,6 +224,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/agency-services/{id}', [\App\Http\Controllers\Admin\AdminAgencyServiceController::class, 'update'])->name('agency-services.update');
     Route::post('/agency-services/{id}/toggle', [\App\Http\Controllers\Admin\AdminAgencyServiceController::class, 'toggle'])->name('agency-services.toggle');
     Route::delete('/agency-services/{id}', [\App\Http\Controllers\Admin\AdminAgencyServiceController::class, 'destroy'])->name('agency-services.destroy');
+
+    // Homepage Promotional Banners & Showcase Management (প্রমোশনাল ব্যানার ও স্লাইডার)
+    Route::get('/promotional-banners', [\App\Http\Controllers\Admin\AdminPromotionalBannerController::class, 'index'])->name('promotional-banners.index');
+    Route::post('/promotional-banners', [\App\Http\Controllers\Admin\AdminPromotionalBannerController::class, 'store'])->name('promotional-banners.store');
+    Route::put('/promotional-banners/{id}', [\App\Http\Controllers\Admin\AdminPromotionalBannerController::class, 'update'])->name('promotional-banners.update');
+    Route::post('/promotional-banners/{id}/toggle', [\App\Http\Controllers\Admin\AdminPromotionalBannerController::class, 'toggleStatus'])->name('promotional-banners.toggle');
+    Route::post('/promotional-banners/toggle-section', [\App\Http\Controllers\Admin\AdminPromotionalBannerController::class, 'toggleSection'])->name('promotional-banners.toggle-section');
+    Route::delete('/promotional-banners/{id}', [\App\Http\Controllers\Admin\AdminPromotionalBannerController::class, 'destroy'])->name('promotional-banners.destroy');
 
     // Tracking & Analytics Management (GA4, GTM, Google Search Console, Meta Pixel)
     Route::get('/analytics', [\App\Http\Controllers\Admin\AdminAnalyticsController::class, 'index'])->name('analytics.index');
