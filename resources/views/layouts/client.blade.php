@@ -7,8 +7,8 @@
     <title>@yield('title', 'ক্লায়েন্ট ড্যাশবোর্ড — Morning-IT')</title>
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
-    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,8 +51,8 @@
             <!-- Brand / Logo -->
             <div class="flex items-center gap-4">
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                    @php $siteLogo = \App\Models\SiteSetting::get('site_logo', asset('images/logo.png')); @endphp
-                    <img src="{{ $siteLogo }}" alt="Morning IT" class="h-9 w-auto object-contain" onerror="this.src='{{ asset('images/logo.png') }}'">
+                    @php $siteLogo = \App\Models\SiteSetting::get('site_logo', asset('images/logo.png') }}?v=2); @endphp
+                    <img src="{{ $siteLogo }}" alt="Morning IT" class="h-9 w-auto object-contain" onerror="this.src='{{ asset('images/logo.png') }}?v=2'">
                     <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 text-[11px] font-extrabold tracking-wide uppercase">
                         Client Portal
                     </span>

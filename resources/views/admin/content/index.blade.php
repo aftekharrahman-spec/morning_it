@@ -3478,7 +3478,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8" :class="courses_enabled === '1' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'">
                             <!-- Col 1: Brand -->
                             <div class="space-y-4 md:col-span-2 lg:col-span-1">
-                                <img src="{{ asset('images/logo.png') }}" alt="Logo" class="h-8 w-auto brightness-0 invert">
+                                <img src="{{ asset('images/logo.png') }}?v=2" alt="Logo" class="h-8 w-auto brightness-0 invert">
                                 <p class="text-xs text-slate-400 leading-relaxed" x-text="desc || 'Morning-IT® is the prominent IT training institute...'"></p>
                                 <div class="flex items-center gap-1.5 pt-1 flex-wrap">
                                     <span class="w-7 h-7 rounded-full bg-[#1877F2] flex items-center justify-center text-[10px] text-white font-bold shrink-0" title="Facebook">f</span>

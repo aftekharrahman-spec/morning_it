@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Invoice_{{ $invoice->invoice_no }} — Morning-IT</title>
     <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v=2">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -447,7 +447,7 @@
         <div class="invoice-header">
             <div>
                 <div class="brand-block">
-                    <img src="{{ asset('images/logo.png') }}" alt="Morning-IT" class="brand-logo">
+                    <img src="{{ asset('images/logo.png') }}?v=2" alt="Morning-IT" class="brand-logo">
                     <div>
                         <h1 class="brand-name font-heading">Morning-IT</h1>
                         <p class="brand-tagline">Skill Development & Freelancing Center</p>

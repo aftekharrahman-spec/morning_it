@@ -36,7 +36,7 @@
             <div class="flex items-center gap-3">
                 <div class="relative">
                     <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm p-1 border border-white/30 flex items-center justify-center">
-                        <img src="{{ asset('images/logo.png') }}" alt="Morning-IT" class="w-full h-full object-contain filter drop-shadow">
+                        <img src="{{ asset('images/logo.png') }}?v=2" alt="Morning-IT" class="w-full h-full object-contain filter drop-shadow">
                     </div>
                     <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-400 border-2 border-white rounded-full"></span>
                 </div>

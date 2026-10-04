@@ -49,7 +49,7 @@
                 <!-- Logo & Faculty Badge -->
                 <div class="flex items-center gap-3">
                     <a href="{{ route('instructor.dashboard') }}" class="flex items-center gap-2.5">
-                        <img src="{{ asset('images/logo.png') }}" alt="Morning-IT" class="h-7 sm:h-8 w-auto">
+                        <img src="{{ asset('images/logo.png') }}?v=2" alt="Morning-IT" class="h-7 sm:h-8 w-auto">
                     </a>
                     <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-purple-100 text-purple-800 border border-purple-200">
                         👨‍🏫 Instructor Faculty
