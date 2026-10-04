@@ -15,6 +15,7 @@
     nidError: '',
     zoomImage: null,
     copiedField: null,
+    credModal: {{ session('new_student_credentials') ? 'true' : 'false' }},
     async openNidModal(id) {
         this.nidModal = true;
         this.nidLoading = true;
@@ -55,14 +56,23 @@
             <p class="text-xs sm:text-sm text-slate-500 mt-1">Manage registered students, instant 1-click access to student learning accounts, verify approvals and wallet balances.</p>
         </div>
 
-        <!-- Quick Access Help Badge -->
-        <div class="flex items-center gap-2 bg-pink-50/70 border border-pink-200/70 px-4 py-2.5 rounded-2xl shrink-0">
-            <span class="w-8 h-8 rounded-xl bg-[#E11D74] text-white flex items-center justify-center text-sm shadow-md shadow-pink-500/20">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-            </span>
-            <div>
-                <p class="text-xs font-extrabold text-slate-800">1-Click Direct Access</p>
-                <p class="text-[11px] text-pink-700">Click "Login as Student" on any row to test or view their dashboard</p>
+        <div class="flex flex-wrap items-center gap-3">
+            <!-- Create New Student Button -->
+            <a href="{{ route('admin.students.create') }}" 
+               class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-pink-600 hover:from-indigo-700 hover:to-pink-700 text-white font-extrabold text-xs shadow-md shadow-pink-500/20 transition-all flex items-center gap-2 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                <span>+ নতুন শিক্ষার্থী তৈরি করুন</span>
+            </a>
+
+            <!-- Quick Access Help Badge -->
+            <div class="flex items-center gap-2 bg-pink-50/70 border border-pink-200/70 px-4 py-2.5 rounded-2xl shrink-0">
+                <span class="w-8 h-8 rounded-xl bg-[#E11D74] text-white flex items-center justify-center text-sm shadow-md shadow-pink-500/20">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </span>
+                <div>
+                    <p class="text-xs font-extrabold text-slate-800">1-Click Direct Access</p>
+                    <p class="text-[11px] text-pink-700">Click "Login as Student" on any row to test or view their dashboard</p>
+                </div>
             </div>
         </div>
     </div>
@@ -203,6 +213,10 @@
                                         <span class="text-emerald-600 font-bold">✓ NID:</span>
                                         <span class="font-mono font-black text-slate-900 group-hover/nid:text-emerald-900 tracking-tight">{{ $student->nid_number ?: 'Verified' }}</span>
                                     </button>
+                                    @else
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-black" title="অ্যাডমিন প্যানেল থেকে NID ছাড়া সরাসরি তৈরি ও অনুমোদিত">
+                                        <span>⚡ অ্যাডমিন ক্রিয়েটেড</span>
+                                    </span>
                                     @endif
                                 </div>
                             </div>
@@ -750,6 +764,107 @@
             <img :src="zoomImage" alt="NID Card Full Zoom" class="max-h-[85vh] max-w-full rounded-2xl shadow-2xl border border-white/10 object-contain">
         </div>
     </div>
+
+    <!-- Modal: New Student Created & Credential Hub -->
+    @if(session('new_student_credentials'))
+    @php
+        $newCreds = session('new_student_credentials');
+        $msg = "অভিনন্দন " . ($newCreds['name'] ?? '') . "! Morning IT-তে আপনার স্টুডেন্ট অ্যাকাউন্ট সফলভাবে তৈরি ও সক্রিয় করা হয়েছে। 🎉\n\n"
+             . "🌐 লগইন লিংক: " . ($newCreds['login_url'] ?? url('/login')) . "\n"
+             . "👤 ইউজারনেম/ইমেইল: " . ($newCreds['email'] ?? '') . "\n"
+             . "🔑 পাসওয়ার্ড: " . ($newCreds['password'] ?? '') . "\n\n"
+             . "আপনার অ্যাকাউন্টটি সম্পূর্ণ অনুমোদিত এবং আপনি সরাসরি ড্যাশবোর্ডে গিয়ে সকল কাজ শুরু করতে পারবেন।";
+        $waLink = "https://wa.me/" . ($newCreds['clean_whatsapp'] ?? '') . "?text=" . urlencode($msg);
+    @endphp
+    <div x-show="credModal" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4"
+         style="display: none;"
+         @keydown.escape.window="credModal = false">
+
+        <div class="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden transform transition-all"
+             @click.away="credModal = false">
+            
+            <!-- Confetti Header -->
+            <div class="bg-gradient-to-tr from-indigo-700 via-purple-700 to-pink-600 p-6 text-white text-center relative overflow-hidden">
+                <div class="w-16 h-16 rounded-3xl bg-white/15 backdrop-blur-md flex items-center justify-center mx-auto mb-3 shadow-inner text-2xl border border-white/20">
+                    🎉
+                </div>
+                <h3 class="font-heading font-black text-xl tracking-tight">শিক্ষার্থী অ্যাকাউন্ট তৈরি সম্পন্ন!</h3>
+                <p class="text-xs text-indigo-100 mt-1">অ্যাকাউন্টটি স্বয়ংক্রিয়ভাবে সক্রিয় ও অনুমোদিত হয়েছে।</p>
+                <button type="button" @click="credModal = false" class="absolute top-4 right-4 text-white/70 hover:text-white text-sm p-1 rounded-lg">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Body Details -->
+            <div class="p-6 space-y-4">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-slate-500 font-bold">শিক্ষার্থীর নাম:</span>
+                        <span class="text-xs font-black text-slate-900">{{ $newCreds['name'] }} (#{{ $newCreds['id'] }})</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-slate-500 font-bold">মোবাইল:</span>
+                        <span class="text-xs font-mono font-bold text-slate-800">{{ $newCreds['phone'] }}</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/60">
+                        <span class="text-xs text-slate-500 font-bold">লগইন ইমেইল:</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-mono font-black text-indigo-600">{{ $newCreds['email'] }}</span>
+                            <button type="button" @click="copyText('{{ $newCreds['email'] }}', 'email')" 
+                                    class="text-[10px] px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold cursor-pointer">
+                                <span x-text="copiedField === 'email' ? '✓ Copied' : 'Copy'">Copy</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/60">
+                        <span class="text-xs text-slate-500 font-bold">পাসওয়ার্ড:</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-mono font-black text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">{{ $newCreds['password'] }}</span>
+                            <button type="button" @click="copyText('{{ $newCreds['password'] }}', 'pass')" 
+                                    class="text-[10px] px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold cursor-pointer">
+                                <span x-text="copiedField === 'pass' ? '✓ Copied' : 'Copy'">Copy</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/60">
+                        <span class="text-xs text-slate-500 font-bold">অ্যাক্সেস স্ট্যাটাস:</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black text-[10.5px]">✓ সক্রিয় ও অনুমোদিত (Instant Access)</span>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="space-y-2 pt-2">
+                    <a href="{{ $waLink }}" target="_blank" 
+                       class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition-all">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                        <span>📲 WhatsApp-এ লগইন তথ্য পাঠান</span>
+                    </a>
+
+                    <a href="{{ $newCreds['login_as_url'] }}" target="_blank" 
+                       class="w-full py-2.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition-all">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                        <span>ড্যাশবোর্ড টেস্ট করুন (Login as Student)</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end">
+                <button type="button" @click="credModal = false" 
+                        class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-100 cursor-pointer">
+                    ঠিক আছে (Done)
+                </button>
+            </div>
+
+        </div>
+    </div>
+    @endif
 
 </div>
 @endsection

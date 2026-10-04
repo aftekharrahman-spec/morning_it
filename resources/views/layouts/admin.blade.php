@@ -203,18 +203,30 @@
 
                     @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('view_students'))
                     <!-- 7. Students -->
-                    <a href="{{ route('admin.students.index') }}" 
-                       class="flex items-center justify-between px-3.5 py-3 rounded-2xl {{ request()->routeIs('admin.students.*') ? 'bg-pink-50 text-pink-900 font-extrabold border-2 border-pink-300/80 shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-pink-600 font-bold' }} text-sm transition-all group">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-9 h-9 rounded-xl {{ request()->routeIs('admin.students.*') ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25' : 'bg-slate-100 group-hover:bg-pink-100 text-slate-600 group-hover:text-pink-600' }} flex items-center justify-center shrink-0 transition-colors">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <div class="space-y-1">
+                        <a href="{{ route('admin.students.index') }}" 
+                           class="flex items-center justify-between px-3.5 py-3 rounded-2xl {{ request()->routeIs('admin.students.index') ? 'bg-pink-50 text-pink-900 font-extrabold border-2 border-pink-300/80 shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-pink-600 font-bold' }} text-sm transition-all group">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-9 h-9 rounded-xl {{ request()->routeIs('admin.students.*') ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25' : 'bg-slate-100 group-hover:bg-pink-100 text-slate-600 group-hover:text-pink-600' }} flex items-center justify-center shrink-0 transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                                </div>
+                                <span>Students</span>
                             </div>
-                            <span>Students</span>
-                        </div>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-pink-100 text-pink-800">
-                            {{ \App\Models\User::where('role', 'student')->count() }}
-                        </span>
-                    </a>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-pink-100 text-pink-800">
+                                {{ \App\Models\User::where('role', 'student')->count() }}
+                            </span>
+                        </a>
+
+                        <!-- Direct Sub-link: + নতুন শিক্ষার্থী তৈরি করুন -->
+                        <a href="{{ route('admin.students.create') }}" 
+                           class="flex items-center justify-between px-4 py-2 ml-4 rounded-xl text-xs font-extrabold transition-all {{ request()->routeIs('admin.students.create') ? 'bg-gradient-to-r from-indigo-600 to-pink-600 text-white shadow-md shadow-pink-500/20' : 'text-indigo-600 hover:bg-indigo-50 hover:text-indigo-800' }}">
+                            <div class="flex items-center gap-2">
+                                <span class="w-4 h-4 rounded-md {{ request()->routeIs('admin.students.create') ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700' }} flex items-center justify-center text-[10px] font-black">+</span>
+                                <span>নতুন শিক্ষার্থী তৈরি</span>
+                            </div>
+                            <span class="text-[10px] font-bold opacity-80">Add</span>
+                        </a>
+                    </div>
                     @endif
 
                     @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('view_admissions'))

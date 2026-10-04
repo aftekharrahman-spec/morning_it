@@ -252,6 +252,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Student Management & Approvals
     Route::get('/students', [\App\Http\Controllers\Admin\AdminStudentController::class, 'index'])->name('students.index');
+    Route::get('/students/create', [\App\Http\Controllers\Admin\AdminStudentController::class, 'create'])->name('students.create');
+    Route::post('/students', [\App\Http\Controllers\Admin\AdminStudentController::class, 'store'])->name('students.store');
     Route::get('/students/{id}/login-as', [\App\Http\Controllers\Admin\AdminStudentController::class, 'loginAsStudent'])->name('students.login-as');
     Route::get('/students/{id}/nid-data', [\App\Http\Controllers\Admin\AdminStudentController::class, 'showNidData'])->name('students.nid-data');
     Route::get('/students/{id}/nid-document/{side}', [\App\Http\Controllers\Admin\AdminStudentController::class, 'viewNidDocument'])->name('students.nid-document');
