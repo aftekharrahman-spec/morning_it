@@ -2,7 +2,7 @@
 
 > **Official Slogan:** *"IT'S NOT OVER TILL IT'S OVER"*  
 > **Client:** Morning-IT Skill Development Center  
-> **Agency / Creator:** DiGi Invention Agency  
+> **Agency / Creator:** Ruhit rahman?Brotech It  
 > **Tech Stack:** Laravel 11.x (PHP 8.2+), MySQL 8.x / SQLite, Tailwind CSS, Alpine.js, Blade Engine  
 
 ---
