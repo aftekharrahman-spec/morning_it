@@ -23,30 +23,13 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                 </a>
 
-                <!-- Freelance Job (Official External Marketplace) -->
-                <a href="https://mitlance.com/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-600 transition-colors flex items-center gap-1 group">
-                    <span>Freelance Job</span>
-                    <span class="px-1.5 py-0.2 rounded-full bg-emerald-100 group-hover:bg-emerald-200 text-emerald-800 text-[9px] font-extrabold flex items-center gap-0.5">
-                        <span>Earn</span>
-                        <span>$</span>
-                    </span>
-                </a>
-
                 <a href="{{ route('seminars.index') }}" class="{{ request()->routeIs('seminars.*') || request()->routeIs('live-classes.*') ? 'text-pink-600 font-bold' : 'hover:text-pink-600' }} transition-colors flex items-center gap-1.5">
-                    <span>Free Seminars</span>
+                    <span>Seminars</span>
                     <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
                 </a>
 
                 <a href="{{ route('services') }}" class="{{ request()->routeIs('services') ? 'text-pink-600 font-bold' : 'hover:text-pink-600' }} transition-colors">
                     Agency Services
-                </a>
-
-                <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'text-pink-600 font-bold' : 'hover:text-pink-600' }} transition-colors">
-                    About Us
-                </a>
-
-                <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'text-pink-600 font-bold' : 'hover:text-pink-600' }} transition-colors">
-                    Contact
                 </a>
             </nav>
 
@@ -162,14 +145,8 @@
         <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('home') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Home</a>
         <a href="{{ route('courses.index') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('courses.*') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Courses</a>
         <a href="{{ route('micro-job-panel') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('micro-job-panel') || request()->routeIs('student.*') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Micro Job Panel</a>
-        <a href="https://mitlance.com/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold text-slate-800 hover:bg-slate-50">
-            <span>Freelance Job</span>
-            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Earn $</span>
-        </a>
-        <a href="{{ route('seminars.index') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('seminars.*') || request()->routeIs('live-classes.*') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Free Seminars</a>
+        <a href="{{ route('seminars.index') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('seminars.*') || request()->routeIs('live-classes.*') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Seminars</a>
         <a href="{{ route('services') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('services') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Agency Services</a>
-        <a href="{{ route('about') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('about') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">About Us</a>
-        <a href="{{ route('contact') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('contact') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Contact</a>
 
         @auth
             @php

@@ -11,7 +11,7 @@
             <!-- Column 1: Brand & Official Social Icons (2 Cols) -->
             <div class="lg:col-span-2 space-y-5">
                 <a href="{{ route('home') }}" class="inline-block">
-                    <img src="{{ asset('images/logo.png') }}" alt="Morning-IT Logo" class="h-11 w-auto object-contain brightness-0 invert">
+                    <img src="{{ asset('images/logo-white.png') }}" alt="Morning-IT Logo" class="h-11 w-auto object-contain">
                 </a>
                 
                 <p class="text-xs sm:text-sm text-slate-400 leading-relaxed pr-6" data-cms-text="footer_description">
@@ -123,6 +123,15 @@
                     <li><a href="{{ route('home') }}" class="hover:text-pink-400 transition-colors">Home</a></li>
                     <li><a href="{{ route('courses.index') }}" class="hover:text-pink-400 transition-colors">All Courses</a></li>
                     <li><a href="{{ route('services') }}" class="hover:text-pink-400 transition-colors">Agency Services</a></li>
+                    <li>
+                        <a href="https://mitlance.com/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors flex items-center gap-1.5 group">
+                            <span>Freelance Job</span>
+                            <span class="px-1.5 py-0.2 rounded-full bg-emerald-500/20 group-hover:bg-emerald-500/30 text-emerald-400 text-[9px] font-extrabold flex items-center gap-0.5 border border-emerald-500/30 transition-colors">
+                                <span>Earn</span>
+                                <span>$</span>
+                            </span>
+                        </a>
+                    </li>
                     <li><a href="{{ route('about') }}" class="hover:text-pink-400 transition-colors">About Us</a></li>
                     <li><a href="{{ route('contact') }}" class="hover:text-pink-400 transition-colors">Contact</a></li>
                     <li><a href="https://bloodmap.morningit.org/" target="_blank" rel="noopener noreferrer" class="hover:text-pink-400 transition-colors flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse shrink-0"></span><span>Blood Map</span></a></li>
