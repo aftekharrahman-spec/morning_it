@@ -4,7 +4,7 @@
             
             <!-- Left: Official Morning-IT Logo -->
             <a href="{{ route('home') }}" class="flex items-center shrink-0 group py-1" title="Morning-IT Training Institute & Digital Agency">
-                <img src="{{ asset('images/logo.png') }}?v=2" alt="Morning-IT Logo" class="h-10 sm:h-11 md:h-12 w-auto object-contain">
+                <img src="{{ asset('images/logo.png') }}?v=3" alt="Morning-IT Logo" class="h-10 sm:h-11 md:h-12 w-auto object-contain">
             </a>
 
             <!-- Center: Navigation Links -->

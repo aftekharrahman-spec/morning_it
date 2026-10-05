@@ -11,7 +11,7 @@
             <!-- Column 1: Brand & Official Social Icons (2 Cols) -->
             <div class="lg:col-span-2 space-y-5">
                 <a href="{{ route('home') }}" class="inline-block">
-                    <img src="{{ asset('images/logo-white.png') }}?v=2" alt="Morning-IT Logo" class="h-11 w-auto object-contain">
+                    <img src="{{ asset('images/logo-white.png') }}?v=3" alt="Morning-IT Logo" class="h-11 w-auto object-contain">
                 </a>
                 
                 <p class="text-xs sm:text-sm text-slate-400 leading-relaxed pr-6" data-cms-text="footer_description">

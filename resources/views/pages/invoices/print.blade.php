@@ -447,7 +447,7 @@
         <div class="invoice-header">
             <div>
                 <div class="brand-block">
-                    <img src="{{ asset('images/logo.png') }}?v=2" alt="Morning-IT" class="brand-logo">
+                    <img src="{{ asset('images/logo.png') }}?v=3" alt="Morning-IT" class="brand-logo">
                     <div>
                         <h1 class="brand-name font-heading">Morning-IT</h1>
                         <p class="brand-tagline">Skill Development & Freelancing Center</p>

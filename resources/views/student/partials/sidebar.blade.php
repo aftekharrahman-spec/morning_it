@@ -25,7 +25,7 @@
         <!-- Top Logo & Mobile Close -->
         <div class="flex items-center justify-between px-2">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
-                <img src="{{ asset('images/logo.png') }}?v=2" alt="Morning-IT Logo" class="h-9 w-auto object-contain transition-transform group-hover:scale-105">
+                <img src="{{ asset('images/logo.png') }}?v=3" alt="Morning-IT Logo" class="h-9 w-auto object-contain transition-transform group-hover:scale-105">
             </a>
             <button @click="sidebarOpen = false" class="lg:hidden p-1.5 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
