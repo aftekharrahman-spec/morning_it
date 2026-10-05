@@ -37,7 +37,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-8 border-b border-slate-100">
                 <div class="space-y-2">
                     <div class="flex items-center gap-3">
-                        <img src="{{ asset('images/logo.png') }}?v=3" alt="Morning-IT" class="h-10 w-auto object-contain">
+                        <img src="{{ asset('images/logo.png') }}?v=4" alt="Morning-IT" class="h-10 w-auto object-contain">
                         <div>
                             <h2 class="font-heading font-black text-2xl text-slate-950">Morning-IT</h2>
                             <p class="text-[11px] text-slate-500 font-semibold">Skill Development & Freelancing Center</p>

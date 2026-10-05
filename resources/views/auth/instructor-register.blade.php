@@ -55,7 +55,7 @@
 
                     <!-- Top Right Morning-IT Official Logo Overlay -->
                     <div class="absolute top-5 right-5 bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-2xl shadow-lg border border-white/40">
-                        <img src="{{ asset('images/logo.png') }}?v=3" alt="Morning-IT Logo" class="h-6 w-auto object-contain">
+                        <img src="{{ asset('images/logo.png') }}?v=4" alt="Morning-IT Logo" class="h-6 w-auto object-contain">
                     </div>
                 </div>
 
