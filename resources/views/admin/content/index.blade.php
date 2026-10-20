@@ -2549,6 +2549,65 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!-- 6 Service Slides Image Settings -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/70 border border-slate-200/90 space-y-4" x-show="media_type === 'slider' || media_type === 'both'">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-200 pb-2.5">
+                                <div class="text-xs font-bold text-slate-800 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    <span>৬টি সার্ভিস স্লাইডের ইমেজ ও বিবরণ (Service Slides Image & Details)</span>
+                                </div>
+                                <span class="text-[10px] text-slate-500">প্রতিটি সার্ভিসের ইমেজ পাথ/URL পরিবর্তন করে নিচের সেভ বাটনে চাপুন</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                @php
+                                    $slideDefaults = [
+                                        1 => ['name' => '১. ব্র্যান্ডিং ও লোগো ডিজাইন', 'img' => 'images/seminar-logo-design.jpg', 'title' => 'লোগো ও ব্র্যান্ড আইডেন্টিটি ডিজাইন', 'badge' => '১. ব্র্যান্ডিং সলিউশন', 'price' => '৳ ৩,০০০+'],
+                                        2 => ['name' => '২. গ্রাফিক ও UI/UX ডিজাইন', 'img' => 'images/course-graphic-design-3d.jpg', 'title' => 'গ্রাফিক ডিজাইন ও UI/UX ইন্টারফেস', 'badge' => '২. গ্রাফিক ও UI/UX', 'price' => '৳ ২,৫০০+'],
+                                        3 => ['name' => '৩. ওয়েবসাইট ও সফটওয়্যার', 'img' => 'uploads/banners/morning-it-webdev-banner.webp', 'title' => 'ওয়েবসাইট ও কাস্টম সফটওয়্যার ডেভেলপমেন্ট', 'badge' => '৩. MOST POPULAR', 'price' => '৳ ১০,০০০+'],
+                                        4 => ['name' => '৪. মোশন গ্রাফিক্স ও ভিডিও', 'img' => 'images/course-motion-graphics-sample.jpg', 'title' => 'মোশন গ্রাফিক্স ও কমার্শিয়াল ভিডিও', 'badge' => '৪. ভিডিও প্রোডাকশন', 'price' => '৳ ২,০০০+'],
+                                        5 => ['name' => '৫. ডিজিটাল মার্কেটিং ও বুস্টিং', 'img' => 'images/seminar-digital-marketing.jpg', 'title' => 'ডিজিタル মার্কেটিং ও ব্র্যান্ড গ্রোথ', 'badge' => '৫. গ্রোথ ও আরওআই', 'price' => '৳ ৫,০০০+'],
+                                        6 => ['name' => '৬. ক্রিয়েটিভ এজেন্সি পার্টনারশিপ', 'img' => 'images/agency-team.jpg', 'title' => 'ফুল-সার্ভিস ক্রিয়েটিভ ডিজিটাল এজেন্সি', 'badge' => '৬. ডেডিকেটেড এজেন্সি', 'price' => 'কাস্টম প্যাকেজ'],
+                                    ];
+                                @endphp
+
+                                @foreach($slideDefaults as $num => $def)
+                                <div class="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-pink-500"></span>
+                                            <span>{{ $def['name'] }}</span>
+                                        </span>
+                                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-pink-50 text-pink-700 font-black">Slide {{ $num }}</span>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">ইমেজ ফাইল পাথ বা URL</label>
+                                        <input type="text" name="services_hero_slide_{{ $num }}_image"
+                                               value="{{ $settings['services_hero_slide_' . $num . '_image'] ?? $def['img'] }}"
+                                               placeholder="{{ $def['img'] }}"
+                                               class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-slate-800 bg-white outline-none focus:border-pink-500">
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">টাইটেল (Title)</label>
+                                            <input type="text" name="services_hero_slide_{{ $num }}_title"
+                                                   value="{{ $settings['services_hero_slide_' . $num . '_title'] ?? $def['title'] }}"
+                                                   class="w-full px-2.5 py-1 rounded border border-slate-200 text-xs text-slate-800 bg-white outline-none focus:border-pink-500">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">শুরুর মূল্য (Price)</label>
+                                            <input type="text" name="services_hero_slide_{{ $num }}_price"
+                                                   value="{{ $settings['services_hero_slide_' . $num . '_price'] ?? $def['price'] }}"
+                                                   class="w-full px-2.5 py-1 rounded border border-slate-200 text-xs text-slate-800 bg-white outline-none focus:border-pink-500">
+                                        </div>
+                                    </div>
+                                </div>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Action Submit Bar -->
