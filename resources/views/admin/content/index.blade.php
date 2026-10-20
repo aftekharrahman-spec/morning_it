@@ -2179,7 +2179,7 @@
                  x-data="{
                      badge: '{{ $settings['services_hero_badge'] ?? 'MORNING-IT DIGITAL AGENCY & CREATIVE FIRM' }}',
                      title_prefix: '{{ $settings['services_hero_title_prefix'] ?? 'বিজনেস গ্রোথের জন্য প্রিমিয়াম' }}',
-                     title_highlight: '{{ $settings['services_hero_title_highlight'] ?? '৬টি স্পেশালাইজড ক্রিযেটিভ সার্ভিস' }}',
+                     title_highlight: '{{ $settings['services_hero_title_highlight'] ?? '৬টি স্পেশালাইজড ক্রিয়েটিভ সার্ভিস' }}',
                      subtitle: '{{ $settings['services_hero_subtitle'] ?? 'ব্র্যান্ডের লোগো ডিজাইন ও UI/UX থেকে শুরু করে ডিজিটাল মার্কেটিং, কমার্শিয়াল ভিডিও, ভয়েস ওভার এবং আন্তর্জাতিক বিজনেস কনটেন্ট—আপনার ব্যবসার সব ডিজিটাল সমাধান এক ছাদের নিচে।' }}',
                      stat1_num: '{{ $settings['services_stat_1_number'] ?? '৩৫০+' }}',
                      stat1_lbl: '{{ $settings['services_stat_1_label'] ?? 'প্রজেক্ট সম্পন্ন' }}',
@@ -2254,7 +2254,7 @@
                         <!-- Title Preview -->
                         <h3 class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-950 tracking-tight leading-snug">
                             <span x-text="title_prefix || 'বিজনেস গ্রোথের জন্য প্রিমিয়াম'"></span> <br>
-                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#E11D74] via-rose-600 to-[#FFB800]" x-text="title_highlight || '৬টি স্পেশালাইজড ক্রিযেটিভ সার্ভিস'"></span>
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#E11D74] via-rose-600 to-[#FFB800]" x-text="title_highlight || '৬টি স্পেশালাইজড ক্রিয়েটিভ সার্ভিস'"></span>
                         </h3>
 
                         <!-- Subtitle Preview -->
@@ -2329,8 +2329,8 @@
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">হেডলাইন লাইন ২ / সার্ভিস টেক্সট (Title Highlight)</label>
                                 <input type="text" name="services_hero_title_highlight" x-model="title_highlight"
-                                       value="{{ $settings['services_hero_title_highlight'] ?? '৬টি স্পেশালাইজড ক্রিযেটিভ সার্ভিস' }}"
-                                       placeholder="৬টি স্পেশালাইজড ক্রিযেটিভ সার্ভিস"
+                                       value="{{ $settings['services_hero_title_highlight'] ?? '৬টি স্পেশালাইজড ক্রিয়েটিভ সার্ভিস' }}"
+                                       placeholder="৬টি স্পেশালাইজড ক্রিয়েটিভ সার্ভিস"
                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 text-xs font-bold text-slate-800 bg-white outline-none transition-all">
                                 <p class="text-[10px] text-slate-400 mt-1">রঙিন টেক্সট (যেমন: ৬টি স্পেশালাইজড সার্ভিস)</p>
                             </div>
