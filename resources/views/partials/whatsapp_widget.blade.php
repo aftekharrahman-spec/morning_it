@@ -14,9 +14,15 @@
     $widgetSubtitle = \App\Models\SiteSetting::get('whatsapp_button_subtitle', 'Online • Admissions & Support');
     $isEnabled = \App\Models\SiteSetting::get('whatsapp_widget_enabled', '1');
     $whatsappUrl = "https://api.whatsapp.com/send?phone={$cleanNumber}&text={$encodedMsg}";
+
+    // Allow the widget to be hidden on specific pages (e.g. the Agency Services page,
+    // where direct WhatsApp CTAs are replaced by the "Book Free Consultation" order button).
+    $hiddenRoutes = array_filter(array_map('trim', explode(',', (string) \App\Models\SiteSetting::get('whatsapp_widget_hidden_routes', ''))));
+    $currentPath = trim((string) parse_url(request()->getRequestUri(), PHP_URL_PATH), '/');
+    $isHiddenOnPage = $currentPath !== '' && in_array($currentPath, $hiddenRoutes, true);
 @endphp
 
-@if($isEnabled !== '0')
+@if($isEnabled !== '0' && !$isHiddenOnPage)
 <div x-data="{ open: false }" class="fixed bottom-24 sm:bottom-28 right-4 sm:right-6 z-50 select-none font-sans print:hidden" x-cloak>
     
     <!-- Expandable Mini Chat Popup Box -->

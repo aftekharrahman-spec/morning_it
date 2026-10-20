@@ -1,6 +1,12 @@
 @php
     $showCourses = \App\Models\SiteSetting::get('footer_courses_enabled', '0') === '1';
     $footerCourses = $showCourses ? \App\Models\Course::take(5)->get() : collect();
+
+    // Some pages (e.g. Agency Services) replace direct WhatsApp CTAs with an
+    // in-page "Book Free Consultation" order button, so the social icon is hidden there.
+    $waHiddenRoutes = array_filter(array_map('trim', explode(',', (string) \App\Models\SiteSetting::get('whatsapp_widget_hidden_routes', ''))));
+    $waCurrentPath = trim((string) parse_url(request()->getRequestUri(), PHP_URL_PATH), '/');
+    $hideWhatsappSocial = $waCurrentPath !== '' && in_array($waCurrentPath, $waHiddenRoutes, true);
 @endphp
 <footer class="bg-[#070B19] text-slate-400 pt-16 pb-12 border-t border-slate-800">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -39,12 +45,14 @@
                         </a>
 
                         <!-- WhatsApp -->
+                        @if(!$hideWhatsappSocial)
                         <a href="{{ \App\Models\SiteSetting::get('social_whatsapp', 'https://wa.me/8801707240307') }}" target="_blank" rel="noopener noreferrer" 
                            class="w-10 h-10 rounded-full bg-[#25D366] hover:brightness-110 transition-all flex items-center justify-center shadow-md transform hover:scale-105 shrink-0" title="WhatsApp">
                             <svg class="w-4 h-4 fill-white" viewBox="0 0 24 24">
                                 <path d="M12.031 0C5.394 0 .017 5.378.017 12.016c0 2.121.554 4.189 1.607 6.012L0 24l6.164-1.616a11.96 11.96 0 0 0 5.867 1.532h.005c6.637 0 12.014-5.378 12.014-12.016 0-3.21-1.25-6.226-3.52-8.497A11.942 11.942 0 0 0 12.031 0zm0 22.017a10.01 10.01 0 0 1-5.1-1.395l-.366-.217-3.791.994 1.012-3.696-.238-.379a9.986 9.986 0 0 1-1.536-5.308c0-5.53 4.501-10.03 10.035-10.03 2.68 0 5.198 1.045 7.092 2.94 1.895 1.895 2.938 4.415 2.938 7.095 0 5.53-4.501 10.026-10.044 10.026zm5.503-7.519c-.302-.151-1.787-.882-2.064-.983-.277-.101-.478-.151-.68.151-.202.302-.782.983-.958 1.185-.177.202-.353.227-.655.076-.302-.151-1.275-.47-2.428-1.499-.897-.8-1.503-1.788-1.68-2.09-.176-.302-.019-.465.132-.616.136-.136.302-.353.453-.529.151-.177.202-.302.302-.504.101-.202.05-.378-.025-.529-.076-.151-.68-1.639-.933-2.245-.246-.59-.496-.51-.68-.52l-.58-.01c-.201 0-.528.076-.804.378-.277.302-1.057 1.033-1.057 2.52 0 1.487 1.082 2.924 1.233 3.125.151.202 2.13 3.252 5.16 4.561.721.312 1.284.498 1.723.638.724.23 1.383.198 1.904.12.58-.087 1.787-.73 2.039-1.436.252-.705.252-1.31.176-1.436-.075-.126-.277-.202-.579-.353z"/>
                             </svg>
                         </a>
+                        @endif
 
                         <!-- LinkedIn -->
                         <a href="{{ \App\Models\SiteSetting::get('social_linkedin', 'https://linkedin.com') }}" target="_blank" rel="noopener noreferrer" 

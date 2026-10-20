@@ -2179,7 +2179,7 @@
                  x-data="{
                      badge: '{{ $settings['services_hero_badge'] ?? 'MORNING-IT DIGITAL AGENCY & CREATIVE FIRM' }}',
                      title_prefix: '{{ $settings['services_hero_title_prefix'] ?? 'বিজনেস গ্রোথের জন্য প্রিমিয়াম' }}',
-                     title_highlight: '{{ $settings['services_hero_title_highlight'] ?? '৬টি স্পেশালাইজড ক্রিয়েティブ সার্ভিস' }}',
+                     title_highlight: '{{ $settings['services_hero_title_highlight'] ?? '৬টি স্পেশালাইজড ক্রিযেটিভ সার্ভিস' }}',
                      subtitle: '{{ $settings['services_hero_subtitle'] ?? 'ব্র্যান্ডের লোগো ডিজাইন ও UI/UX থেকে শুরু করে ডিজিটাল মার্কেটিং, কমার্শিয়াল ভিডিও, ভয়েস ওভার এবং আন্তর্জাতিক বিজনেস কনটেন্ট—আপনার ব্যবসার সব ডিজিটাল সমাধান এক ছাদের নিচে।' }}',
                      stat1_num: '{{ $settings['services_stat_1_number'] ?? '৩৫০+' }}',
                      stat1_lbl: '{{ $settings['services_stat_1_label'] ?? 'প্রজেক্ট সম্পন্ন' }}',
@@ -2194,6 +2194,8 @@
                      cta2_text: '{{ $settings['services_hero_cta_2_text'] ?? 'সরাসরি ইনকোয়ারি পাঠান →' }}',
                      cta2_url: '{{ $settings['services_hero_cta_2_url'] ?? '#consultation' }}',
                      wa_text: '{{ $settings['services_hero_whatsapp_text'] ?? 'WhatsApp ইনকোয়ারি' }}',
+                     consult_cta_text: '{{ $settings['services_hero_consultation_cta_text'] ?? 'Book Free Consultation' }}',
+                     consult_cta_url: '{{ $settings['services_hero_consultation_cta_url'] ?? '' }}',
                      media_type: '{{ $settings['services_hero_media_type'] ?? 'slider' }}',
                      video_url: '{{ $settings['services_hero_video_url'] ?? '/videos/sample-course-motion.mp4' }}',
                      video_poster: '{{ $settings['services_hero_video_poster'] ?? '/images/course-motion-graphics-sample.jpg' }}',
@@ -2252,7 +2254,7 @@
                         <!-- Title Preview -->
                         <h3 class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-950 tracking-tight leading-snug">
                             <span x-text="title_prefix || 'বিজনেস গ্রোথের জন্য প্রিমিয়াম'"></span> <br>
-                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#E11D74] via-rose-600 to-[#FFB800]" x-text="title_highlight || '৬টি স্পেশালাইজড ক্রিয়েティブ সার্ভিস'"></span>
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#E11D74] via-rose-600 to-[#FFB800]" x-text="title_highlight || '৬টি স্পেশালাইজড ক্রিযেটিভ সার্ভিস'"></span>
                         </h3>
 
                         <!-- Subtitle Preview -->
@@ -2260,11 +2262,9 @@
 
                         <!-- CTA Buttons Preview -->
                         <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                            <span class="px-5 py-2.5 rounded-full bg-[#E11D74] text-white font-extrabold text-xs shadow-md shadow-pink-500/25" x-text="cta1_text || 'সার্ভিসসমূহ দেখুন ↓'"></span>
-                            <span class="px-5 py-2.5 rounded-full bg-slate-900 text-white font-bold text-xs" x-text="cta2_text || 'সরাসরি ইনকোয়ারি পাঠান →'"></span>
-                            <span class="px-4 py-2.5 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-                                <span x-text="wa_text || 'WhatsApp ইনকোয়ারি'"></span>
+                            <span class="px-4 py-2.5 rounded-full bg-gradient-to-r from-[#FFB800] to-[#F37021] text-white font-extrabold text-xs shadow-md shadow-amber-500/30 flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 2v2h1v2.5a6.5 6.5 0 1 0 6 0V4h1V2H8zm4 6a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm-6.5 9.5A2.5 2.5 0 0 0 3 20v1h18v-1a2.5 2.5 0 0 0-2.5-2.5H12a7 7 0 0 1-6.5-1z"/></svg>
+                                <span x-text="consult_cta_text || 'Book Free Consultation'"></span>
                             </span>
                         </div>
 
@@ -2329,8 +2329,8 @@
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">হেডলাইন লাইন ২ / সার্ভিস টেক্সট (Title Highlight)</label>
                                 <input type="text" name="services_hero_title_highlight" x-model="title_highlight"
-                                       value="{{ $settings['services_hero_title_highlight'] ?? '৬টি স্পেশালাইজড ক্রিয়েティブ সার্ভিস' }}"
-                                       placeholder="৬টি স্পেশালাইজড ক্রিয়েティブ সার্ভিস"
+                                       value="{{ $settings['services_hero_title_highlight'] ?? '৬টি স্পেশালাইজড ক্রিযেটিভ সার্ভিস' }}"
+                                       placeholder="৬টি স্পেশালাইজড ক্রিযেটিভ সার্ভিস"
                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 text-xs font-bold text-slate-800 bg-white outline-none transition-all">
                                 <p class="text-[10px] text-slate-400 mt-1">রঙিন টেক্সট (যেমন: ৬টি স্পেশালাইজড সার্ভিস)</p>
                             </div>
@@ -2475,11 +2475,18 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp বাটন টেক্সট</label>
-                                <input type="text" name="services_hero_whatsapp_text" x-model="wa_text"
-                                       value="{{ $settings['services_hero_whatsapp_text'] ?? 'WhatsApp ইনকোয়ারি' }}"
+                                <label class="block text-xs font-bold text-slate-700 mb-1">বাটন ৩ টেক্সট (Book Consultation)</label>
+                                <input type="text" name="services_hero_consultation_cta_text" x-model="consult_cta_text"
+                                       value="{{ $settings['services_hero_consultation_cta_text'] ?? 'Book Free Consultation' }}"
                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 text-xs font-bold text-slate-800 bg-white outline-none">
-                                <p class="text-[10px] text-slate-400 mt-2">নম্বরটি সেটিংসের General WhatsApp ({{ $settings['site_whatsapp'] ?? '8801707240307' }}) থেকে অটোমেটিকভাবে সংযুক্ত থাকে।</p>
+                                <div class="mt-2">
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">লিংক / URL (খালি রাখলে সার্ভিস অর্ডার পেজ)</label>
+                                    <input type="text" name="services_hero_consultation_cta_url" x-model="consult_cta_url"
+                                           value="{{ $settings['services_hero_consultation_cta_url'] ?? '' }}"
+                                           placeholder="http://127.0.0.1:8000/services/order"
+                                           class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-slate-700 bg-white outline-none">
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-2">এই বাটনটি হিরো সেকশনের সব সার্ভিস CTA-র পাশে থাকে এবং ক্লিক করলে সার্ভিস অর্ডার ফর্ম খুলে দেয়।</p>
                             </div>
                         </div>
                     </div>
@@ -2567,7 +2574,7 @@
                                         2 => ['name' => '২. গ্রাফিক ও UI/UX ডিজাইন', 'img' => 'images/course-graphic-design-3d.jpg', 'title' => 'গ্রাফিক ডিজাইন ও UI/UX ইন্টারফেস', 'badge' => '২. গ্রাফিক ও UI/UX', 'price' => '৳ ২,৫০০+'],
                                         3 => ['name' => '৩. ওয়েবসাইট ও সফটওয়্যার', 'img' => 'uploads/banners/morning-it-webdev-banner.webp', 'title' => 'ওয়েবসাইট ও কাস্টম সফটওয়্যার ডেভেলপমেন্ট', 'badge' => '৩. MOST POPULAR', 'price' => '৳ ১০,০০০+'],
                                         4 => ['name' => '৪. মোশন গ্রাফিক্স ও ভিডিও', 'img' => 'images/course-motion-graphics-sample.jpg', 'title' => 'মোশন গ্রাফিক্স ও কমার্শিয়াল ভিডিও', 'badge' => '৪. ভিডিও প্রোডাকশন', 'price' => '৳ ২,০০০+'],
-                                        5 => ['name' => '৫. ডিজিটাল মার্কেটিং ও বুস্টিং', 'img' => 'images/seminar-digital-marketing.jpg', 'title' => 'ডিজিタル মার্কেটিং ও ব্র্যান্ড গ্রোথ', 'badge' => '৫. গ্রোথ ও আরওআই', 'price' => '৳ ৫,০০০+'],
+                                        5 => ['name' => '৫. ডিজিটাল মার্কেটিং ও বুস্টিং', 'img' => 'images/seminar-digital-marketing.jpg', 'title' => 'ডিজিটাল মার্কেটিং ও ব্র্যান্ড গ্রোথ', 'badge' => '৫. গ্রোথ ও আরওআই', 'price' => '৳ ৫,০০০+'],
                                         6 => ['name' => '৬. ক্রিয়েটিভ এজেন্সি পার্টনারশিপ', 'img' => 'images/agency-team.jpg', 'title' => 'ফুল-সার্ভিস ক্রিয়েটিভ ডিজিটাল এজেন্সি', 'badge' => '৬. ডেডিকেটেড এজেন্সি', 'price' => 'কাস্টম প্যাকেজ'],
                                     ];
                                 @endphp
