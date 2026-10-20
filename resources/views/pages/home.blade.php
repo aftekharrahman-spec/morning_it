@@ -45,37 +45,47 @@
                     active: 0,
                     total: {{ $promotionalBanners->count() }},
                     autoplayTimer: null,
+                    touchStartX: 0,
+                    touchEndX: 0,
                     startAutoplay() {
+                        this.stopAutoplay();
                         this.autoplayTimer = setInterval(() => {
                             this.next();
                         }, 5000);
                     },
                     stopAutoplay() {
-                        if (this.autoplayTimer) clearInterval(this.autoplayTimer);
+                        if (this.autoplayTimer) {
+                            clearInterval(this.autoplayTimer);
+                            this.autoplayTimer = null;
+                        }
                     },
                     next() {
                         this.active = (this.active + 1) % this.total;
                     },
                     prev() {
                         this.active = (this.active - 1 + this.total) % this.total;
+                    },
+                    handleTouchStart(e) {
+                        this.touchStartX = e.changedTouches[0].screenX;
+                    },
+                    handleTouchEnd(e) {
+                        this.touchEndX = e.changedTouches[0].screenX;
+                        if (this.touchStartX - this.touchEndX > 50) this.next();
+                        if (this.touchEndX - this.touchStartX > 50) this.prev();
                     }
                  }" 
                  x-init="startAutoplay()" 
                  @mouseenter="stopAutoplay()" 
                  @mouseleave="startAutoplay()"
+                 @touchstart="handleTouchStart($event)"
+                 @touchend="handleTouchEnd($event)"
                  class="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-slate-200/80 bg-slate-900 group">
                 
-                <!-- Slides Container -->
-                <div class="relative w-full overflow-hidden">
+                <!-- Horizontal Slide Track (Smooth Left-to-Right / Right-to-Left Slide, No Glitch, No Vertical Jump) -->
+                <div class="flex w-full transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] will-change-transform"
+                     :style="`transform: translateX(-${active * 100}%);`">
                     @foreach($promotionalBanners as $index => $banner)
-                    <div x-show="active === {{ $index }}" 
-                         x-transition:enter="transition ease-out duration-500"
-                         x-transition:enter-start="opacity-0 scale-95"
-                         x-transition:enter-end="opacity-100 scale-100"
-                         x-transition:leave="transition ease-in duration-300"
-                         x-transition:leave-start="opacity-100 scale-100"
-                         x-transition:leave-end="opacity-0 scale-95"
-                         class="relative w-full">
+                    <div class="w-full shrink-0 relative select-none">
                         <a href="{{ route('banner.click', $banner->id) }}" target="{{ $banner->target ?? '_self' }}" class="block relative w-full overflow-hidden">
                             <picture>
                                 @if(!empty($banner->mobile_image_url))
@@ -83,7 +93,7 @@
                                 @endif
                                 <img src="{{ $banner->image_asset_url }}" 
                                      alt="{{ $banner->title ?? 'Morning-IT Promotional Banner' }}" 
-                                     class="w-full h-auto max-h-[360px] sm:max-h-[400px] object-cover group-hover:scale-[1.015] transition-transform duration-500">
+                                     class="w-full h-auto max-h-[360px] sm:max-h-[400px] object-cover group-hover:scale-[1.015] transition-transform duration-500 block">
                             </picture>
 
                             @if(!empty($banner->badge_text))
@@ -101,13 +111,13 @@
 
                 <!-- Carousel Controls (Previous / Next Arrows) -->
                 <button type="button" @click="prev()" 
-                        class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/60 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20"
+                        class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/60 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
                         title="পূর্ববর্তী ব্যানার">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                 </button>
 
                 <button type="button" @click="next()" 
-                        class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/60 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/60 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
                         title="পরবর্তী ব্যানার">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                 </button>
@@ -117,7 +127,7 @@
                     @foreach($promotionalBanners as $dotIndex => $banner)
                     <button type="button" @click="active = {{ $dotIndex }}" 
                             :class="active === {{ $dotIndex }} ? 'w-6 bg-[#E11D74]' : 'w-2 bg-white/60 hover:bg-white'" 
-                            class="h-2 rounded-full transition-all duration-300" 
+                            class="h-2 rounded-full transition-all duration-300 cursor-pointer" 
                             title="Slide {{ $dotIndex + 1 }}"></button>
                     @endforeach
                 </div>
