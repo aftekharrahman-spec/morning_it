@@ -211,6 +211,41 @@
 
                 </div>
 
+                <!-- Admission Assistance & Helpline Card (Spacious on PC, Clean on Mobile) -->
+                <div class="rounded-3xl bg-gradient-to-r from-orange-50 via-amber-50/60 to-white border-2 border-orange-200/90 p-5 sm:p-7 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-[#EA580C] via-[#F97316] to-[#FFAA33] text-white flex items-center justify-center font-black text-xl shrink-0 shadow-lg shadow-orange-500/25">
+                                <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                            </div>
+                            <div class="space-y-0.5">
+                                <span class="text-[11px] font-black uppercase tracking-wider text-orange-600 block">
+                                    Morning-IT Student Admission Helpline
+                                </span>
+                                <h4 class="font-heading font-black text-slate-950 text-base sm:text-lg md:text-xl leading-tight">
+                                    ভর্তি সহায়তায় সরাসরি কল বা WhatsApp করুন
+                                </h4>
+                                <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                                    কোর্সের সিলেবাস, ল্যাব সুবিধা বা ভর্তি সংক্রান্ত যেকোনো তথ্যের জন্য আমাদের সাথে যোগাযোগ করুন।
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 sm:gap-3 shrink-0 flex-wrap sm:flex-nowrap">
+                            <a href="https://wa.me/8801707240307" target="_blank" 
+                               class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/25 hover:shadow-lg transition-all transform hover:scale-[1.03] whitespace-nowrap">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.173.086.275.072.376-.044.101-.116.433-.506.549-.68.116-.173.231-.144.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824z"/></svg>
+                                <span>WhatsApp করুন</span>
+                            </a>
+                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', \App\Models\SiteSetting::get('site_phone', '+880 1707-240307')) }}" 
+                               class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-200/90 font-extrabold text-xs sm:text-sm shadow-sm hover:shadow transition-all whitespace-nowrap">
+                                <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                <span>{{ \App\Models\SiteSetting::get('site_phone', '+880 1707-240307') }}</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
             <!-- Right Sticky Enrollment Card (Rich, High-Converting EdTech Checkout) -->
@@ -352,13 +387,6 @@
                             <span>•</span>
                             <span>তাৎক্ষণিক কোর্স অ্যাক্সেস</span>
                         </div>
-                        <p class="text-[11px] text-slate-400">
-                            ভর্তি সহায়তায় কল বা WhatsApp করুন: <a href="https://wa.me/8801707240307" target="_blank" class="text-pink-600 font-bold hover:underline">{{ \App\Models\SiteSetting::get('site_phone', '+880 1707-240307') }}</a>
-                        </p>
-                    </div>
-
-                </div>
-            </div>
                         <p class="text-[11px] text-slate-400">
                             ভর্তি সহায়তায় কল বা WhatsApp করুন: <a href="https://wa.me/8801707240307" target="_blank" class="text-pink-600 font-bold hover:underline">{{ \App\Models\SiteSetting::get('site_phone', '+880 1707-240307') }}</a>
                         </p>

@@ -90,5 +90,7 @@ git.bat
 gh.bat
 scratch/install_mingit.ps1
 scratch/install_gh.ps1
+composer.phar
+composer.bat
 
 
