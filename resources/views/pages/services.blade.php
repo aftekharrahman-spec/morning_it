@@ -21,67 +21,299 @@
         $isBuilderAdmin = auth()->check() && (auth()->user()->isAdmin() || in_array(auth()->user()->role, ['admin', 'superadmin'])) && request()->has('editor');
     @endphp
     @if($heroEnabled || $isBuilderAdmin)
-    <section data-section-id="services_hero" data-section-name="1. Services Hero & Counters" data-section-key="services_hero_enabled" class="relative py-20 md:py-24 overflow-hidden bg-white border-b border-slate-100 {{ (!$heroEnabled && $isBuilderAdmin) ? 'cms-hidden' : '' }}">
-        <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+    <section data-section-id="services_hero" data-section-name="1. Services Hero & Counters" data-section-key="services_hero_enabled" class="relative py-12 md:py-20 overflow-hidden bg-white border-b border-slate-100 {{ (!$heroEnabled && $isBuilderAdmin) ? 'cms-hidden' : '' }}">
+        <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-50 border border-pink-200 text-pink-600 text-xs font-extrabold shadow-sm">
-                <svg class="w-4 h-4 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                </svg>
-                <span data-cms-text="services_hero_badge">{{ \App\Models\SiteSetting::get('services_hero_badge', 'MORNING-IT DIGITAL AGENCY & CREATIVE FIRM') }}</span>
-            </div>
-
-            <h1 class="font-heading font-extrabold text-3xl sm:text-5xl lg:text-[54px] text-slate-950 tracking-tight leading-[1.15] max-w-4xl mx-auto">
-                <span data-cms-text="services_hero_title_prefix">{{ \App\Models\SiteSetting::get('services_hero_title_prefix', 'বিজনেস গ্রোথের জন্য প্রিমিয়াম') }}</span> <br class="hidden sm:inline">
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#E11D74] via-rose-600 to-[#FFB800]" data-cms-text="services_hero_title_highlight">
-                    {{ \App\Models\SiteSetting::get('services_hero_title_highlight', '৬টি স্পেশালাইজড ক্রিয়েটিভ সার্ভিস') }}
-                </span>
-            </h1>
-
-            <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed" data-cms-text="services_hero_subtitle">
-                {{ \App\Models\SiteSetting::get('services_hero_subtitle', 'ব্র্যান্ডের লোগো ডিজাইন ও UI/UX থেকে শুরু করে ডিজিটাল মার্কেটিং, কমার্শিয়াল ভিডিও, ভয়েস ওভার এবং আন্তর্জাতিক বিজনেস কনটেন্ট—আপনার ব্যবসার সব ডিজিটাল সমাধান এক ছাদের নিচে।') }}
-            </p>
-
-            <!-- CTA Buttons -->
             @php
                 $cta1Text = \App\Models\SiteSetting::get('services_hero_cta_1_text', 'সার্ভিসসমূহ দেখুন ↓');
                 $cta1Url = \App\Models\SiteSetting::get('services_hero_cta_1_url', '#services_grid');
-                $cta2Text = \App\Models\SiteSetting::get('services_hero_cta_2_text', 'সরাসরি সার্ভিস অর্ডার করুন →');
-                $cta2Url = \App\Models\SiteSetting::get('services_hero_cta_2_url', route('services.order'));
+                $cta2Text = \App\Models\SiteSetting::get('services_hero_cta_2_text', 'সরাসরি ইনকোয়ারি পাঠান →');
+                $cta2Url = \App\Models\SiteSetting::get('services_hero_cta_2_url', '#consultation');
                 $waNumber = \App\Models\SiteSetting::get('site_whatsapp', '8801707240307');
                 $waText = \App\Models\SiteSetting::get('services_hero_whatsapp_text', 'WhatsApp ইনকোয়ারি');
+
+                // Media Showcase Settings (Controlled via Admin Panel)
+                $mediaType = \App\Models\SiteSetting::get('services_hero_media_type', 'slider');
+                $videoUrl = \App\Models\SiteSetting::get('services_hero_video_url', '/videos/sample-course-motion.mp4');
+                $videoPoster = \App\Models\SiteSetting::get('services_hero_video_poster', '/images/course-motion-graphics-sample.jpg');
+                $videoBadge = \App\Models\SiteSetting::get('services_hero_video_badge', '🎥 CREATIVE SHOWREEL 2026-27');
+                $slideInterval = (int) \App\Models\SiteSetting::get('services_hero_slideshow_interval', '4000');
+                if ($slideInterval < 2000) $slideInterval = 4000;
+
+                // 6 Core Agency Service Slides (Directly based on services)
+                $serviceShowcaseSlides = [
+                    [
+                        'image' => asset('images/seminar-logo-design.jpg'),
+                        'badge' => '১. ব্র্যান্ডিং সলিউশন',
+                        'title' => 'লোগো ও ব্র্যান্ড আইডেন্টিটি ডিজাইন',
+                        'tagline' => 'ইউনিক ভেক্টর লোগো, ব্র্যান্ড কালার প্যালেট ও কমপ্লিট স্টাইল গাইডলাইন',
+                        'price' => '৳ ৩,০০০+',
+                    ],
+                    [
+                        'image' => asset('images/course-graphic-design-3d.jpg'),
+                        'badge' => '২. গ্রাফিক ও UI/UX',
+                        'title' => 'গ্রাফিক ডিজাইন ও UI/UX ইন্টারফেস',
+                        'tagline' => 'Figma ওয়েবসাইট ও অ্যাপ UI, সোশ্যাল মিডিয়া ব্যানার ও ৩D মকআপ প্রেজেন্টেশন',
+                        'price' => '৳ ২,৫০০+',
+                    ],
+                    [
+                        'image' => asset('uploads/banners/morning-it-webdev-banner.webp'),
+                        'badge' => '৩. MOST POPULAR',
+                        'title' => 'ওয়েবসাইট ও কাস্টম সফটওয়্যার ডেভেলপমেন্ট',
+                        'tagline' => 'ফাস্ট-লোডিং রেসপন্সিভ ইকমার্স ও বিজনেস ফুল-স্ট্যাক ওয়েব অ্যাপ্লিকেশন',
+                        'price' => '৳ ১০,০০০+',
+                    ],
+                    [
+                        'image' => asset('images/course-motion-graphics-sample.jpg'),
+                        'badge' => '৪. ভিডিও প্রোডাকশন',
+                        'title' => 'মোশন গ্রাফিক্স ও কমার্শিয়াল ভিডিও',
+                        'tagline' => 'সোশ্যাল মিডিয়া প্রোমো রিলস, কমার্শিয়াল বিজ্ঞাপন ও ভিডিও এডিটিং',
+                        'price' => '৳ ২,০০০+',
+                    ],
+                    [
+                        'image' => asset('images/seminar-digital-marketing.jpg'),
+                        'badge' => '৫. গ্রোথ ও আরওআই',
+                        'title' => 'ডিজিটাল মার্কেটিং ও ব্র্যান্ড গ্রোথ',
+                        'tagline' => 'টার্গেটেড সোশ্যাল মিডিয়া বুস্টিং, ফেসবুক/গুগল ক্যাম্পেইন ও সেলস ফানেল',
+                        'price' => '৳ ৫,০০০+',
+                    ],
+                    [
+                        'image' => asset('images/agency-team.jpg'),
+                        'badge' => '৬. ডেডিকেটেড এজেন্সি',
+                        'title' => 'ফুল-সার্ভিস ক্রিয়েটিভ ডিজিটাল এজেন্সি',
+                        'tagline' => 'আন্তর্জাতিক ও দেশীয় প্রতিষ্ঠানের সম্পূর্ণ ডিজিটাল সমাধানের নির্ভরযোগ্য পার্টনার',
+                        'price' => 'কাস্টম প্যাকেজ',
+                    ],
+                ];
             @endphp
-            <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
-                <a href="{{ $cta1Url }}" class="px-8 py-4 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-pink-500/30 hover:scale-105 transition-all">
-                    {{ $cta1Text }}
-                </a>
-                <a href="{{ $cta2Url }}" class="px-8 py-4 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-sm transition-all">
-                    {{ $cta2Text }}
-                </a>
-                <a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Hello Morning-IT, I want to inquire about your agency services.') }}" target="_blank" class="px-6 py-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-                    <span>{{ $waText }}</span>
-                </a>
+
+            <!-- 2-Column Hero Grid: Left Content + Right Visual Box -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                
+                <!-- Left Column: Content & Buttons (7 Cols) -->
+                <div class="lg:col-span-7 space-y-6 text-left">
+                    
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-50 border border-pink-200 text-pink-600 text-xs font-extrabold shadow-sm">
+                        <svg class="w-4 h-4 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        <span data-cms-text="services_hero_badge">{{ \App\Models\SiteSetting::get('services_hero_badge', 'MORNING-IT DIGITAL AGENCY & CREATIVE FIRM') }}</span>
+                    </div>
+
+                    <h1 class="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-slate-950 tracking-tight leading-[1.15]">
+                        <span data-cms-text="services_hero_title_prefix">{{ \App\Models\SiteSetting::get('services_hero_title_prefix', 'বিজনেস গ্রোথের জন্য প্রিমিয়াম') }}</span> <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#E11D74] via-rose-600 to-[#FFB800]" data-cms-text="services_hero_title_highlight">
+                            {{ \App\Models\SiteSetting::get('services_hero_title_highlight', 'স্পেশালাইজড ক্রিয়েটিভ সার্ভিস') }}
+                        </span>
+                    </h1>
+
+                    <p class="text-sm sm:text-base text-slate-600 max-w-xl leading-relaxed" data-cms-text="services_hero_subtitle">
+                        {{ \App\Models\SiteSetting::get('services_hero_subtitle', 'ব্র্যান্ডের লোগো, ব্যানার, সোশ্যাল মিডিয়া পোস্ট ডিজাইন ও UI/UX থেকে শুরু করে যে কোন ধরনের ওয়েবসাইট, সফটওয়্যার, ডিজিটাল মার্কেটিং, কমার্শিয়াল ভিডিও, ভয়েস ওভার এবং আন্তর্জাতিক বিজনেস কনটেন্ট—আপনার ব্যবসার সব ডিজিটাল সমাধান এক ছাদের নিচে।') }}
+                    </p>
+
+                    <!-- CTA Buttons (Aligned Left on Desktop, Center on Mobile) -->
+                    <div class="flex flex-wrap items-center justify-start gap-3 sm:gap-4 pt-2">
+                        <a href="{{ $cta1Url }}" class="px-7 py-3.5 sm:px-8 sm:py-4 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-pink-500/30 hover:scale-105 transition-all text-center">
+                            {{ $cta1Text }}
+                        </a>
+                        <a href="{{ $cta2Url }}" class="px-7 py-3.5 sm:px-8 sm:py-4 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-sm transition-all text-center">
+                            {{ $cta2Text }}
+                        </a>
+                        <a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Hello Morning-IT, I want to inquire about your agency services.') }}" target="_blank" class="px-6 py-3.5 sm:py-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.173.086.275.072.376-.044.101-.116.433-.506.549-.68.116-.173.231-.144.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824z"/></svg>
+                            <span>{{ $waText }}</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Column: Visual Box (Service Image Scroller or Motion Video) (5 Cols) -->
+                <div class="lg:col-span-5 w-full">
+                    <div x-data="{
+                            active: 0,
+                            total: {{ count($serviceShowcaseSlides) }},
+                            mediaMode: '{{ $mediaType }}',
+                            currentView: '{{ $mediaType === 'video' ? 'video' : 'slider' }}',
+                            timer: null,
+                            touchStartX: 0,
+                            touchEndX: 0,
+                            startAutoplay() {
+                                this.stopAutoplay();
+                                if (this.currentView === 'slider' && this.total > 1) {
+                                    this.timer = setInterval(() => {
+                                        this.next();
+                                    }, {{ $slideInterval }});
+                                }
+                            },
+                            stopAutoplay() {
+                                if (this.timer) {
+                                    clearInterval(this.timer);
+                                    this.timer = null;
+                                }
+                            },
+                            next() {
+                                this.active = (this.active + 1) % this.total;
+                            },
+                            prev() {
+                                this.active = (this.active - 1 + this.total) % this.total;
+                            },
+                            setMode(mode) {
+                                this.currentView = mode;
+                                if (mode === 'slider') {
+                                    this.startAutoplay();
+                                } else {
+                                    this.stopAutoplay();
+                                }
+                            },
+                            handleTouchStart(e) {
+                                this.touchStartX = e.changedTouches[0].screenX;
+                            },
+                            handleTouchEnd(e) {
+                                this.touchEndX = e.changedTouches[0].screenX;
+                                if (this.touchStartX - this.touchEndX > 50) this.next();
+                                if (this.touchEndX - this.touchStartX > 50) this.prev();
+                            }
+                         }" 
+                         x-init="startAutoplay()"
+                         @mouseenter="stopAutoplay()"
+                         @mouseleave="startAutoplay()"
+                         class="relative w-full rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-200/90 bg-slate-950 group">
+                        
+                        <!-- Glow Accent Behind -->
+                        <div class="absolute -inset-1 bg-gradient-to-r from-pink-500/20 via-orange-500/20 to-amber-500/20 rounded-[2rem] blur-xl opacity-70 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+
+                        <!-- Top Switcher Bar (If admin configured 'both' mode) -->
+                        <template x-if="mediaMode === 'both'">
+                            <div class="absolute top-3 right-3 z-30 flex items-center gap-1 bg-black/60 backdrop-blur-md p-1 rounded-full border border-white/20">
+                                <button type="button" @click="setMode('slider')" 
+                                        :class="currentView === 'slider' ? 'bg-[#E11D74] text-white shadow-sm' : 'text-slate-300 hover:text-white'"
+                                        class="px-2.5 py-1 rounded-full text-[10px] font-bold transition-all flex items-center gap-1">
+                                    <span>🖼️ সার্ভিস গ্যালারি</span>
+                                </button>
+                                <button type="button" @click="setMode('video')" 
+                                        :class="currentView === 'video' ? 'bg-[#E11D74] text-white shadow-sm' : 'text-slate-300 hover:text-white'"
+                                        class="px-2.5 py-1 rounded-full text-[10px] font-bold transition-all flex items-center gap-1">
+                                    <span>🎬 মোশন ভিডিও</span>
+                                </button>
+                            </div>
+                        </template>
+
+                        <!-- Content Area: Image Slider vs Motion Video -->
+                        <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] md:aspect-[4/3] lg:aspect-[16/11] overflow-hidden">
+                            
+                            <!-- 1. Motion Video Player -->
+                            <div x-show="currentView === 'video'" class="w-full h-full relative overflow-hidden bg-black">
+                                <video autoplay loop muted playsinline poster="{{ asset(ltrim($videoPoster, '/')) }}" class="w-full h-full object-cover">
+                                    <source src="{{ asset(ltrim($videoUrl, '/')) }}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-black/30 pointer-events-none"></div>
+                                
+                                <div class="absolute top-4 left-4 z-20 pointer-events-none">
+                                    <span class="px-3 py-1 rounded-full text-[10px] sm:text-xs font-black bg-[#E11D74] text-white shadow-lg uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                                        <span>{{ $videoBadge }}</span>
+                                    </span>
+                                </div>
+
+                                <div class="absolute bottom-4 left-4 right-4 z-20 text-white pointer-events-none">
+                                    <p class="font-heading font-black text-sm sm:text-base text-white">Morning-IT Creative Agency Reel</p>
+                                    <p class="text-[11px] text-slate-300">হাই-ইমপ্যাক্ট ভিজ্যুয়াল ও মোশন গ্রাফিক্স প্রোডাকশন</p>
+                                </div>
+                            </div>
+
+                            <!-- 2. Service Image Scroller (Horizontal Smooth Slide Track) -->
+                            <div x-show="currentView === 'slider'" 
+                                 @touchstart="handleTouchStart($event)"
+                                 @touchend="handleTouchEnd($event)"
+                                 class="w-full h-full relative overflow-hidden">
+                                
+                                <div class="flex w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] will-change-transform"
+                                     :style="`transform: translateX(-${active * 100}%);`">
+                                    @foreach($serviceShowcaseSlides as $idx => $slide)
+                                    <div class="w-full h-full shrink-0 relative overflow-hidden select-none">
+                                        <img src="{{ $slide['image'] }}" 
+                                             alt="{{ $slide['title'] }}" 
+                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                                        
+                                        <!-- Gradient Dark Vignette -->
+                                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-slate-950/15 pointer-events-none"></div>
+                                        
+                                        <!-- Top Badge -->
+                                        <div class="absolute top-4 left-4 z-10 pointer-events-none">
+                                            <span class="px-3 py-1 rounded-full text-[10px] sm:text-xs font-black bg-[#E11D74] text-white shadow-lg uppercase tracking-wider">
+                                                {{ $slide['badge'] }}
+                                            </span>
+                                        </div>
+
+                                        <!-- Bottom Content Overlay -->
+                                        <div class="absolute bottom-0 inset-x-0 p-5 sm:p-6 z-10 text-white space-y-1">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <h3 class="font-heading font-black text-sm sm:text-base md:text-lg text-white">
+                                                    {{ $slide['title'] }}
+                                                </h3>
+                                                <span class="text-[10px] sm:text-xs font-mono font-black text-amber-300 bg-amber-400/20 px-2.5 py-0.5 rounded-lg border border-amber-400/30 shrink-0">
+                                                    {{ $slide['price'] }}
+                                                </span>
+                                            </div>
+                                            <p class="text-[11px] sm:text-xs text-slate-300 font-medium line-clamp-2 sm:line-clamp-1">
+                                                {{ $slide['tagline'] }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                </div>
+
+                                <!-- Slider Prev/Next Arrow Buttons -->
+                                <button type="button" @click="prev()" 
+                                        class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/70 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
+                                        title="পূর্ববর্তী সার্ভিস">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                                </button>
+
+                                <button type="button" @click="next()" 
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/70 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
+                                        title="পরবর্তী সার্ভিস">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                                </button>
+
+                                <!-- Slider Indicator Dots -->
+                                <div class="absolute top-4 right-4 flex items-center gap-1.5 z-20 bg-slate-950/50 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10"
+                                     x-show="mediaMode !== 'both'">
+                                    @foreach($serviceShowcaseSlides as $dotIdx => $s)
+                                    <button type="button" @click="active = {{ $dotIdx }}" 
+                                            :class="active === {{ $dotIdx }} ? 'w-5 bg-[#E11D74]' : 'w-1.5 bg-white/50 hover:bg-white'" 
+                                            class="h-1.5 rounded-full transition-all duration-300 cursor-pointer" 
+                                            title="Slide {{ $dotIdx + 1 }}"></button>
+                                    @endforeach
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
             </div>
 
             <!-- 4 Impact Counters -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 max-w-4xl mx-auto pt-6">
-                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 pt-10 border-t border-slate-100">
+                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all text-center">
                     <p class="font-heading font-black text-3xl sm:text-4xl text-slate-950" data-cms-text="services_stat_1_number">{{ \App\Models\SiteSetting::get('services_stat_1_number', '৩৫০+') }}</p>
                     <p class="text-xs text-slate-500 font-semibold mt-1" data-cms-text="services_stat_1_label">{{ \App\Models\SiteSetting::get('services_stat_1_label', 'প্রজেক্ট সম্পন্ন') }}</p>
                 </div>
-                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
+                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all text-center">
                     <p class="font-heading font-black text-3xl sm:text-4xl text-pink-600" data-cms-text="services_stat_2_number">{{ \App\Models\SiteSetting::get('services_stat_2_number', '১০০%') }}</p>
                     <p class="text-xs text-slate-500 font-semibold mt-1" data-cms-text="services_stat_2_label">{{ \App\Models\SiteSetting::get('services_stat_2_label', 'কাস্টম কোয়ালিটি গ্যারান্টি') }}</p>
                 </div>
-                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
+                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all text-center">
                     <p class="font-heading font-black text-3xl sm:text-4xl text-amber-500 flex items-center justify-center gap-1">
                         <span data-cms-text="services_stat_3_number">{{ \App\Models\SiteSetting::get('services_stat_3_number', '৪.৯') }}</span>
                         <svg class="w-6 h-6 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                     </p>
                     <p class="text-xs text-slate-500 font-semibold mt-1" data-cms-text="services_stat_3_label">{{ \App\Models\SiteSetting::get('services_stat_3_label', 'ক্লায়েন্ট সন্তুষ্টি') }}</p>
                 </div>
-                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
+                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all text-center">
                     <p class="font-heading font-black text-3xl sm:text-4xl text-emerald-600" data-cms-text="services_stat_4_number">{{ \App\Models\SiteSetting::get('services_stat_4_number', '২৪/৭') }}</p>
                     <p class="text-xs text-slate-500 font-semibold mt-1" data-cms-text="services_stat_4_label">{{ \App\Models\SiteSetting::get('services_stat_4_label', 'সরাসরি এজেন্সি সাপোর্ট') }}</p>
                 </div>

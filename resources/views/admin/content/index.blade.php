@@ -2193,7 +2193,12 @@
                      cta1_url: '{{ $settings['services_hero_cta_1_url'] ?? '#services_grid' }}',
                      cta2_text: '{{ $settings['services_hero_cta_2_text'] ?? 'সরাসরি ইনকোয়ারি পাঠান →' }}',
                      cta2_url: '{{ $settings['services_hero_cta_2_url'] ?? '#consultation' }}',
-                     wa_text: '{{ $settings['services_hero_whatsapp_text'] ?? 'WhatsApp ইনকোয়ারি' }}'
+                     wa_text: '{{ $settings['services_hero_whatsapp_text'] ?? 'WhatsApp ইনকোয়ারি' }}',
+                     media_type: '{{ $settings['services_hero_media_type'] ?? 'slider' }}',
+                     video_url: '{{ $settings['services_hero_video_url'] ?? '/videos/sample-course-motion.mp4' }}',
+                     video_poster: '{{ $settings['services_hero_video_poster'] ?? '/images/course-motion-graphics-sample.jpg' }}',
+                     video_badge: '{{ $settings['services_hero_video_badge'] ?? '🎥 CREATIVE SHOWREEL 2026-27' }}',
+                     slide_interval: '{{ $settings['services_hero_slideshow_interval'] ?? '4000' }}'
                  }">
 
                 <!-- Form Card Header -->
@@ -2475,6 +2480,73 @@
                                        value="{{ $settings['services_hero_whatsapp_text'] ?? 'WhatsApp ইনকোয়ারি' }}"
                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 text-xs font-bold text-slate-800 bg-white outline-none">
                                 <p class="text-[10px] text-slate-400 mt-2">নম্বরটি সেটিংসের General WhatsApp ({{ $settings['site_whatsapp'] ?? '8801707240307' }}) থেকে অটোমেটিকভাবে সংযুক্ত থাকে।</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Group 4: Right Column Media Box (Service Image Slider vs Motion Video) -->
+                    <div class="space-y-4 pt-2">
+                        <div class="border-b border-slate-100 pb-2">
+                            <h4 class="font-heading font-extrabold text-base text-slate-900 flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-lg bg-pink-100 text-pink-800 text-xs font-black">৪</span>
+                                <span>ডানপাশের মিডিয়া বক্স সেটিংস (Service Image Scroller & Motion Video)</span>
+                            </h4>
+                            <p class="text-xs text-slate-500 mt-0.5">হিরো সেকশনের ডানপাশের বক্সে সার্ভিস ইমেজ স্ক্রলার নাকি মোশন ভিডিও প্রদর্শিত হবে তা নির্ধারণ করুন।</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">মিডিয়া ডিসপ্লে মোড (Media Type)</label>
+                                <select name="services_hero_media_type" x-model="media_type"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 text-xs font-bold text-slate-800 bg-white outline-none">
+                                    <option value="slider">🖼️ সার্ভিস ইমেজ স্ক্রলার (Service Image Slider)</option>
+                                    <option value="video">🎬 মোশন ভিডিও প্লেয়ার (Motion Video Only)</option>
+                                    <option value="both">🔄 উভয়টি (Both with Tab Switcher)</option>
+                                </select>
+                                <p class="text-[11px] text-slate-400 mt-1.5">
+                                    'উভয়টি' নির্বাচন করলে ভিজিটর ইমেজ গ্যালারি ও মোশন ভিডিওর মধ্যে পরিবর্তন করতে পারবেন।
+                                </p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">স্লাইড পরিবর্তনের গতি (Interval in ms)</label>
+                                <input type="number" step="500" min="2000" max="15000" name="services_hero_slideshow_interval" x-model="slide_interval"
+                                       value="{{ $settings['services_hero_slideshow_interval'] ?? '4000' }}"
+                                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 text-xs font-medium text-slate-800 bg-white outline-none">
+                                <p class="text-[11px] text-slate-400 mt-1.5">যেমন: 4000 = ৪ সেকেন্ড পর পর ইমেজ পরিবর্তন হবে।</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4" x-show="media_type === 'video' || media_type === 'both'">
+                            <div class="text-xs font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+                                <span>মোশন ভিডিও কনফিগারেশন (Motion Video Settings)</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">ভিডিও ফাইল পাথ / URL</label>
+                                    <input type="text" name="services_hero_video_url" x-model="video_url"
+                                           value="{{ $settings['services_hero_video_url'] ?? '/videos/sample-course-motion.mp4' }}"
+                                           class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-pink-500 text-xs font-mono text-slate-800 bg-white outline-none">
+                                    <p class="text-[10px] text-slate-400 mt-1">পাথ বা URL (যেমন: /videos/sample-course-motion.mp4)</p>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">ভিডিও পোস্টার ইমেজ (Poster)</label>
+                                    <input type="text" name="services_hero_video_poster" x-model="video_poster"
+                                           value="{{ $settings['services_hero_video_poster'] ?? '/images/course-motion-graphics-sample.jpg' }}"
+                                           class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-pink-500 text-xs font-mono text-slate-800 bg-white outline-none">
+                                    <p class="text-[10px] text-slate-400 mt-1">ভিডিও লোড হওয়ার আগের থাম্বনেইল</p>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">ভিডিও ব্যাজ টেক্সট (Badge)</label>
+                                    <input type="text" name="services_hero_video_badge" x-model="video_badge"
+                                           value="{{ $settings['services_hero_video_badge'] ?? '🎥 CREATIVE SHOWREEL 2026-27' }}"
+                                           class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-pink-500 text-xs font-bold text-pink-600 bg-white outline-none">
+                                    <p class="text-[10px] text-slate-400 mt-1">ভিডিওর উপরে প্রদর্শিত ব্যাজ</p>
+                                </div>
                             </div>
                         </div>
                     </div>
