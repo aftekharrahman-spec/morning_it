@@ -18,12 +18,12 @@ class AdminMailController extends Controller
     {
         $settings = [
             'mail_mailer' => SiteSetting::get('mail_mailer', env('MAIL_MAILER', 'smtp')),
-            'mail_host' => SiteSetting::get('mail_host', SiteSetting::get('smtp_host', env('MAIL_HOST', 'smtp-relay.brevo.com'))),
+            'mail_host' => SiteSetting::get('mail_host', SiteSetting::get('smtp_host', env('MAIL_HOST', 'smtp.gmail.com'))),
             'mail_port' => SiteSetting::get('mail_port', SiteSetting::get('smtp_port', env('MAIL_PORT', '587'))),
-            'mail_username' => SiteSetting::get('mail_username', SiteSetting::get('smtp_username', env('MAIL_USERNAME', 'b75ed7001@smtp-brevo.com'))),
-            'mail_password' => SiteSetting::get('mail_password', SiteSetting::get('smtp_password', env('MAIL_PASSWORD', 'bskDbwdDmMw8avw'))),
+            'mail_username' => SiteSetting::get('mail_username', SiteSetting::get('smtp_username', env('MAIL_USERNAME', 'rouhithmini1@gmail.com'))),
+            'mail_password' => SiteSetting::get('mail_password', SiteSetting::get('smtp_password', env('MAIL_PASSWORD', 'ucwttfofmlvjauxk'))),
             'mail_encryption' => SiteSetting::get('mail_encryption', SiteSetting::get('smtp_encryption', env('MAIL_ENCRYPTION', 'tls'))),
-            'mail_from_address' => SiteSetting::get('mail_from_address', env('MAIL_FROM_ADDRESS', 'b75ed7001@smtp-brevo.com')),
+            'mail_from_address' => SiteSetting::get('mail_from_address', env('MAIL_FROM_ADDRESS', 'rouhithmini1@gmail.com')),
             'mail_from_name' => SiteSetting::get('mail_from_name', env('MAIL_FROM_NAME', 'Morning-IT')),
             'brevo_api_key' => SiteSetting::get('brevo_api_key', env('BREVO_API_KEY', '')),
             'mail_provider' => SiteSetting::get('mail_provider', 'smtp'),
@@ -98,12 +98,12 @@ class AdminMailController extends Controller
         $testEmail = trim($request->test_email);
 
         // Dynamically configure mail from latest inputs or database
-        $host = trim($request->input('mail_host', SiteSetting::get('mail_host', env('MAIL_HOST', 'smtp-relay.brevo.com'))));
+        $host = trim($request->input('mail_host', SiteSetting::get('mail_host', env('MAIL_HOST', 'smtp.gmail.com'))));
         $port = (int)$request->input('mail_port', SiteSetting::get('mail_port', env('MAIL_PORT', 587)));
-        $username = trim($request->input('mail_username', SiteSetting::get('mail_username', env('MAIL_USERNAME', 'b75ed7001@smtp-brevo.com'))));
-        $password = trim($request->input('mail_password', SiteSetting::get('mail_password', env('MAIL_PASSWORD', 'bskDbwdDmMw8avw'))));
+        $username = trim($request->input('mail_username', SiteSetting::get('mail_username', env('MAIL_USERNAME', 'rouhithmini1@gmail.com'))));
+        $password = trim($request->input('mail_password', SiteSetting::get('mail_password', env('MAIL_PASSWORD', 'ucwttfofmlvjauxk'))));
         $encryption = $request->input('mail_encryption', SiteSetting::get('mail_encryption', env('MAIL_ENCRYPTION', 'tls')));
-        $fromAddress = trim($request->input('mail_from_address', SiteSetting::get('mail_from_address', env('MAIL_FROM_ADDRESS', 'b75ed7001@smtp-brevo.com'))));
+        $fromAddress = trim($request->input('mail_from_address', SiteSetting::get('mail_from_address', env('MAIL_FROM_ADDRESS', 'rouhithmini1@gmail.com'))));
         $fromName = trim($request->input('mail_from_name', SiteSetting::get('mail_from_name', env('MAIL_FROM_NAME', 'Morning-IT'))));
 
         config([

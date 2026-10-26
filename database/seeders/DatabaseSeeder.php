@@ -192,17 +192,17 @@ class DatabaseSeeder extends Seeder
 
         // 6. Seed Site Settings
         \App\Models\SiteSetting::set('minimum_payout_amount', '200.00');
-        \App\Models\SiteSetting::set('smtp_host', 'smtp-relay.brevo.com');
+        \App\Models\SiteSetting::set('smtp_host', 'smtp.gmail.com');
         \App\Models\SiteSetting::set('smtp_port', '587');
-        \App\Models\SiteSetting::set('smtp_username', 'c01013001@smtp-brevo.com');
-        \App\Models\SiteSetting::set('smtp_password', 'xsmtpsib-c17caa4673ea7f58d9da274ef7e450d7a6fe1f483965649a2e9902a462a02db5-ANyT5PwMyNC3MV0c');
+        \App\Models\SiteSetting::set('smtp_username', 'rouhithmini1@gmail.com');
+        \App\Models\SiteSetting::set('smtp_password', 'ucwttfofmlvjauxk');
         \App\Models\SiteSetting::set('smtp_encryption', 'tls');
-        \App\Models\SiteSetting::set('mail_host', 'smtp-relay.brevo.com');
+        \App\Models\SiteSetting::set('mail_host', 'smtp.gmail.com');
         \App\Models\SiteSetting::set('mail_port', '587');
-        \App\Models\SiteSetting::set('mail_username', 'c01013001@smtp-brevo.com');
-        \App\Models\SiteSetting::set('mail_password', 'xsmtpsib-c17caa4673ea7f58d9da274ef7e450d7a6fe1f483965649a2e9902a462a02db5-ANyT5PwMyNC3MV0c');
+        \App\Models\SiteSetting::set('mail_username', 'rouhithmini1@gmail.com');
+        \App\Models\SiteSetting::set('mail_password', 'ucwttfofmlvjauxk');
         \App\Models\SiteSetting::set('mail_encryption', 'tls');
-        \App\Models\SiteSetting::set('mail_from_address', 'aftekharrahman@gmail.com');
+        \App\Models\SiteSetting::set('mail_from_address', 'rouhithmini1@gmail.com');
         \App\Models\SiteSetting::set('mail_from_name', 'Morning-IT');
 
         // 7. Seed Sample Micro-Jobs

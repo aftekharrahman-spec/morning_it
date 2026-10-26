@@ -34,12 +34,12 @@ class AppServiceProvider extends ServiceProvider
         try {
             if (Schema::hasTable('site_settings')) {
                 $mailMailer = \App\Models\SiteSetting::get('mail_mailer', env('MAIL_MAILER', 'smtp'));
-                $mailHost = \App\Models\SiteSetting::get('mail_host', env('MAIL_HOST', 'smtp-relay.brevo.com'));
+                $mailHost = \App\Models\SiteSetting::get('mail_host', env('MAIL_HOST', 'smtp.gmail.com'));
                 $mailPort = \App\Models\SiteSetting::get('mail_port', env('MAIL_PORT', 587));
-                $mailUsername = \App\Models\SiteSetting::get('mail_username', env('MAIL_USERNAME', 'b75ed7001@smtp-brevo.com'));
-                $mailPassword = \App\Models\SiteSetting::get('mail_password', env('MAIL_PASSWORD', 'bskDbwdDmMw8avw'));
+                $mailUsername = \App\Models\SiteSetting::get('mail_username', env('MAIL_USERNAME', 'rouhithmini1@gmail.com'));
+                $mailPassword = \App\Models\SiteSetting::get('mail_password', env('MAIL_PASSWORD', 'ucwttfofmlvjauxk'));
                 $mailEncryption = \App\Models\SiteSetting::get('mail_encryption', env('MAIL_ENCRYPTION', 'tls'));
-                $mailFromAddress = \App\Models\SiteSetting::get('mail_from_address', env('MAIL_FROM_ADDRESS', 'b75ed7001@smtp-brevo.com'));
+                $mailFromAddress = \App\Models\SiteSetting::get('mail_from_address', env('MAIL_FROM_ADDRESS', 'rouhithmini1@gmail.com'));
                 $mailFromName = \App\Models\SiteSetting::get('mail_from_name', env('MAIL_FROM_NAME', 'Morning-IT'));
 
                 if ($mailHost) {

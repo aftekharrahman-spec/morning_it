@@ -94,12 +94,12 @@ UDDOKTAPAY_API_URL=https://mitlanceorg.paymently.io/api
 UDDOKTAPAY_SANDBOX=false
 
 MAIL_MAILER=smtp
-MAIL_HOST=smtp-relay.brevo.com
+MAIL_HOST=smtp.gmail.com
 MAIL_PORT=587
-MAIL_USERNAME=c01013001@smtp-brevo.com
-MAIL_PASSWORD=xsmtpsib-c17caa4673ea7f58d9da274ef7e450d7a6fe1f483965649a2e9902a462a02db5-ANyT5PwMyNC3MV0c
+MAIL_USERNAME=rouhithmini1@gmail.com
+MAIL_PASSWORD=ucwttfofmlvjauxk
 MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS=aftekharrahman@gmail.com
+MAIL_FROM_ADDRESS=rouhithmini1@gmail.com
 MAIL_FROM_NAME="Morning-IT"
 
 # Cloudinary Cloud Storage Configuration (Student Micro Jobs & Media)

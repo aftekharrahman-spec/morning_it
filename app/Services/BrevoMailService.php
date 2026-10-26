@@ -15,23 +15,23 @@ class BrevoMailService
      */
     public static function getConfig(): array
     {
-        $host = SiteSetting::get('mail_host', SiteSetting::get('smtp_host', env('MAIL_HOST', 'smtp-relay.brevo.com')));
+        $host = SiteSetting::get('mail_host', SiteSetting::get('smtp_host', env('MAIL_HOST', 'smtp.gmail.com')));
         $port = (int)SiteSetting::get('mail_port', SiteSetting::get('smtp_port', env('MAIL_PORT', 587)));
-        $username = SiteSetting::get('mail_username', SiteSetting::get('smtp_username', env('MAIL_USERNAME', 'b75ed7001@smtp-brevo.com')));
-        $password = SiteSetting::get('mail_password', SiteSetting::get('smtp_password', env('MAIL_PASSWORD', 'bskDbwdDmMw8avw')));
+        $username = SiteSetting::get('mail_username', SiteSetting::get('smtp_username', env('MAIL_USERNAME', 'rouhithmini1@gmail.com')));
+        $password = SiteSetting::get('mail_password', SiteSetting::get('smtp_password', env('MAIL_PASSWORD', 'ucwttfofmlvjauxk')));
         $encryption = SiteSetting::get('mail_encryption', SiteSetting::get('smtp_encryption', env('MAIL_ENCRYPTION', 'tls')));
-        $fromAddress = SiteSetting::get('mail_from_address', env('MAIL_FROM_ADDRESS', 'b75ed7001@smtp-brevo.com'));
+        $fromAddress = SiteSetting::get('mail_from_address', env('MAIL_FROM_ADDRESS', 'rouhithmini1@gmail.com'));
         $fromName = SiteSetting::get('mail_from_name', env('MAIL_FROM_NAME', 'Morning-IT'));
         $brevoApiKey = SiteSetting::get('brevo_api_key', env('BREVO_API_KEY', ''));
         $provider = SiteSetting::get('mail_provider', 'smtp'); // 'smtp', 'brevo_api', 'auto'
 
         return [
-            'host' => trim($host ?: 'smtp-relay.brevo.com'),
+            'host' => trim($host ?: 'smtp.gmail.com'),
             'port' => $port ?: 587,
             'username' => trim($username),
             'password' => trim($password),
             'encryption' => ($encryption === 'none' || empty($encryption)) ? null : $encryption,
-            'from_address' => trim($fromAddress ?: 'b75ed7001@smtp-brevo.com'),
+            'from_address' => trim($fromAddress ?: 'rouhithmini1@gmail.com'),
             'from_name' => trim($fromName ?: 'Morning-IT'),
             'brevo_api_key' => trim($brevoApiKey),
             'provider' => $provider,
