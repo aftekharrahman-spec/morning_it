@@ -117,7 +117,11 @@ class AdminAgencyServiceController extends Controller
         $imageUrl = $request->input('image_url');
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            $fileName = 'gig_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $inspection = \App\Services\SecurityUploadService::inspectUploadedFile($file, ['jpeg', 'png', 'jpg', 'webp', 'svg']);
+            if (!$inspection['safe']) {
+                return back()->withErrors(['image' => $inspection['error']])->withInput();
+            }
+            $fileName = 'gig_' . time() . '_' . Str::random(8) . '.' . $inspection['extension'];
             $file->move($destination, $fileName);
             $imageUrl = '/uploads/services/' . $fileName;
         }
@@ -134,9 +138,12 @@ class AdminAgencyServiceController extends Controller
         if ($request->hasFile('gallery')) {
             foreach ($request->file('gallery') as $index => $gFile) {
                 if ($gFile && $gFile->isValid()) {
-                    $gFileName = 'gig_gallery_' . time() . '_' . $index . '_' . Str::random(6) . '.' . $gFile->getClientOriginalExtension();
-                    $gFile->move($destination, $gFileName);
-                    $galleryImages[] = '/uploads/services/' . $gFileName;
+                    $gInspection = \App\Services\SecurityUploadService::inspectUploadedFile($gFile, ['jpeg', 'png', 'jpg', 'webp', 'svg']);
+                    if ($gInspection['safe']) {
+                        $gFileName = 'gig_gallery_' . time() . '_' . $index . '_' . Str::random(6) . '.' . $gInspection['extension'];
+                        $gFile->move($destination, $gFileName);
+                        $galleryImages[] = '/uploads/services/' . $gFileName;
+                    }
                 }
             }
         }
@@ -283,7 +290,11 @@ class AdminAgencyServiceController extends Controller
         $imageUrl = $request->input('image_url');
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            $fileName = 'gig_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $inspection = \App\Services\SecurityUploadService::inspectUploadedFile($file, ['jpeg', 'png', 'jpg', 'webp', 'svg']);
+            if (!$inspection['safe']) {
+                return back()->withErrors(['image' => $inspection['error']])->withInput();
+            }
+            $fileName = 'gig_' . time() . '_' . Str::random(8) . '.' . $inspection['extension'];
             $file->move($destination, $fileName);
             $imageUrl = '/uploads/services/' . $fileName;
         }
@@ -308,9 +319,12 @@ class AdminAgencyServiceController extends Controller
         if ($request->hasFile('gallery')) {
             foreach ($request->file('gallery') as $index => $gFile) {
                 if ($gFile && $gFile->isValid()) {
-                    $gFileName = 'gig_gallery_' . time() . '_' . $index . '_' . Str::random(6) . '.' . $gFile->getClientOriginalExtension();
-                    $gFile->move($destination, $gFileName);
-                    $galleryImages[] = '/uploads/services/' . $gFileName;
+                    $gInspection = \App\Services\SecurityUploadService::inspectUploadedFile($gFile, ['jpeg', 'png', 'jpg', 'webp', 'svg']);
+                    if ($gInspection['safe']) {
+                        $gFileName = 'gig_gallery_' . time() . '_' . $index . '_' . Str::random(6) . '.' . $gInspection['extension'];
+                        $gFile->move($destination, $gFileName);
+                        $galleryImages[] = '/uploads/services/' . $gFileName;
+                    }
                 }
             }
         }

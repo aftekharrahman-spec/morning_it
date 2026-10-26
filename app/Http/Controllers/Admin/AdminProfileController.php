@@ -31,6 +31,16 @@ class AdminProfileController extends Controller
         // 1. Handle Avatar File Upload
         if ($request->hasFile('avatar')) {
             $file = $request->file('avatar');
+            
+            $inspection = \App\Services\SecurityUploadService::inspectUploadedFile(
+                $file,
+                ['jpeg', 'png', 'jpg', 'webp', 'gif']
+            );
+
+            if (!$inspection['safe']) {
+                return back()->with('error', $inspection['error'])->withInput();
+            }
+
             $uploadPath = public_path('uploads/avatars');
             if (!File::isDirectory($uploadPath)) {
                 File::makeDirectory($uploadPath, 0755, true, true);
@@ -41,7 +51,7 @@ class AdminProfileController extends Controller
                 @File::delete(public_path(ltrim($user->avatar, '/')));
             }
 
-            $filename = 'avatar_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $filename = 'avatar_' . $user->id . '_' . time() . '.' . $inspection['extension'];
             $file->move($uploadPath, $filename);
             $user->avatar = '/uploads/avatars/' . $filename;
         }
@@ -54,10 +64,10 @@ class AdminProfileController extends Controller
         $user->headline = $request->headline;
         $user->bio = $request->bio;
 
-        // 3. Handle Password Change (if provided)
+        // 3. Handle Password Change (Strict Authentication Check)
         if ($request->filled('new_password')) {
-            if ($request->filled('current_password') && !Hash::check($request->current_password, $user->password)) {
-                return back()->with('error', 'আপনার বর্তমান পাসওয়ার্ডটি সঠিক নয়। অনুগ্রহ করে সঠিক পাসওয়ার্ড দিন।');
+            if (!$request->filled('current_password') || !Hash::check($request->current_password, $user->password)) {
+                return back()->with('error', 'আপনার বর্তমান পাসওয়ার্ডটি সঠিক নয়। নতুন পাসওয়ার্ড সেট করতে বর্তমান পাসওয়ার্ড সঠিকভাবে প্রদান করা আবশ্যক।');
             }
             $user->password = Hash::make($request->new_password);
         }

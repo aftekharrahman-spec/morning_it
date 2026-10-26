@@ -92,17 +92,34 @@ class AdminContentController extends Controller
     public function uploadMedia(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|max:20480', // 20MB max
+            'file' => 'required|file|mimes:jpeg,png,jpg,webp,gif,svg,mp4,webm,pdf|max:20480', // 20MB max
+        ], [
+            'file.mimes' => 'শুধুমাত্র ইমেজ (JPG, PNG, WEBP, GIF, SVG), ভিডিও (MP4, WEBM) অথবা PDF ফাইল আপলোড করা যাবে।',
+            'file.max' => 'ফাইলের সাইজ সর্বোচ্চ ২০ মেগাবাইট হতে পারবে।',
         ]);
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
-            $extension = $file->getClientOriginalExtension();
+            
+            // Comprehensive inspection: block dangerous extensions & SVG script injections
+            $inspection = \App\Services\SecurityUploadService::inspectUploadedFile(
+                $file,
+                ['jpeg', 'png', 'jpg', 'webp', 'gif', 'svg', 'mp4', 'webm', 'pdf']
+            );
+
+            if (!$inspection['safe']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $inspection['error'],
+                ], 422);
+            }
+
+            $extension = $inspection['extension'];
             $filename = 'media_' . time() . '_' . Str::random(8) . '.' . $extension;
             
             $destinationPath = public_path('uploads/cms');
             if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0777, true);
+                mkdir($destinationPath, 0755, true);
             }
 
             $file->move($destinationPath, $filename);

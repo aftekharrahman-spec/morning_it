@@ -479,8 +479,8 @@
                 <span class="info-card-title">প্রাপক / শিক্ষার্থীর তথ্য (Billed To):</span>
                 <h3 class="info-card-name font-heading">{{ $invoice->customer_name }}</h3>
                 <div class="info-card-list">
-                    <p>ইমেইল: <strong>{{ $invoice->customer_email ?: 'N/A' }}</strong></p>
-                    <p>মোবাইল: <strong>{{ $invoice->customer_phone }}</strong></p>
+                    <p>ইমেইল: <strong>{{ ($isAuthorized ?? false) ? ($invoice->customer_email ?: 'N/A') : $invoice->masked_email }}</strong></p>
+                    <p>মোবাইল: <strong>{{ ($isAuthorized ?? false) ? $invoice->customer_phone : $invoice->masked_phone }}</strong></p>
                     @if($invoice->user_id)
                     <p style="color: #64748B;">Student ID: #{{ $invoice->user_id }}</p>
                     @endif

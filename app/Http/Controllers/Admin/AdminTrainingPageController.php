@@ -73,7 +73,13 @@ class AdminTrainingPageController extends Controller
             }
         }
 
-        // 2. Handle File Uploads
+        // 2. Validate & Handle File Uploads
+        $request->validate([
+            'training_hero_banner_file' => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,svg|max:8192',
+            'training_lab_image_file' => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,svg|max:8192',
+            'training_spotlight_image_file' => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,svg|max:8192',
+        ]);
+
         $uploadDir = public_path('uploads/training');
         if (!File::isDirectory($uploadDir)) {
             File::makeDirectory($uploadDir, 0755, true, true);
@@ -82,9 +88,12 @@ class AdminTrainingPageController extends Controller
         // Hero Banner File
         if ($request->hasFile('training_hero_banner_file')) {
             $file = $request->file('training_hero_banner_file');
-            $filename = 'hero_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $filename);
-            SiteSetting::set('training_hero_banner', '/uploads/training/' . $filename, $group);
+            $inspection = \App\Services\SecurityUploadService::inspectUploadedFile($file, ['jpeg', 'png', 'jpg', 'webp', 'gif', 'svg']);
+            if ($inspection['safe']) {
+                $filename = 'hero_' . time() . '_' . Str::random(6) . '.' . $inspection['extension'];
+                $file->move($uploadDir, $filename);
+                SiteSetting::set('training_hero_banner', '/uploads/training/' . $filename, $group);
+            }
         } elseif ($request->filled('training_hero_banner_url')) {
             SiteSetting::set('training_hero_banner', $request->input('training_hero_banner_url'), $group);
         }
@@ -92,9 +101,12 @@ class AdminTrainingPageController extends Controller
         // Lab Image File
         if ($request->hasFile('training_lab_image_file')) {
             $file = $request->file('training_lab_image_file');
-            $filename = 'lab_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $filename);
-            SiteSetting::set('training_lab_image', '/uploads/training/' . $filename, $group);
+            $inspection = \App\Services\SecurityUploadService::inspectUploadedFile($file, ['jpeg', 'png', 'jpg', 'webp', 'gif', 'svg']);
+            if ($inspection['safe']) {
+                $filename = 'lab_' . time() . '_' . Str::random(6) . '.' . $inspection['extension'];
+                $file->move($uploadDir, $filename);
+                SiteSetting::set('training_lab_image', '/uploads/training/' . $filename, $group);
+            }
         } elseif ($request->filled('training_lab_image_url')) {
             SiteSetting::set('training_lab_image', $request->input('training_lab_image_url'), $group);
         }
@@ -102,9 +114,12 @@ class AdminTrainingPageController extends Controller
         // Spotlight Image File
         if ($request->hasFile('training_spotlight_image_file')) {
             $file = $request->file('training_spotlight_image_file');
-            $filename = 'spotlight_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $filename);
-            SiteSetting::set('training_spotlight_image', '/uploads/training/' . $filename, $group);
+            $inspection = \App\Services\SecurityUploadService::inspectUploadedFile($file, ['jpeg', 'png', 'jpg', 'webp', 'gif', 'svg']);
+            if ($inspection['safe']) {
+                $filename = 'spotlight_' . time() . '_' . Str::random(6) . '.' . $inspection['extension'];
+                $file->move($uploadDir, $filename);
+                SiteSetting::set('training_spotlight_image', '/uploads/training/' . $filename, $group);
+            }
         } elseif ($request->filled('training_spotlight_image_url')) {
             SiteSetting::set('training_spotlight_image', $request->input('training_spotlight_image_url'), $group);
         }

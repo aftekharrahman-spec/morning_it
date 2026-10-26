@@ -75,12 +75,17 @@
                     <div class="space-y-1.5 text-xs text-slate-600 font-mono">
                         <p class="flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                            <span>ইমেইল: {{ $invoice->customer_email }}</span>
+                            <span>ইমেইল: {{ ($isAuthorized ?? false) ? $invoice->customer_email : $invoice->masked_email }}</span>
                         </p>
                         <p class="flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                            <span>হোয়াটসঅ্যাপ: {{ $invoice->customer_whatsapp ?: $invoice->customer_phone }}</span>
+                            <span>হোয়াটসঅ্যাপ: {{ ($isAuthorized ?? false) ? ($invoice->customer_whatsapp ?: $invoice->customer_phone) : $invoice->masked_phone }}</span>
                         </p>
+                        @if(!($isAuthorized ?? false))
+                        <p class="text-[10px] text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 inline-block font-sans font-semibold">
+                            🔒 তথ্যের সুরক্ষার্থে পাবলিক ভিউতে ব্যক্তিগত নাম্বার ও ইমেইল আংশিক গোপন রাখা হয়েছে।
+                        </p>
+                        @endif
                         @if($invoice->user_id)
                         <p class="text-slate-400">Student ID: #{{ $invoice->user_id }}</p>
                         @endif

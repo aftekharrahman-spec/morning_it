@@ -133,8 +133,17 @@ class ServiceOrderController extends Controller
         $attachmentPath = null;
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $originalExt = $file->getClientOriginalExtension() ?: 'png';
-            $fileName = 'order_' . time() . '_' . Str::random(6) . '.' . strtolower($originalExt);
+            
+            $inspection = \App\Services\SecurityUploadService::inspectUploadedFile(
+                $file,
+                ['jpeg', 'png', 'jpg', 'webp', 'gif', 'svg', 'jfif', 'avif', 'pdf', 'doc', 'docx', 'zip', 'rar', 'txt']
+            );
+
+            if (!$inspection['safe']) {
+                return back()->withErrors(['attachment' => $inspection['error']])->withInput();
+            }
+
+            $fileName = 'order_' . time() . '_' . Str::random(6) . '.' . $inspection['extension'];
             $attachmentPath = $file->storeAs('service_orders/attachments', $fileName, 'public');
         }
 

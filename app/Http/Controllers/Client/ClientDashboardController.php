@@ -100,7 +100,17 @@ class ClientDashboardController extends Controller
         $attachmentPath = null;
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $fileName = 'client_msg_' . time() . '_' . Str::random(5) . '.' . $file->getClientOriginalExtension();
+
+            $inspection = \App\Services\SecurityUploadService::inspectUploadedFile(
+                $file,
+                ['jpeg', 'png', 'jpg', 'webp', 'gif', 'svg', 'pdf', 'doc', 'docx', 'zip', 'rar', 'txt']
+            );
+
+            if (!$inspection['safe']) {
+                return back()->withErrors(['attachment' => $inspection['error']])->withInput();
+            }
+
+            $fileName = 'client_msg_' . time() . '_' . Str::random(5) . '.' . $inspection['extension'];
             $attachmentPath = $file->storeAs('service_orders/chat', $fileName, 'public');
         }
 

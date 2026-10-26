@@ -101,11 +101,11 @@ class AdminBlogController extends Controller
         $thumbnailPath = null;
         if ($request->hasFile('thumbnail_file') && $request->file('thumbnail_file')->isValid()) {
             $file = $request->file('thumbnail_file');
-            $ext = Str::lower($file->getClientOriginalExtension());
-            if (empty($ext)) {
-                $ext = 'jpg';
+            $inspection = \App\Services\SecurityUploadService::inspectUploadedFile($file, ['jpeg', 'png', 'jpg', 'webp', 'gif', 'svg']);
+            if (!$inspection['safe']) {
+                return back()->withErrors(['thumbnail_file' => $inspection['error']])->withInput();
             }
-            $fileName = 'blog_' . time() . '_' . Str::random(10) . '.' . $ext;
+            $fileName = 'blog_' . time() . '_' . Str::random(10) . '.' . $inspection['extension'];
             $destinationPath = public_path('uploads/blogs');
             if (!file_exists($destinationPath)) {
                 @mkdir($destinationPath, 0755, true);
@@ -191,11 +191,11 @@ class AdminBlogController extends Controller
         $thumbnailPath = $post->thumbnail;
         if ($request->hasFile('thumbnail_file') && $request->file('thumbnail_file')->isValid()) {
             $file = $request->file('thumbnail_file');
-            $ext = Str::lower($file->getClientOriginalExtension());
-            if (empty($ext)) {
-                $ext = 'jpg';
+            $inspection = \App\Services\SecurityUploadService::inspectUploadedFile($file, ['jpeg', 'png', 'jpg', 'webp', 'gif', 'svg']);
+            if (!$inspection['safe']) {
+                return back()->withErrors(['thumbnail_file' => $inspection['error']])->withInput();
             }
-            $fileName = 'blog_' . time() . '_' . Str::random(10) . '.' . $ext;
+            $fileName = 'blog_' . time() . '_' . Str::random(10) . '.' . $inspection['extension'];
             $destinationPath = public_path('uploads/blogs');
             if (!file_exists($destinationPath)) {
                 @mkdir($destinationPath, 0755, true);

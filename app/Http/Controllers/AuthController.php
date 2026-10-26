@@ -499,27 +499,12 @@ class AuthController extends Controller
     }
 
     /**
-     * Demo Fast-Login helper for instant evaluation
+     * Demo Fast-Login helper (Permanently disabled for production security)
      */
     public function demoLogin(string $role)
     {
-        if ($role === 'instructor') {
-            $user = User::where('role', 'instructor')->where('is_approved', true)->first();
-            if ($user) {
-                Auth::login($user);
-                return redirect()->route('instructor.dashboard');
-            }
-        }
-
-        $email = $role === 'admin' ? 'admin@morning-it.com' : 'student@morning-it.com';
-        $user = User::where('email', $email)->first();
-
-        if ($user) {
-            Auth::login($user);
-            return $role === 'admin' ? redirect()->route('admin.dashboard') : redirect()->route('student.dashboard');
-        }
-
-        return redirect()->route('login')->with('error', 'Demo user not seeded yet. Please run database migrations.');
+        AuditLoggerService::logAuth('login_failed', null, request(), 'critical', "Blocked unauthorized access attempt to demo-login for role: {$role}");
+        abort(403, 'Demo direct login is disabled for security reasons. Please login with your credentials.');
     }
 
     /**

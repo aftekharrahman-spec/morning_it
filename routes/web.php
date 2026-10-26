@@ -103,18 +103,23 @@ Route::post('/micro-jobs/{id}/submit', [MicroJobController::class, 'submitProof'
     ->middleware(['auth', 'throttle:15,1'])
     ->name('micro-jobs.submit');
 
-// Authentication & Demo Instant Access
+// Authentication & Rate-limited Security Gateways
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware(['throttle:10,1'])
+    ->name('login.submit');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
+Route::post('/register', [AuthController::class, 'register'])
+    ->middleware(['throttle:6,1'])
+    ->name('register.submit');
 Route::post('/register/verify-nid', [AuthController::class, 'verifyNid'])
     ->middleware(['throttle:6,1'])
     ->name('register.verify-nid');
 Route::get('/instructor/register', [AuthController::class, 'showInstructorRegister'])->name('instructor.register');
-Route::post('/instructor/register', [AuthController::class, 'instructorRegister'])->name('instructor.register.submit');
+Route::post('/instructor/register', [AuthController::class, 'instructorRegister'])
+    ->middleware(['throttle:6,1'])
+    ->name('instructor.register.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-Route::get('/demo-login/{role}', [AuthController::class, 'demoLogin'])->name('demo.login');
 
 // Password Reset Routes (Brevo OTP Powered - 1 Minute Strict Expiry)
 Route::get('/forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
@@ -135,7 +140,9 @@ Route::post('/reset-password', [\App\Http\Controllers\Auth\ResetPasswordControll
 
 // Public Agency Service Order Form
 Route::get('/services/order', [\App\Http\Controllers\ServiceOrderController::class, 'create'])->name('services.order');
-Route::post('/services/order', [\App\Http\Controllers\ServiceOrderController::class, 'store'])->name('services.order.store');
+Route::post('/services/order', [\App\Http\Controllers\ServiceOrderController::class, 'store'])
+    ->middleware(['throttle:10,1'])
+    ->name('services.order.store');
 
 // Universal Smart Dashboard Redirect (Role-based: Admin -> Admin Dashboard, Instructor -> Instructor Dashboard, Client -> Client Portal, Student -> Student Dashboard)
 Route::get('/dashboard', function () {
@@ -426,26 +433,44 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 // Google Search Console Dynamic HTML File Verification (e.g. /google1234567890abcdef.html)
 Route::get('/google{code}.html', [\App\Http\Controllers\Admin\AdminAnalyticsController::class, 'verifyGoogleHtmlFile'])->where('code', '[a-zA-Z0-9_\-]+');
 
-// Direct Storage Fallback Engine (Guarantees image/file visibility on shared hosting even if symlinks fail)
+// Direct Storage Fallback Engine (Hardened against Directory Traversal & Information Leakage)
 Route::get('/storage/{path}', function ($path) {
+    // 1. Strict rejection of traversal vectors & null-bytes
+    if (str_contains($path, '..') || str_contains($path, "\0") || str_contains($path, '\\')) {
+        abort(404);
+    }
+
     $cleanPath = ltrim(preg_replace('#^/?storage/#i', '', $path), '/');
+
+    // 2. Block sensitive executable / system file extensions
+    $ext = strtolower(pathinfo($cleanPath, PATHINFO_EXTENSION));
+    $blockedExtensions = ['php', 'phtml', 'phar', 'env', 'sql', 'log', 'sqlite', 'sh', 'bat', 'htaccess', 'ini', 'conf', 'json', 'lock', 'git'];
+    if (in_array($ext, $blockedExtensions, true) || str_starts_with(basename($cleanPath), '.')) {
+        abort(404);
+    }
     
-    // 1. Check in storage/app/public/
+    // 3. Check in storage/app/public/ with strict realpath containment
+    $allowedPublicStorage = realpath(storage_path('app/public'));
     $filePath = storage_path('app/public/' . $cleanPath);
-    if (file_exists($filePath) && is_file($filePath)) {
-        return response()->file($filePath);
+    $resolvedPath = realpath($filePath);
+    if ($resolvedPath && $allowedPublicStorage && str_starts_with($resolvedPath, $allowedPublicStorage) && is_file($resolvedPath)) {
+        return response()->file($resolvedPath);
     }
 
-    // 2. Check in public/uploads/
+    // 4. Check in public/uploads/ with strict realpath containment
+    $allowedUploads = realpath(public_path('uploads'));
     $uploadsPath = public_path('uploads/' . $cleanPath);
-    if (file_exists($uploadsPath) && is_file($uploadsPath)) {
-        return response()->file($uploadsPath);
+    $resolvedUploads = realpath($uploadsPath);
+    if ($resolvedUploads && $allowedUploads && str_starts_with($resolvedUploads, $allowedUploads) && is_file($resolvedUploads)) {
+        return response()->file($resolvedUploads);
     }
 
-    // 3. Check directly in public/storage/
+    // 5. Check directly in public/storage/ with strict realpath containment
+    $allowedDirect = realpath(public_path('storage'));
     $directStorage = public_path('storage/' . $cleanPath);
-    if (file_exists($directStorage) && is_file($directStorage)) {
-        return response()->file($directStorage);
+    $resolvedDirect = realpath($directStorage);
+    if ($resolvedDirect && $allowedDirect && str_starts_with($resolvedDirect, $allowedDirect) && is_file($resolvedDirect)) {
+        return response()->file($resolvedDirect);
     }
 
     abort(404);
