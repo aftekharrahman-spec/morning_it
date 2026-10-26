@@ -323,11 +323,21 @@
     </section>
     @endif
 
-    <!-- 2. Core 6 Agency Services Grid (Aligned exactly with the 6 Course Domains) -->
+    <!-- 2. Core Agency Gigs Showcase (Fiverr-Style Visual Cards) -->
     @php $gridEnabled = \App\Models\SiteSetting::get('services_grid_enabled', '1') !== '0'; @endphp
     @if($gridEnabled || $isBuilderAdmin)
-    <section id="services_grid" data-section-id="services_grid" data-section-name="2. 6 Core Agency Services" data-section-key="services_grid_enabled" class="py-20 md:py-24 bg-[#FAFAFC] border-b border-slate-200/80 {{ !$gridEnabled ? 'cms-hidden' : '' }}">
-        <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    <section id="services_grid" data-section-id="services_grid" data-section-name="2. Fiverr-Style Agency Gigs" data-section-key="services_grid_enabled" 
+             x-data="{
+                 activeCategory: 'all',
+                 previewModal: false,
+                 previewGig: null,
+                 openPreview(gig) {
+                     this.previewGig = gig;
+                     this.previewModal = true;
+                 }
+             }"
+             class="py-20 md:py-24 bg-[#FAFAFC] border-b border-slate-200/80 {{ !$gridEnabled ? 'cms-hidden' : '' }}">
+        <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             
             @php
                 $activeServices = isset($services) && $services->count() > 0 
@@ -335,122 +345,325 @@
                     : \App\Models\AgencyService::active()->get();
             @endphp
 
-            <div class="text-center max-w-3xl mx-auto space-y-3">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pink-50 border border-pink-200 text-pink-600 text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
-                    <span>OUR SPECIALIZED SERVICES</span>
+            <!-- Section Header -->
+            <div class="text-center max-w-3xl mx-auto space-y-3.5">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-50 border border-pink-200 text-pink-600 text-[11px] font-extrabold uppercase tracking-wider shadow-xs">
+                    <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse"></span>
+                    <span>PRO AGENCY GIG CATALOG & PORTFOLIO</span>
                 </div>
-                <h2 class="font-heading font-extrabold text-3xl sm:text-4xl text-slate-950">
-                    আমাদের স্পেশালাইজড এজেন্সি সার্ভিসসমূহ
+                <h2 class="font-heading font-extrabold text-3xl sm:text-4xl text-slate-950 tracking-tight">
+                    আমাদের স্পেশালাইজড এজেন্সি গিগ ও সার্ভিসসমূহ
                 </h2>
-                <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                    যে বিষয়গুলোতে আমরা প্রফেশনালদের তৈরি করি, ঠিক সেই সেক্টরগুলোতেই আন্তর্জাতিক ও দেশীয় প্রতিষ্ঠানগুলোকে আমরা সর্বোচ্চ মানের এজেন্সি সেবা প্রদান করি।
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl mx-auto">
+                    আন্তর্জাতিক মার্কেটপ্লেসের মতো বাস্তব কাজের প্রিভিউ দেখে সরাসরি আপনার পছন্দের সার্ভিস সিলেক্ট করুন। টপ-রেটেড কোয়ালিটি, দ্রুত ডেলিভারি ও শতভাগ ক্লায়েন্ট সন্তুষ্টির নিশ্চয়তা।
                 </p>
 
                 @auth
                 @if(auth()->user()->isAdmin() || in_array(auth()->user()->role, ['admin', 'superadmin']))
-                <div class="pt-2">
+                <div class="pt-1">
                     <a href="{{ route('admin.agency-services.index') }}" target="_blank"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 hover:bg-pink-600 text-white text-xs font-bold transition-all shadow-sm">
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 hover:bg-pink-600 text-white text-xs font-bold transition-all shadow-md hover:scale-105">
                         <svg class="w-3.5 h-3.5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                        <span>⚙️ অ্যাডমিন প্যানেল থেকে সার্ভিস পরিবর্তন ও নতুন সার্ভিস যোগ করুন ({{ count($activeServices) }}টি সার্ভিস)</span>
+                        <span>⚙️ অ্যাডমিন প্যানেল থেকে গিগ ম্যানেজ করুন ({{ count($activeServices) }}টি গিগ লাইভ)</span>
                     </a>
                 </div>
                 @endif
                 @endauth
             </div>
 
+            <!-- Fiverr Category Filter Tabs -->
+            <div class="flex items-center justify-start sm:justify-center overflow-x-auto pb-2 scrollbar-none gap-2">
+                <button type="button" @click="activeCategory = 'all'"
+                        :class="activeCategory === 'all' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25 border-[#E11D74]' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'"
+                        class="px-4 py-2 rounded-full text-xs font-extrabold border transition-all shrink-0 cursor-pointer flex items-center gap-1.5">
+                    <span>✨ সকল গিগ (All)</span>
+                </button>
+
+                <button type="button" @click="activeCategory = 'branding'"
+                        :class="activeCategory === 'branding' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25 border-[#E11D74]' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'"
+                        class="px-4 py-2 rounded-full text-xs font-extrabold border transition-all shrink-0 cursor-pointer flex items-center gap-1.5">
+                    <span>🎨 লোগো ও ব্র্যান্ডিং</span>
+                </button>
+
+                <button type="button" @click="activeCategory = 'uiux'"
+                        :class="activeCategory === 'uiux' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25 border-[#E11D74]' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'"
+                        class="px-4 py-2 rounded-full text-xs font-extrabold border transition-all shrink-0 cursor-pointer flex items-center gap-1.5">
+                    <span>📱 গ্রাফিক ও UI/UX</span>
+                </button>
+
+                <button type="button" @click="activeCategory = 'web'"
+                        :class="activeCategory === 'web' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25 border-[#E11D74]' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'"
+                        class="px-4 py-2 rounded-full text-xs font-extrabold border transition-all shrink-0 cursor-pointer flex items-center gap-1.5">
+                    <span>💻 ওয়েব ও সফটওয়্যার</span>
+                </button>
+
+                <button type="button" @click="activeCategory = 'marketing'"
+                        :class="activeCategory === 'marketing' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25 border-[#E11D74]' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'"
+                        class="px-4 py-2 rounded-full text-xs font-extrabold border transition-all shrink-0 cursor-pointer flex items-center gap-1.5">
+                    <span>📈 ডিজিটাল মার্কেটিং</span>
+                </button>
+
+                <button type="button" @click="activeCategory = 'video'"
+                        :class="activeCategory === 'video' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25 border-[#E11D74]' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'"
+                        class="px-4 py-2 rounded-full text-xs font-extrabold border transition-all shrink-0 cursor-pointer flex items-center gap-1.5">
+                    <span>🎬 ভিডিও এডিটিং</span>
+                </button>
+
+                <button type="button" @click="activeCategory = 'audio'"
+                        :class="activeCategory === 'audio' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25 border-[#E11D74]' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'"
+                        class="px-4 py-2 rounded-full text-xs font-extrabold border transition-all shrink-0 cursor-pointer flex items-center gap-1.5">
+                    <span>🎙️ ভয়েস ওভার</span>
+                </button>
+
+                <button type="button" @click="activeCategory = 'content'"
+                        :class="activeCategory === 'content' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25 border-[#E11D74]' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'"
+                        class="px-4 py-2 rounded-full text-xs font-extrabold border transition-all shrink-0 cursor-pointer flex items-center gap-1.5">
+                    <span>✍️ কনটেন্ট রাইটিং</span>
+                </button>
+            </div>
+
+            <!-- Fiverr Gigs Grid (3 Columns) -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 @forelse($activeServices as $srv)
-                <div class="p-8 rounded-3xl bg-white border {{ $srv->is_featured ? 'border-2 border-pink-400 shadow-xl shadow-pink-500/10' : 'border-slate-200/90 shadow-sm' }} hover:shadow-2xl hover:border-pink-400 transition-all flex flex-col justify-between space-y-6 relative overflow-hidden group">
-                    <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r {{ $srv->getGradientBarClass() }}"></div>
-
-                    @if($srv->is_featured)
-                    <div class="absolute top-3 right-3">
-                        <span class="px-3 py-1 rounded-full text-[10px] font-black bg-gradient-to-r from-[#E11D74] to-[#C51162] text-white shadow-md uppercase tracking-wider flex items-center gap-1">
-                            <svg class="w-3 h-3 text-amber-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                            <span>{{ $srv->badge_text }}</span>
-                        </span>
-                    </div>
-                    @endif
-
-                    <div class="space-y-4 {{ $srv->is_featured ? 'pt-2' : '' }}">
-                        <div class="flex items-center justify-between">
-                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr {{ $srv->getIconGradientClass() }} flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition-transform">
-                                {!! $srv->renderIcon() !!}
-                            </div>
-                            @if(!$srv->is_featured && $srv->badge_text)
-                            <span class="px-3 py-1 rounded-full text-[10px] font-extrabold border {{ $srv->getBadgeClass() }}">
-                                {{ $srv->badge_text }}
-                            </span>
-                            @endif
-                        </div>
-
-                        <div>
-                            <h3 class="font-heading font-extrabold text-xl text-slate-900 group-hover:text-pink-600 transition-colors leading-snug">
-                                {{ $srv->title }}
-                            </h3>
-                            @if($srv->english_title)
-                            <p class="text-[11px] text-slate-400 font-semibold mt-0.5">{{ $srv->english_title }}</p>
-                            @endif
-                        </div>
+                <div x-show="activeCategory === 'all' || activeCategory === '{{ $srv->category }}'"
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0 scale-95"
+                     x-transition:enter-end="opacity-100 scale-100"
+                     id="gig-{{ $srv->id }}"
+                     class="bg-white rounded-3xl border {{ $srv->is_featured ? 'border-2 border-pink-400 shadow-xl shadow-pink-500/10' : 'border-slate-200/90 shadow-sm' }} hover:shadow-2xl hover:border-pink-300 transition-all duration-300 flex flex-col justify-between overflow-hidden group">
+                    
+                    <!-- Top Section: Image Mockup & Visual Badges -->
+                    <div class="relative w-full aspect-[16/9] overflow-hidden bg-slate-900 cursor-pointer"
+                         @click="openPreview({{ json_encode($srv) }})">
+                        <img src="{{ $srv->getDisplayImage() }}" 
+                             alt="{{ $srv->title }}" 
+                             class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out">
                         
-                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        <!-- Dark Vignette Gradient -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/30 group-hover:from-slate-950/90 transition-opacity"></div>
+
+                        <!-- Top-Left Badge: Seller Level or Featured -->
+                        <div class="absolute top-3 left-3 z-10 flex items-center gap-1.5">
+                            @if($srv->is_featured)
+                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-gradient-to-r from-[#E11D74] to-[#C51162] text-white shadow-md uppercase tracking-wider flex items-center gap-1">
+                                    <svg class="w-3 h-3 text-amber-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                    <span>POPULAR</span>
+                                </span>
+                            @else
+                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-black {{ $srv->getSellerBadgeClass() }} shadow-sm uppercase tracking-wider">
+                                    {{ $srv->seller_level ?: 'Top Rated Agency' }}
+                                </span>
+                            @endif
+                        </div>
+
+                        <!-- Top-Right: Category Label -->
+                        <div class="absolute top-3 right-3 z-10">
+                            <span class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-white/90 backdrop-blur-md text-slate-800 shadow-sm border border-white/50">
+                                {{ $srv->getCategoryLabel() }}
+                            </span>
+                        </div>
+
+                        <!-- Bottom Overlays: Delivery Time + Orders in Queue -->
+                        <div class="absolute bottom-3 inset-x-3 z-10 flex items-center justify-between text-white text-[11px] font-bold">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md border border-white/10">
+                                <svg class="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+                                <span>{{ $srv->delivery_time ?: '২-৩ দিন' }}</span>
+                            </span>
+
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md border border-white/10 text-slate-200">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span>{{ $srv->orders_in_queue ?: 3 }} orders in queue</span>
+                            </span>
+                        </div>
+
+                        <!-- Hover Overlay Quick View Hint -->
+                        <div class="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                            <span class="px-4 py-2 rounded-full bg-white text-slate-900 text-xs font-black shadow-xl transform translate-y-2 group-hover:translate-y-0 transition-transform flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                <span>কাজের বিস্তারিত প্রিভিউ দেখুন</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Middle Section: Seller Identity & Gig Title -->
+                    <div class="p-6 space-y-4">
+                        
+                        <!-- Seller Header Row -->
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <div class="relative">
+                                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-pink-600 to-rose-500 text-white flex items-center justify-center font-black text-xs shadow-sm">
+                                        M
+                                    </div>
+                                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1">
+                                        <span class="font-extrabold text-xs text-slate-900">Morning-IT Agency</span>
+                                        <svg class="w-3.5 h-3.5 text-blue-500 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    </div>
+                                    <span class="text-[10px] text-slate-400 font-semibold">{{ $srv->seller_level ?: 'Top Rated Agency' }}</span>
+                                </div>
+                            </div>
+
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $srv->getBadgeClass() }}">
+                                {{ $srv->badge_text ?: 'স্পেশালাইজড' }}
+                            </span>
+                        </div>
+
+                        <!-- Gig Headline ("I will...") -->
+                        <div>
+                            <a href="{{ route('services.order', ['service' => $srv->title]) }}" 
+                               class="block font-heading font-extrabold text-sm sm:text-[15px] text-slate-900 group-hover:text-pink-600 transition-colors line-clamp-2 leading-snug">
+                                {{ $srv->getDisplayGigTitle() }}
+                            </a>
+                            <p class="text-[11px] font-bold text-pink-600 mt-1 flex items-center gap-1">
+                                <span>✦ {{ $srv->title }}</span>
+                            </p>
+                        </div>
+
+                        <!-- Brief Tagline -->
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
                             {{ $srv->tagline }}
                         </p>
-                        
-                        @if($srv->features && count($srv->features) > 0)
-                        <ul class="space-y-2.5 pt-3 border-t border-slate-100 text-xs text-slate-700 font-medium">
-                            @foreach($srv->features as $feature)
-                            <li class="flex items-center gap-2.5">
-                                <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold shrink-0">
-                                    <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>{{ $feature }}</span>
-                            </li>
-                            @endforeach
-                        </ul>
-                        @endif
-                    </div>
 
-                    <div class="space-y-3 pt-3 border-t border-slate-100/90 mt-auto">
-                        <!-- Rating & Review Section -->
-                        <div class="flex items-center justify-between gap-2 px-0.5">
+                        <!-- Deliverables / Feature Chips -->
+                        @if($srv->features && count($srv->features) > 0)
+                        <div class="space-y-1.5 pt-1">
+                            @foreach(array_slice($srv->features, 0, 3) as $feat)
+                            <div class="flex items-center gap-2 text-[11px] text-slate-700 font-medium">
+                                <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                    <svg class="w-3 h-3 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="truncate">{{ $feat }}</span>
+                            </div>
+                            @endforeach
+                        </div>
+                        @endif
+
+                        <!-- Rating & Review Row -->
+                        <div class="flex items-center justify-between pt-2">
                             <div class="flex items-center gap-1.5">
                                 <div class="flex items-center text-amber-400 gap-0.5">
-                                    @php $rScore = (float)($srv->rating ?? 5.0); @endphp
-                                    @for($i = 1; $i <= 5; $i++)
-                                        <svg class="w-3.5 h-3.5 {{ $i <= $rScore ? 'fill-current text-amber-400' : 'text-slate-200 fill-current' }}" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                    @endfor
+                                    <svg class="w-4 h-4 fill-current text-amber-400" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                                 </div>
-                                <span class="text-xs font-black text-slate-900">{{ number_format($rScore, 1) }}</span>
-                                <span class="text-[11px] text-slate-500 font-semibold">({{ $srv->reviews_count ?? '২৮+ ক্লায়েন্ট রিভিউ' }})</span>
+                                <span class="text-xs font-black text-slate-900">{{ number_format((float)($srv->rating ?? 5.0), 1) }}</span>
+                                <span class="text-[11px] text-slate-500 font-semibold">({{ $srv->reviews_count ?? '২৮+ রিভিউ' }})</span>
                             </div>
 
-                            <!-- Verified Satisfaction Badge -->
-                            <div class="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full shrink-0">
+                            <span class="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">
                                 <svg class="w-3 h-3 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                                 <span>১০০% স্যাটিসফাইড</span>
-                            </div>
+                            </span>
                         </div>
 
-                        <!-- Order Service Button -->
-                        <a href="{{ route('services.order', ['service' => $srv->title]) }}"
-                           class="block w-full py-3.5 rounded-2xl {{ $srv->is_featured ? 'bg-[#E11D74] hover:bg-[#C51162] shadow-lg shadow-pink-500/30 hover:scale-[1.02]' : 'bg-slate-900 hover:bg-[#E11D74] shadow-md hover:scale-[1.02]' }} text-white font-bold text-xs text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 group/btn">
-                            <span>সার্ভিস অর্ডার করুন</span>
-                            <span class="group-hover/btn:translate-x-1 transition-transform">→</span>
-                        </a>
                     </div>
+
+                    <!-- Bottom Bar: Price & Order Action -->
+                    <div class="p-5 pt-3 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-3 mt-auto">
+                        <div>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">STARTING AT</p>
+                            <p class="text-base font-black text-slate-950 font-mono">
+                                {{ $srv->starting_price ?: '৳ ২,৫০০+' }}
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" @click="openPreview({{ json_encode($srv) }})"
+                                    class="p-2.5 rounded-xl bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors shadow-xs"
+                                    title="কুইক প্রিভিউ">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            </button>
+
+                            <a href="{{ route('services.order', ['service' => $srv->title]) }}"
+                               class="px-4 py-2.5 rounded-xl {{ $srv->is_featured ? 'bg-[#E11D74] hover:bg-[#C51162] shadow-md shadow-pink-500/25' : 'bg-slate-900 hover:bg-[#E11D74]' }} text-white font-extrabold text-xs transition-all flex items-center gap-1.5 group/btn">
+                                <span>অর্ডার করুন</span>
+                                <span class="group-hover/btn:translate-x-1 transition-transform">→</span>
+                            </a>
+                        </div>
+                    </div>
+
                 </div>
                 @empty
-                <div class="col-span-3 text-center py-12 bg-white rounded-3xl border border-slate-200 p-8 text-slate-500 text-sm">
-                    <p class="font-bold text-slate-700">শীঘ্রই নতুন সার্ভিস ক্যাটালগ যুক্ত হচ্ছে।</p>
+                <div class="col-span-3 text-center py-16 bg-white rounded-3xl border border-slate-200 p-8 text-slate-500 text-sm">
+                    <p class="font-bold text-slate-700 text-base">শীঘ্রই নতুন গিগ ও সার্ভিস ক্যাটালগ যুক্ত হচ্ছে।</p>
+                    <p class="text-xs text-slate-400 mt-1">অ্যাডমিন প্যানেল থেকে খুব সহজেই নতুন গিগ যোগ করতে পারেন।</p>
                 </div>
                 @endforelse
             </div>
 
         </div>
+
+        <!-- QUICK PREVIEW MODAL (Alpine.js) -->
+        <div x-show="previewModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div @click.away="previewModal = false" class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 border border-slate-200 shadow-2xl space-y-6 max-h-[92vh] overflow-y-auto">
+                <template x-if="previewGig">
+                    <div class="space-y-6">
+                        <!-- Modal Top Header -->
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                            <div class="flex items-center gap-3">
+                                <span class="px-3 py-1 rounded-full text-xs font-black bg-pink-100 text-pink-700" x-text="previewGig.category ? previewGig.category.toUpperCase() : 'AGENCY GIG'"></span>
+                                <span class="text-xs text-slate-400 font-bold" x-text="'ID #' + previewGig.id"></span>
+                            </div>
+                            <button @click="previewModal = false" type="button" class="text-slate-400 hover:text-slate-700 text-2xl font-black">&times;</button>
+                        </div>
+
+                        <!-- 16:9 Cover Image -->
+                        <div class="w-full aspect-[16/9] rounded-2xl overflow-hidden bg-slate-950 shadow-lg relative">
+                            <img :src="previewGig.image_url || '/images/gigs/gig-logo-design.jpg'" :alt="previewGig.title" class="w-full h-full object-cover">
+                            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs font-bold bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10">
+                                <span x-text="'⚡ ডেলিভারি টাইম: ' + (previewGig.delivery_time || '২-৩ দিন')"></span>
+                                <span x-text="'রিভিশন: ' + (previewGig.revisions || 'আনলিমিটেড')"></span>
+                            </div>
+                        </div>
+
+                        <!-- Gig Titles -->
+                        <div class="space-y-2">
+                            <h3 class="font-heading font-black text-xl sm:text-2xl text-slate-950" x-text="previewGig.gig_title || previewGig.title"></h3>
+                            <p class="text-sm font-bold text-pink-600" x-text="previewGig.title + (previewGig.english_title ? ' (' + previewGig.english_title + ')' : '')"></p>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pt-2" x-text="previewGig.tagline"></p>
+                        </div>
+
+                        <!-- Deliverables Checklist -->
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                            <p class="font-extrabold text-xs text-slate-800 uppercase tracking-wider">এই গিগে আপনি যা যা পাবেন (Deliverables):</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
+                                <template x-for="(feat, idx) in (previewGig.features || [])" :key="idx">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                            <svg class="w-3 h-3 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                        </span>
+                                        <span x-text="feat" class="font-medium"></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Footer Pricing & Order CTA -->
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100">
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-bold uppercase">মূল্য শুরু</span>
+                                <p class="text-2xl font-black text-pink-600 font-mono" x-text="previewGig.starting_price || '৳ ২,৫০০+'"></p>
+                            </div>
+
+                            <div class="flex items-center gap-3 w-full sm:w-auto">
+                                <button @click="previewModal = false" type="button" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 text-xs">
+                                    বন্ধ করুন
+                                </button>
+                                <a :href="'{{ url('services/order') }}?service=' + encodeURIComponent(previewGig.title)"
+                                   class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-[#E11D74] hover:bg-[#C51162] text-white font-black text-xs shadow-lg shadow-pink-500/25 transition-all text-center">
+                                    সার্ভিসটি এখনি অর্ডার করুন →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
     </section>
     @endif
+
 
     <!-- 3. Why Choose Morning-IT Agency -->
     <section class="py-20 md:py-24 bg-white border-b border-slate-100">
