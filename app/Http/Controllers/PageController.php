@@ -23,6 +23,19 @@ class PageController extends Controller
         return view('pages.services', compact('services'));
     }
 
+    public function training()
+    {
+        $featuredCourseId = \App\Models\SiteSetting::get('training_featured_course_id', '1');
+        $flagshipCourse = Course::find($featuredCourseId)
+            ?: Course::where('price', '>=', 20000)->first()
+            ?: Course::first();
+
+        $allCourses = Course::approved()->orderBy('is_featured', 'desc')->orderBy('price', 'desc')->get();
+        $reviews = \App\Models\PlatformReview::where('is_active', true)->take(8)->get();
+
+        return view('pages.training', compact('flagshipCourse', 'allCourses', 'reviews'));
+    }
+
     public function ourStudents()
     {
         return redirect()->route('home');

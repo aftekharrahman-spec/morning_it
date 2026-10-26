@@ -131,6 +131,7 @@
                     <li><a href="{{ route('home') }}" class="hover:text-pink-400 transition-colors">Home</a></li>
                     <li><a href="{{ route('courses.index') }}" class="hover:text-pink-400 transition-colors">All Courses</a></li>
                     <li><a href="{{ route('services') }}" class="hover:text-pink-400 transition-colors">Agency Services</a></li>
+                    <li><a href="{{ route('training') }}" class="hover:text-pink-400 transition-colors">Professional Training</a></li>
                     <li>
                         <a href="https://mitlance.com/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors flex items-center gap-1.5 group">
                             <span>Freelance Job</span>

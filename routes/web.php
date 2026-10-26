@@ -28,6 +28,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about-us', [PageController::class, 'about'])->name('about');
 Route::redirect('/about', '/about-us');
 Route::get('/services', [PageController::class, 'services'])->name('services');
+Route::get('/training', [PageController::class, 'training'])->name('training');
 Route::redirect('/our-students', '/', 301);
 Route::get('/instructors', [PageController::class, 'instructors'])->name('instructors');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
@@ -236,6 +237,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/agency-services/{id}', [\App\Http\Controllers\Admin\AdminAgencyServiceController::class, 'update'])->name('agency-services.update');
     Route::post('/agency-services/{id}/toggle', [\App\Http\Controllers\Admin\AdminAgencyServiceController::class, 'toggle'])->name('agency-services.toggle');
     Route::delete('/agency-services/{id}', [\App\Http\Controllers\Admin\AdminAgencyServiceController::class, 'destroy'])->name('agency-services.destroy');
+
+    // Training Page Customization & Management (ট্রেনিং পেজ মডিফিকেশন ও কন্টেন্ট কাস্টমাইজেশন)
+    Route::get('/training-page', [\App\Http\Controllers\Admin\AdminTrainingPageController::class, 'index'])->name('training-page.index');
+    Route::post('/training-page', [\App\Http\Controllers\Admin\AdminTrainingPageController::class, 'update'])->name('training-page.update');
+    Route::post('/training-page/reset', [\App\Http\Controllers\Admin\AdminTrainingPageController::class, 'resetDefaults'])->name('training-page.reset');
 
     // Homepage Promotional Banners & Showcase Management (প্রমোশনাল ব্যানার ও স্লাইডার)
     Route::get('/promotional-banners', [\App\Http\Controllers\Admin\AdminPromotionalBannerController::class, 'index'])->name('promotional-banners.index');

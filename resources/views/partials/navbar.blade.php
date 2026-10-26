@@ -31,6 +31,11 @@
                 <a href="{{ route('services') }}" class="{{ request()->routeIs('services') ? 'text-pink-600 font-bold' : 'hover:text-pink-600' }} transition-colors">
                     Agency Services
                 </a>
+
+                <a href="{{ route('training') }}" class="{{ request()->routeIs('training') ? 'text-pink-600 font-bold' : 'hover:text-pink-600' }} transition-colors flex items-center gap-1.5" title="Professional IT & Freelancing Training">
+                    <span>Training</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-xs">PRO</span>
+                </a>
             </nav>
 
             <!-- Right: Interactive Search Trigger + Login + Enroll Now Button -->
@@ -147,6 +152,10 @@
         <a href="{{ route('micro-job-panel') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('micro-job-panel') || request()->routeIs('student.*') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Micro Job Panel</a>
         <a href="{{ route('seminars.index') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('seminars.*') || request()->routeIs('live-classes.*') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Seminars</a>
         <a href="{{ route('services') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('services') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Agency Services</a>
+        <a href="{{ route('training') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('training') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }} flex items-center justify-between">
+            <span>Training</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-700">PRO</span>
+        </a>
 
         @auth
             @php
