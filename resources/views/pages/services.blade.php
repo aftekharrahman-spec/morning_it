@@ -331,9 +331,72 @@
                  activeCategory: 'all',
                  previewModal: false,
                  previewGig: null,
-                 openPreview(gig) {
+                 previewGigGallery: [],
+                 previewActiveImg: 0,
+                 previewActiveTab: 'basic',
+                 previewPackages: {
+                     basic: { name: 'বেসিক প্যাকেজ', price: '৳ ২,৫০০', delivery_time: '২ দিন', revisions: '৩ বার', description: '', features: [] },
+                     standard: { name: 'স্ট্যান্ডার্ড প্যাকেজ', price: '৳ ৫,০০০', delivery_time: '৩ দিন', revisions: '৫ বার', description: '', features: [] },
+                     premium: { name: 'প্রিমিয়াম প্যাকেজ', price: '৳ ১০,০০০', delivery_time: '৫ দিন', revisions: 'আনলিমিটেড', description: '', features: [] }
+                 },
+                 openPreview(gig, galleryList, packagesObj) {
                      this.previewGig = gig;
+                     let gall = Array.isArray(galleryList) && galleryList.length > 0 ? [...galleryList] : [];
+                     if (gig && gig.image_url && !gall.includes(gig.image_url)) {
+                         gall.unshift(gig.image_url);
+                     }
+                     if (gall.length === 0 && gig && gig.image_url) {
+                         gall = [gig.image_url];
+                     }
+                     this.previewGigGallery = gall;
+                     this.previewActiveImg = 0;
+
+                     let pkgs = packagesObj || (gig ? gig.packages : null) || {};
+                     let basePrice = (gig && gig.starting_price) ? gig.starting_price : '৳ ২,৫০০';
+                     this.previewPackages = {
+                         basic: (pkgs && pkgs.basic) ? pkgs.basic : {
+                             name: 'বেসিক প্যাকেজ (Starter)',
+                             price: basePrice,
+                             delivery_time: (gig && gig.delivery_time) ? gig.delivery_time : '২-৩ দিন',
+                             revisions: (gig && gig.revisions) ? gig.revisions : '৩ বার রিভিশন',
+                             description: (gig && gig.tagline) ? gig.tagline : 'বেসিক প্যাকেজ সলিউশন',
+                             features: (gig && gig.features) ? gig.features : ['১০০% ইউনিক কনসেপ্ট', 'হাই-রেজোলিউশন ফাইল']
+                         },
+                         standard: (pkgs && pkgs.standard) ? pkgs.standard : {
+                             name: 'স্ট্যান্ডার্ড প্যাকেজ (Recommended)',
+                             price: '৳ ৫,০০০+',
+                             delivery_time: '৩-৪ দিন',
+                             revisions: '৫ বার রিভিশন',
+                             description: 'স্ট্যান্ডার্ড প্রফেশনাল সলিউশন — সোর্স ফাইল ও একাধিক ভ্যারিয়েশন সহ',
+                             features: [...((gig && gig.features) || []), 'এডিটেবল সোর্স ফাইল', '৩ডি রিয়্যালিস্টিক প্রিভিউ']
+                         },
+                         premium: (pkgs && pkgs.premium) ? pkgs.premium : {
+                             name: 'প্রিমিয়াম ভিআইপি স্যুট (VIP Agency)',
+                             price: '৳ ১০,০০০+',
+                             delivery_time: '৫-৭ দিন',
+                             revisions: 'আনলিমিটেড রিভিশন',
+                             description: 'আল্ট্রা প্রিমিয়াম ফুল স্যুট — সম্পূর্ণ এজেন্সি লেভেল ডেলিভারেবলস ও লাইফটাইম সাপোর্ট',
+                             features: [...((gig && gig.features) || []), 'সম্পূর্ণ সোর্স ও ভেক্টর ফাইল', 'কমপ্লিট ব্র্যান্ড গাইডলাইন', 'আনলিমিটেড রিভিশন ও ভিআইপি সাপোর্ট']
+                         }
+                     };
+                     this.previewActiveTab = 'basic';
                      this.previewModal = true;
+                 },
+                 getCurrentPkg() {
+                     if (this.previewPackages && this.previewPackages[this.previewActiveTab]) {
+                         return this.previewPackages[this.previewActiveTab];
+                     }
+                     return { name: 'প্যাকেজ', price: '৳ ২,৫০০', delivery_time: '২ দিন', revisions: '৩ বার', description: '', features: [] };
+                 },
+                 nextPreviewImg() {
+                     if (this.previewGigGallery.length > 1) {
+                         this.previewActiveImg = (this.previewActiveImg + 1) % this.previewGigGallery.length;
+                     }
+                 },
+                 prevPreviewImg() {
+                     if (this.previewGigGallery.length > 1) {
+                         this.previewActiveImg = (this.previewActiveImg - 1 + this.previewGigGallery.length) % this.previewGigGallery.length;
+                     }
                  }
              }"
              class="py-20 md:py-24 bg-[#FAFAFC] border-b border-slate-200/80 {{ !$gridEnabled ? 'cms-hidden' : '' }}">
@@ -425,6 +488,7 @@
             <!-- Fiverr Gigs Grid (3 Columns) -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 @forelse($activeServices as $srv)
+                @php $cardGallery = $srv->getGalleryList(); @endphp
                 <div x-show="activeCategory === 'all' || activeCategory === '{{ $srv->category }}'"
                      x-transition:enter="transition ease-out duration-300"
                      x-transition:enter-start="opacity-0 scale-95"
@@ -434,7 +498,7 @@
                     
                     <!-- Top Section: Image Mockup & Visual Badges -->
                     <div class="relative w-full aspect-[16/9] overflow-hidden bg-slate-900 cursor-pointer"
-                         @click="openPreview({{ json_encode($srv) }})">
+                         @click="openPreview({{ json_encode($srv) }}, {{ json_encode($cardGallery) }}, {{ json_encode($srv->getPackages()) }})">
                         <img src="{{ $srv->getDisplayImage() }}" 
                              alt="{{ $srv->title }}" 
                              class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out">
@@ -454,6 +518,18 @@
                                     {{ $srv->seller_level ?: 'Top Rated Agency' }}
                                 </span>
                             @endif
+
+                            @auth
+                            @if(auth()->user()->isAdmin() || in_array(auth()->user()->role, ['admin', 'superadmin']))
+                            <a href="{{ route('admin.agency-services.index') }}?edit={{ $srv->id }}" target="_blank"
+                               @click.stop
+                               class="px-2 py-1 rounded-lg text-[10px] font-black bg-slate-900/90 hover:bg-pink-600 text-white backdrop-blur-md shadow-md border border-white/20 transition-all flex items-center gap-1"
+                               title="অ্যাডমিন প্যানেলে প্যাকেজ এডিট করুন">
+                                <svg class="w-3 h-3 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                <span>Edit</span>
+                            </a>
+                            @endif
+                            @endauth
                         </div>
 
                         <!-- Top-Right: Category Label -->
@@ -513,8 +589,8 @@
 
                         <!-- Gig Headline ("I will...") -->
                         <div>
-                            <a href="{{ route('services.order', ['service' => $srv->title]) }}" 
-                               class="block font-heading font-extrabold text-sm sm:text-[15px] text-slate-900 group-hover:text-pink-600 transition-colors line-clamp-2 leading-snug">
+                            <a href="javascript:void(0)" @click="openPreview({{ json_encode($srv) }}, {{ json_encode($cardGallery) }}, {{ json_encode($srv->getPackages()) }})"
+                               class="block font-heading font-extrabold text-sm sm:text-[15px] text-slate-900 group-hover:text-pink-600 transition-colors line-clamp-2 leading-snug cursor-pointer">
                                 {{ $srv->getDisplayGigTitle() }}
                             </a>
                             <p class="text-[11px] font-bold text-pink-600 mt-1 flex items-center gap-1">
@@ -569,9 +645,9 @@
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <button type="button" @click="openPreview({{ json_encode($srv) }})"
-                                    class="p-2.5 rounded-xl bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors shadow-xs"
-                                    title="কুইক প্রিভিউ">
+                            <button type="button" @click="openPreview({{ json_encode($srv) }}, {{ json_encode($cardGallery) }}, {{ json_encode($srv->getPackages()) }})"
+                                    class="p-2.5 rounded-xl bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors shadow-xs cursor-pointer"
+                                    title="কুইক প্রিভিউ ও প্যাকেজ দেখুন">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>
 
@@ -594,68 +670,301 @@
 
         </div>
 
-        <!-- QUICK PREVIEW MODAL (Alpine.js) -->
-        <div x-show="previewModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div @click.away="previewModal = false" class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 border border-slate-200 shadow-2xl space-y-6 max-h-[92vh] overflow-y-auto">
+        <!-- FIVERR 2-COLUMN GIG DETAIL MODAL (Alpine.js) -->
+        <div x-show="previewModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
+            <div @click.away="previewModal = false" class="bg-white rounded-3xl max-w-6xl w-full p-5 sm:p-8 border border-slate-200/90 shadow-2xl max-h-[94vh] overflow-y-auto space-y-6">
                 <template x-if="previewGig">
                     <div class="space-y-6">
-                        <!-- Modal Top Header -->
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                            <div class="flex items-center gap-3">
-                                <span class="px-3 py-1 rounded-full text-xs font-black bg-pink-100 text-pink-700" x-text="previewGig.category ? previewGig.category.toUpperCase() : 'AGENCY GIG'"></span>
-                                <span class="text-xs text-slate-400 font-bold" x-text="'ID #' + previewGig.id"></span>
+                        @auth
+                        @if(auth()->user()->isAdmin() || in_array(auth()->user()->role, ['admin', 'superadmin']))
+                        <!-- Admin Direct Control Banner -->
+                        <div class="p-3.5 bg-gradient-to-r from-slate-900 via-pink-950 to-slate-900 border-2 border-pink-500/40 rounded-2xl text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-xl bg-pink-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+                                    ⚙️
+                                </span>
+                                <div>
+                                    <p class="text-xs font-black text-white flex items-center gap-2">
+                                        <span>অ্যাডমিন কন্ট্রোল: এই গিগের ৩-টিয়ার প্যাকেজ ম্যানেজার</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-pink-500/30 text-pink-300 text-[10px] font-bold border border-pink-500/30">Admin Authorized</span>
+                                    </p>
+                                    <p class="text-[11px] text-slate-300">Basic, Standard ও Premium ৩টি প্যাকেজের মূল্য, ডেলিভারি সময়, রিভিশন, ফিচার এবং ছবি অ্যাডমিন থেকে সরাসরি পরিবর্তন করুন।</p>
+                                </div>
                             </div>
-                            <button @click="previewModal = false" type="button" class="text-slate-400 hover:text-slate-700 text-2xl font-black">&times;</button>
+                            <a :href="'{{ route('admin.agency-services.index') }}?edit=' + previewGig.id" target="_blank"
+                               class="px-4 py-2 rounded-xl bg-[#E11D74] hover:bg-[#C51162] text-white font-black text-xs shadow-md shadow-pink-500/30 transition-all flex items-center justify-center gap-1.5 shrink-0 hover:scale-105 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                <span>এই গিগের প্যাকেজ এডিট করুন ↗</span>
+                            </a>
                         </div>
+                        @endif
+                        @endauth
 
-                        <!-- 16:9 Cover Image -->
-                        <div class="w-full aspect-[16/9] rounded-2xl overflow-hidden bg-slate-950 shadow-lg relative">
-                            <img :src="previewGig.image_url || '/images/gigs/gig-logo-design.jpg'" :alt="previewGig.title" class="w-full h-full object-cover">
-                            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs font-bold bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10">
-                                <span x-text="'⚡ ডেলিভারি টাইম: ' + (previewGig.delivery_time || '২-৩ দিন')"></span>
-                                <span x-text="'রিভিশন: ' + (previewGig.revisions || 'আনলিমিটেড')"></span>
+                        <!-- Top Header Row (Title, Seller Pill, Actions) -->
+                        <div class="space-y-3 border-b border-slate-100 pb-5">
+                            
+                            <!-- Category & ID & Close Button -->
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-pink-100 text-pink-700" 
+                                          x-text="previewGig.category ? previewGig.category.toUpperCase() : 'AGENCY GIG'"></span>
+                                    <span class="text-xs text-slate-400 font-bold" x-text="'ID #' + previewGig.id"></span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button @click="previewModal = false" type="button" 
+                                            class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center text-xl font-bold transition-colors cursor-pointer">
+                                        &times;
+                                    </button>
+                                </div>
                             </div>
-                        </div>
 
-                        <!-- Gig Titles -->
-                        <div class="space-y-2">
-                            <h3 class="font-heading font-black text-xl sm:text-2xl text-slate-950" x-text="previewGig.gig_title || previewGig.title"></h3>
-                            <p class="text-sm font-bold text-pink-600" x-text="previewGig.title + (previewGig.english_title ? ' (' + previewGig.english_title + ')' : '')"></p>
-                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pt-2" x-text="previewGig.tagline"></p>
-                        </div>
+                            <!-- Big Fiverr Gig Title ("I will...") -->
+                            <h2 class="font-heading font-black text-xl sm:text-2xl md:text-3xl text-slate-950 leading-snug tracking-tight"
+                                x-text="previewGig.gig_title || previewGig.title"></h2>
 
-                        <!-- Deliverables Checklist -->
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-                            <p class="font-extrabold text-xs text-slate-800 uppercase tracking-wider">এই গিগে আপনি যা যা পাবেন (Deliverables):</p>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
-                                <template x-for="(feat, idx) in (previewGig.features || [])" :key="idx">
-                                    <div class="flex items-center gap-2">
-                                        <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                                            <svg class="w-3 h-3 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                        </span>
-                                        <span x-text="feat" class="font-medium"></span>
+                            <!-- Bengali / Subtitle Tagline -->
+                            <p class="text-xs sm:text-sm font-bold text-pink-600"
+                               x-text="previewGig.title + (previewGig.english_title ? ' (' + previewGig.english_title + ')' : '')"></p>
+
+                            <!-- Seller Info Bar matching Fiverr -->
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600 pt-1">
+                                <div class="flex items-center gap-2">
+                                    <div class="relative">
+                                        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-pink-600 to-rose-500 text-white font-black text-xs flex items-center justify-center shadow-xs">
+                                            <span>M</span>
+                                        </div>
+                                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
                                     </div>
-                                </template>
+                                    <div>
+                                        <span class="font-extrabold text-slate-900">Morning-IT Agency</span>
+                                        <svg class="w-3.5 h-3.5 text-blue-500 fill-current inline-block ml-0.5" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    </div>
+                                </div>
+
+                                <span class="text-slate-300">|</span>
+
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-amber-950" 
+                                      x-text="previewGig.seller_level || 'Top Rated Agency'"></span>
+
+                                <span class="text-slate-300">|</span>
+
+                                <div class="flex items-center gap-1 font-bold">
+                                    <div class="flex text-amber-400">
+                                        <svg class="w-4 h-4 fill-current text-amber-400" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                    </div>
+                                    <span class="font-black text-slate-950" x-text="Number(previewGig.rating || 5.0).toFixed(1)"></span>
+                                    <span class="text-slate-400 font-semibold" x-text="'(' + (previewGig.reviews_count || '২৮+ reviews') + ')'"></span>
+                                </div>
+
+                                <span class="text-slate-300">|</span>
+
+                                <div class="flex items-center gap-1.5 text-slate-500 font-medium">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span class="font-bold text-slate-700" x-text="(previewGig.orders_in_queue || 5) + ' orders in queue'"></span>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Footer Pricing & Order CTA -->
-                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100">
-                            <div>
-                                <span class="text-[10px] text-slate-400 font-bold uppercase">মূল্য শুরু</span>
-                                <p class="text-2xl font-black text-pink-600 font-mono" x-text="previewGig.starting_price || '৳ ২,৫০০+'"></p>
+                        <!-- 2-COLUMN MAIN BODY GRID -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                            
+                            <!-- LEFT COLUMN: Media Gallery & In-Depth Details (Col 7) -->
+                            <div class="lg:col-span-7 space-y-6">
+                                
+                                <!-- 16:9 Cover & Gallery Slider -->
+                                <div class="space-y-3">
+                                    <div class="w-full aspect-[16/9] rounded-2xl overflow-hidden bg-slate-950 shadow-lg relative group/modalimg border border-slate-200">
+                                        <img :src="previewGigGallery[previewActiveImg] || previewGig.image_url || '/images/gigs/gig-logo-design.jpg'" 
+                                             :alt="previewGig.title" 
+                                             class="w-full h-full object-cover transition-all duration-300">
+
+                                        <!-- Counter Badge Top-Right -->
+                                        <div x-show="previewGigGallery.length > 1" 
+                                             class="absolute top-3 right-3 bg-black/75 backdrop-blur-md text-white text-[11px] font-black px-3 py-1 rounded-full border border-white/20 shadow-md">
+                                            <span x-text="'ছবি ' + (previewActiveImg + 1) + ' / ' + previewGigGallery.length"></span>
+                                        </div>
+
+                                        <!-- Prev/Next Navigation Controls -->
+                                        <template x-if="previewGigGallery.length > 1">
+                                            <div>
+                                                <button type="button" @click.stop="prevPreviewImg()"
+                                                        class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-[#E11D74] text-white flex items-center justify-center backdrop-blur-md border border-white/20 transition-all shadow-lg hover:scale-105 cursor-pointer"
+                                                        title="আগের ছবি">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                                                </button>
+                                                <button type="button" @click.stop="nextPreviewImg()"
+                                                        class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-[#E11D74] text-white flex items-center justify-center backdrop-blur-md border border-white/20 transition-all shadow-lg hover:scale-105 cursor-pointer"
+                                                        title="পরের ছবি">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                                                </button>
+                                            </div>
+                                        </template>
+
+                                        <!-- Bottom Dark Info Strip -->
+                                        <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs font-bold bg-black/60 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/10">
+                                            <span x-text="'⚡ ডেলিভারি টাইম: ' + (getCurrentPkg().delivery_time || previewGig.delivery_time || '২-৩ দিন')"></span>
+                                            <span x-text="'রিভিশন: ' + (getCurrentPkg().revisions || previewGig.revisions || 'আনলিমিটেড')"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Filmstrip Thumbnails (if multiple images) -->
+                                    <template x-if="previewGigGallery.length > 1">
+                                        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                                            <template x-for="(img, idx) in previewGigGallery" :key="idx">
+                                                <button type="button" @click="previewActiveImg = idx"
+                                                        class="relative shrink-0 w-20 h-14 rounded-xl overflow-hidden border-2 transition-all cursor-pointer"
+                                                        :class="previewActiveImg === idx ? 'border-[#E11D74] ring-2 ring-pink-500/30 scale-105 opacity-100' : 'border-slate-200 opacity-60 hover:opacity-100'">
+                                                    <img :src="img" class="w-full h-full object-cover">
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <!-- Brief Tagline -->
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium" x-text="previewGig.tagline"></p>
+
+                                <!-- About This Gig In-depth Box -->
+                                <div class="space-y-3 pt-2">
+                                    <h3 class="font-heading font-extrabold text-base text-slate-900 flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-[#E11D74]"></span>
+                                        <span>About This Gig (গিগের বিস্তারিত বিবরণ)</span>
+                                    </h3>
+                                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line font-normal"
+                                         x-text="previewGig.about_gig || previewGig.tagline || 'মর্নিং-আইটি থেকে আপনি পাচ্ছেন আন্তর্জাতিক মানের প্রফেশনাল সার্ভিস।' ">
+                                    </div>
+                                </div>
+
+                                <!-- Deliverables Checklist -->
+                                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+                                    <p class="font-extrabold text-xs text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <span>এই গিগে আপনি যা যা পাবেন (DELIVERABLES):</span>
+                                    </p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+                                        <template x-for="(feat, idx) in (previewGig.features || [])" :key="idx">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                                    <svg class="w-2.5 h-2.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                                </span>
+                                                <span x-text="feat" class="font-medium"></span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <!-- Quality Guarantees Bar -->
+                                <div class="grid grid-cols-3 gap-3 text-center pt-1">
+                                    <div class="p-3 rounded-xl bg-pink-50/50 border border-pink-100">
+                                        <p class="text-xs font-black text-pink-700">১০০% ইউনিক</p>
+                                        <p class="text-[10px] text-slate-500 font-medium">কপিরাইট মুক্ত কাজ</p>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100">
+                                        <p class="text-xs font-black text-emerald-700">দ্রুত ডেলিভারি</p>
+                                        <p class="text-[10px] text-slate-500 font-medium">নির্ধারিত সময়ে হ্যান্ডওভার</p>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100">
+                                        <p class="text-xs font-black text-blue-700">লাইফটাইম সাপোর্ট</p>
+                                        <p class="text-[10px] text-slate-500 font-medium">২৪/৭ সরাসরি যোগাযোগ</p>
+                                    </div>
+                                </div>
+
                             </div>
 
-                            <div class="flex items-center gap-3 w-full sm:w-auto">
-                                <button @click="previewModal = false" type="button" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 text-xs">
-                                    বন্ধ করুন
-                                </button>
-                                <a :href="'{{ url('services/order') }}?service=' + encodeURIComponent(previewGig.title)"
-                                   class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-[#E11D74] hover:bg-[#C51162] text-white font-black text-xs shadow-lg shadow-pink-500/25 transition-all text-center">
-                                    সার্ভিসটি এখনি অর্ডার করুন →
-                                </a>
+                            <!-- RIGHT COLUMN: Fiverr 3-Tier Packages Box (Col 5 - Sticky) -->
+                            <div class="lg:col-span-5">
+                                
+                                <div class="sticky top-4 rounded-2xl border-2 border-slate-200 bg-white shadow-xl overflow-hidden divide-y divide-slate-100">
+                                    
+                                    <!-- Fiverr 3-Tier Tabs Bar -->
+                                    <div class="grid grid-cols-3 bg-slate-100/80 p-1 border-b border-slate-200 gap-1 text-center font-bold text-xs">
+                                        <button type="button" 
+                                                @click="previewActiveTab = 'basic'"
+                                                class="py-2.5 px-2 rounded-xl transition-all cursor-pointer font-extrabold"
+                                                :class="previewActiveTab === 'basic' ? 'bg-white text-[#E11D74] shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-slate-900'">
+                                            <span>🥉 Basic</span>
+                                        </button>
+                                        <button type="button" 
+                                                @click="previewActiveTab = 'standard'"
+                                                class="py-2.5 px-2 rounded-xl transition-all cursor-pointer font-extrabold"
+                                                :class="previewActiveTab === 'standard' ? 'bg-white text-[#E11D74] shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-slate-900'">
+                                            <span>🥈 Standard</span>
+                                        </button>
+                                        <button type="button" 
+                                                @click="previewActiveTab = 'premium'"
+                                                class="py-2.5 px-2 rounded-xl transition-all cursor-pointer font-extrabold"
+                                                :class="previewActiveTab === 'premium' ? 'bg-white text-[#E11D74] shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-slate-900'">
+                                            <span>🥇 Premium</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Active Package Card Content -->
+                                    <div class="p-5 sm:p-6 space-y-4">
+                                        
+                                        <!-- Package Header (Name & Price) -->
+                                        <div class="space-y-1">
+                                            <div class="flex items-center justify-between gap-3">
+                                                <h4 class="font-extrabold text-sm sm:text-base text-slate-900" x-text="getCurrentPkg().name"></h4>
+                                                <span class="text-xl sm:text-2xl font-black text-[#E11D74] font-mono shrink-0" x-text="getCurrentPkg().price"></span>
+                                            </div>
+                                            <p class="text-xs text-slate-600 leading-relaxed" x-text="getCurrentPkg().description"></p>
+                                        </div>
+
+                                        <!-- Delivery & Revisions row matching Fiverr -->
+                                        <div class="flex items-center gap-4 text-xs font-bold text-slate-700 border-y border-slate-100 py-3">
+                                            <div class="flex items-center gap-1.5">
+                                                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                <span x-text="(getCurrentPkg().delivery_time || '২ দিন') + ' ডেলিভারি'"></span>
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                                <span x-text="getCurrentPkg().revisions || '৩ বার রিভিশন'"></span>
+                                            </div>
+                                        </div>
+
+                                        <!-- What's Included Feature List -->
+                                        <div class="space-y-2">
+                                            <p class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">প্যাকেজে অন্তর্ভুক্ত সুবিধাসমূহ:</p>
+                                            <div class="space-y-1.5 text-xs text-slate-700">
+                                                <template x-for="(fItem, fi) in (getCurrentPkg().features || [])" :key="fi">
+                                                    <div class="flex items-center gap-2">
+                                                        <svg class="w-3.5 h-3.5 text-pink-600 shrink-0 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                                        <span x-text="fItem" class="font-medium"></span>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+
+                                        <!-- Continue / Order Action Button -->
+                                        <div class="pt-2 space-y-2.5">
+                                            <a :href="'{{ url('services/order') }}?service=' + encodeURIComponent(previewGig.title) + '&package=' + encodeURIComponent(getCurrentPkg().name) + '&budget=' + encodeURIComponent(getCurrentPkg().price)"
+                                               class="w-full py-3.5 px-4 rounded-xl bg-[#E11D74] hover:bg-[#C51162] text-white font-black text-xs shadow-lg shadow-pink-500/25 transition-all flex items-center justify-center gap-2 group/cta">
+                                                <span>Continue (অর্ডার করুন)</span>
+                                                <span class="group-hover/cta:translate-x-1 transition-transform">→</span>
+                                            </a>
+
+                                            <!-- Contact Me Button -->
+                                            <a :href="'https://wa.me/8801723025514?text=' + encodeURIComponent('হ্যালো মর্নিং-আইটি, আমি ' + previewGig.title + ' সার্ভিসের ' + getCurrentPkg().name + ' প্যাকেজটি সম্পর্কে বিস্তারিত কথা বলতে চাই।')" 
+                                               target="_blank"
+                                               class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors flex items-center justify-center gap-2">
+                                                <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                                                <span>Contact Agency (কথা বলুন)</span>
+                                            </a>
+                                        </div>
+
+                                        <!-- Footer guarantee -->
+                                        <div class="pt-2 text-center text-[10px] text-slate-400 font-medium">
+                                            <span>✓ ১০০% মানি-ব্যাক ও স্যাটিসফ্যাকশন গ্যারান্টি</span>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
                             </div>
+
                         </div>
+
                     </div>
                 </template>
             </div>

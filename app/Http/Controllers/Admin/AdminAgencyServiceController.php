@@ -48,11 +48,30 @@ class AdminAgencyServiceController extends Controller
             'featured' => AgencyService::where('is_featured', true)->count(),
         ];
 
-        return view('admin.services.index', compact('services', 'stats'));
+        $editServiceId = $request->input('edit');
+
+        return view('admin.services.index', compact('services', 'stats', 'editServiceId'));
     }
 
     /**
-     * Store a newly created agency service / gig.
+     * Show full JSON details for a specific gig (for live preview & edit).
+     */
+    public function show($id)
+    {
+        $service = AgencyService::findOrFail($id);
+
+        return response()->json([
+            'success' => true,
+            'service' => $service,
+            'packages' => $service->getPackages(),
+            'gallery' => $service->getGallery(),
+            'category_label' => $service->getCategoryLabel(),
+            'seller_badge_class' => $service->getSellerBadgeClass(),
+        ]);
+    }
+
+    /**
+     * Store a newly created agency service / gig with multiple gallery images.
      */
     public function store(Request $request)
     {
@@ -67,8 +86,13 @@ class AdminAgencyServiceController extends Controller
             'icon_key' => 'required|string|in:logo,design,web,marketing,video,audio,content,custom',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
             'image_url' => 'nullable|string|max:500',
+            'gallery' => 'nullable|array',
+            'gallery.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
+            'gallery_urls' => 'nullable|string',
             'tagline' => 'required|string|max:500',
+            'about_gig' => 'nullable|string',
             'features_text' => 'nullable|string',
+            'packages' => 'nullable|array',
             'starting_price' => 'nullable|string|max:100',
             'delivery_time' => 'nullable|string|max:100',
             'revisions' => 'nullable|string|max:100',
@@ -80,35 +104,71 @@ class AdminAgencyServiceController extends Controller
             'title.required' => 'সার্ভিসের বাংলা নাম প্রদান করুন।',
             'category.required' => 'একটি ক্যাটাগরি নির্বাচন করুন।',
             'tagline.required' => 'সার্ভিসের সংক্ষিপ্ত বিবরণ বা ট্যাগলাইন লিখুন।',
-            'image.image' => 'আপলোড করা ফাইলটি একটি বৈধ ছবি হতে হবে।',
-            'image.max' => 'ছবির সাইজ সর্বোচ্চ ৫ মেগাবাইট হতে পারবে।',
+            'image.image' => 'কভার ছবিটি একটি বৈধ ইমেজ হতে হবে।',
+            'gallery.*.image' => 'গ্যালারির প্রতিটি ফাইল বৈধ ইমেজ হতে হবে।',
         ]);
 
-        // Handle Image Upload
+        $destination = public_path('uploads/services');
+        if (!File::isDirectory($destination)) {
+            File::makeDirectory($destination, 0755, true, true);
+        }
+
+        // 1. Handle Primary Cover Image Upload
         $imageUrl = $request->input('image_url');
         if ($request->hasFile('image')) {
             $file = $request->file('image');
             $fileName = 'gig_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $destination = public_path('uploads/services');
-            if (!File::isDirectory($destination)) {
-                File::makeDirectory($destination, 0755, true, true);
-            }
             $file->move($destination, $fileName);
             $imageUrl = '/uploads/services/' . $fileName;
         }
 
-        // If no image provided, assign smart category default
+        // 2. Handle Multiple Gallery Images
+        $galleryImages = [];
+
+        // Add main cover first if present
+        if (!empty($imageUrl)) {
+            $galleryImages[] = $imageUrl;
+        }
+
+        // Multiple files upload
+        if ($request->hasFile('gallery')) {
+            foreach ($request->file('gallery') as $index => $gFile) {
+                if ($gFile && $gFile->isValid()) {
+                    $gFileName = 'gig_gallery_' . time() . '_' . $index . '_' . Str::random(6) . '.' . $gFile->getClientOriginalExtension();
+                    $gFile->move($destination, $gFileName);
+                    $galleryImages[] = '/uploads/services/' . $gFileName;
+                }
+            }
+        }
+
+        // Additional text URLs
+        if ($request->filled('gallery_urls')) {
+            $lines = preg_split('/[\r\n,]+/', $request->input('gallery_urls'));
+            foreach ($lines as $urlLine) {
+                $trimmedUrl = trim($urlLine);
+                if (!empty($trimmedUrl) && !in_array($trimmedUrl, $galleryImages)) {
+                    $galleryImages[] = $trimmedUrl;
+                }
+            }
+        }
+
+        // Fallback default image if none provided
         if (empty($imageUrl)) {
-            $imageUrl = match ($request->input('category')) {
-                'branding' => '/images/gigs/gig-logo-design.jpg',
-                'uiux' => '/images/gigs/gig-uiux-design.jpg',
-                'web' => '/images/gigs/gig-web-development.jpg',
-                'marketing' => '/images/gigs/gig-digital-marketing.jpg',
-                'video' => '/images/gigs/gig-video-editing.jpg',
-                'audio' => '/images/gigs/gig-voice-over.jpg',
-                'content' => '/images/gigs/gig-content-writing.jpg',
-                default => '/images/gigs/gig-logo-design.jpg',
-            };
+            if (!empty($galleryImages)) {
+                $imageUrl = $galleryImages[0];
+            } else {
+                $imageUrl = match ($request->input('category')) {
+                    'branding' => '/images/gigs/gig-logo-design.jpg',
+                    'uiux' => '/images/gigs/gig-uiux-design.jpg',
+                    'web' => '/images/gigs/gig-web-development.jpg',
+                    'marketing' => '/images/gigs/gig-digital-marketing.jpg',
+                    'video' => '/images/gigs/gig-video-editing.jpg',
+                    'audio' => '/images/gigs/gig-voice-over.jpg',
+                    'content' => '/images/gigs/gig-content-writing.jpg',
+                    default => '/images/gigs/gig-logo-design.jpg',
+                };
+                $galleryImages[] = $imageUrl;
+            }
         }
 
         // Parse features from newline-separated text
@@ -132,7 +192,11 @@ class AdminAgencyServiceController extends Controller
             ? (int)$request->input('sort_order') 
             : ((AgencyService::max('sort_order') ?? 0) + 1);
 
-        AgencyService::create([
+        $packages = $this->parsePackages($request);
+        $startingPrice = $request->input('starting_price') 
+            ?: ($packages['basic']['price'] ?? '৳ ২,৫০০+');
+
+        $service = AgencyService::create([
             'title' => $request->input('title'),
             'english_title' => $request->input('english_title'),
             'gig_title' => $request->input('gig_title') ?: ('I will provide ' . ($request->input('english_title') ?: $request->input('title'))),
@@ -143,11 +207,14 @@ class AdminAgencyServiceController extends Controller
             'seller_level' => $request->input('seller_level', 'Top Rated Agency'),
             'icon_key' => $request->input('icon_key', 'design'),
             'image_url' => $imageUrl,
+            'gallery_images' => array_values(array_unique(array_filter($galleryImages))),
+            'packages' => $packages,
             'tagline' => $request->input('tagline'),
+            'about_gig' => $request->input('about_gig'),
             'features' => $features,
-            'starting_price' => $request->input('starting_price', '৳ ২,৫০০+'),
-            'delivery_time' => $request->input('delivery_time', '২-৩ দিন'),
-            'revisions' => $request->input('revisions', 'আনলিমিটেড রিভিশন'),
+            'starting_price' => $startingPrice,
+            'delivery_time' => $packages['basic']['delivery_time'] ?? $request->input('delivery_time', '২-৩ দিন'),
+            'revisions' => $packages['basic']['revisions'] ?? $request->input('revisions', 'আনলিমিটেড রিভিশন'),
             'orders_in_queue' => (int)$request->input('orders_in_queue', 3),
             'rating' => $request->input('rating', 5.0),
             'reviews_count' => $request->input('reviews_count', '২৮+ ক্লায়েন্ট রিভিউ'),
@@ -156,12 +223,20 @@ class AdminAgencyServiceController extends Controller
             'is_active' => $request->has('is_active'),
         ]);
 
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'নতুন গিগ একাধিক ছবিসহ সফলভাবে তৈরি হয়েছে এবং লাইভ হয়েছে!',
+                'service' => $service,
+            ]);
+        }
+
         return redirect()->route('admin.agency-services.index')
-            ->with('success', 'নতুন গিগ ও সার্ভিস সফলভাবে তৈরি হয়েছে এবং ওয়েবসাইটে লাইভ হয়েছে!');
+            ->with('success', 'নতুন গিগ একাধিক ছবিসহ সফলভাবে তৈরি হয়েছে এবং ওয়েবসাইটে লাইভ হয়েছে!');
     }
 
     /**
-     * Update an existing agency service / gig.
+     * Update an existing agency service / gig with multiple gallery images.
      */
     public function update(Request $request, $id)
     {
@@ -178,8 +253,14 @@ class AdminAgencyServiceController extends Controller
             'icon_key' => 'required|string|in:logo,design,web,marketing,video,audio,content,custom',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
             'image_url' => 'nullable|string|max:500',
+            'gallery' => 'nullable|array',
+            'gallery.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
+            'gallery_urls' => 'nullable|string',
+            'kept_gallery_images' => 'nullable|string',
             'tagline' => 'required|string|max:500',
+            'about_gig' => 'nullable|string',
             'features_text' => 'nullable|string',
+            'packages' => 'nullable|array',
             'starting_price' => 'nullable|string|max:100',
             'delivery_time' => 'nullable|string|max:100',
             'revisions' => 'nullable|string|max:100',
@@ -190,19 +271,64 @@ class AdminAgencyServiceController extends Controller
         ], [
             'image.image' => 'আপলোড করা ফাইলটি একটি বৈধ ছবি হতে হবে।',
             'image.max' => 'ছবির সাইজ সর্বোচ্চ ৫ মেগাবাইট হতে পারবে।',
+            'gallery.*.image' => 'গ্যালারির প্রতিটি ফাইল বৈধ ইমেজ হতে হবে।',
         ]);
 
-        // Handle Image Upload
-        $imageUrl = $request->input('image_url', $service->image_url);
+        $destination = public_path('uploads/services');
+        if (!File::isDirectory($destination)) {
+            File::makeDirectory($destination, 0755, true, true);
+        }
+
+        // 1. Handle Primary Cover Image Upload
+        $imageUrl = $request->input('image_url');
         if ($request->hasFile('image')) {
             $file = $request->file('image');
             $fileName = 'gig_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $destination = public_path('uploads/services');
-            if (!File::isDirectory($destination)) {
-                File::makeDirectory($destination, 0755, true, true);
-            }
             $file->move($destination, $fileName);
             $imageUrl = '/uploads/services/' . $fileName;
+        }
+
+        // 2. Handle Existing Kept Gallery Images
+        $galleryImages = [];
+        if ($request->has('kept_gallery_images')) {
+            $decoded = json_decode($request->input('kept_gallery_images'), true);
+            if (is_array($decoded)) {
+                $galleryImages = $decoded;
+            }
+        } else {
+            $galleryImages = is_array($service->gallery_images) ? $service->gallery_images : [];
+        }
+
+        // Ensure newly uploaded or specified cover image is in gallery
+        if (!empty($imageUrl) && !in_array($imageUrl, $galleryImages)) {
+            array_unshift($galleryImages, $imageUrl);
+        }
+
+        // 3. Handle Newly Uploaded Gallery Files
+        if ($request->hasFile('gallery')) {
+            foreach ($request->file('gallery') as $index => $gFile) {
+                if ($gFile && $gFile->isValid()) {
+                    $gFileName = 'gig_gallery_' . time() . '_' . $index . '_' . Str::random(6) . '.' . $gFile->getClientOriginalExtension();
+                    $gFile->move($destination, $gFileName);
+                    $galleryImages[] = '/uploads/services/' . $gFileName;
+                }
+            }
+        }
+
+        // 4. Handle Additional text URLs
+        if ($request->filled('gallery_urls')) {
+            $lines = preg_split('/[\r\n,]+/', $request->input('gallery_urls'));
+            foreach ($lines as $urlLine) {
+                $trimmedUrl = trim($urlLine);
+                if (!empty($trimmedUrl) && !in_array($trimmedUrl, $galleryImages)) {
+                    $galleryImages[] = $trimmedUrl;
+                }
+            }
+        }
+
+        $galleryImages = array_values(array_unique(array_filter($galleryImages)));
+        if (empty($imageUrl) && !empty($galleryImages)) {
+            $imageUrl = $galleryImages[0];
         }
 
         $features = [];
@@ -218,6 +344,10 @@ class AdminAgencyServiceController extends Controller
             $features = $service->features ?? [];
         }
 
+        $packages = $this->parsePackages($request, $service->packages);
+        $startingPrice = $request->input('starting_price')
+            ?: ($packages['basic']['price'] ?? ($service->starting_price ?: '৳ ২,৫০০+'));
+
         $service->update([
             'title' => $request->input('title'),
             'english_title' => $request->input('english_title'),
@@ -228,11 +358,14 @@ class AdminAgencyServiceController extends Controller
             'seller_level' => $request->input('seller_level', $service->seller_level ?? 'Top Rated Agency'),
             'icon_key' => $request->input('icon_key', 'design'),
             'image_url' => $imageUrl,
+            'gallery_images' => $galleryImages,
+            'packages' => $packages,
             'tagline' => $request->input('tagline'),
+            'about_gig' => $request->input('about_gig', $service->about_gig),
             'features' => $features,
-            'starting_price' => $request->input('starting_price'),
-            'delivery_time' => $request->input('delivery_time', $service->delivery_time ?? '২-৩ দিন'),
-            'revisions' => $request->input('revisions', $service->revisions ?? 'আনলিমিটেড রিভিশন'),
+            'starting_price' => $startingPrice,
+            'delivery_time' => $packages['basic']['delivery_time'] ?? $request->input('delivery_time', $service->delivery_time ?? '২-৩ দিন'),
+            'revisions' => $packages['basic']['revisions'] ?? $request->input('revisions', $service->revisions ?? 'আনলিমিটেড রিভিশন'),
             'orders_in_queue' => (int)$request->input('orders_in_queue', $service->orders_in_queue ?? 3),
             'rating' => $request->input('rating', $service->rating ?? 5.0),
             'reviews_count' => $request->input('reviews_count', $service->reviews_count ?? '২৮+ ক্লায়েন্ট রিভিউ'),
@@ -241,8 +374,61 @@ class AdminAgencyServiceController extends Controller
             'is_active' => $request->has('is_active'),
         ]);
 
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'গিগ, ৩-টায়ার প্রাইসিং প্যাকেজ ও গ্যালারি সফলভাবে আপডেট করা হয়েছে!',
+                'service' => $service->fresh(),
+            ]);
+        }
+
         return redirect()->route('admin.agency-services.index')
-            ->with('success', 'গিগ ও সার্ভিসের বিবরণ সফলভাবে আপডেট করা হয়েছে!');
+            ->with('success', 'গিগ, ৩-টায়ার প্রাইসিং প্যাকেজ ও গ্যালারি সফলভাবে আপডেট করা হয়েছে!');
+    }
+
+    /**
+     * Parse 3-tier Fiverr pricing packages from request inputs.
+     */
+    private function parsePackages(Request $request, ?array $existingPackages = null): array
+    {
+        $tiers = ['basic', 'standard', 'premium'];
+        $parsed = is_array($existingPackages) ? $existingPackages : [];
+
+        $inputPackages = $request->input('packages', []);
+        if (!is_array($inputPackages) || empty($inputPackages)) {
+            return $parsed;
+        }
+
+        foreach ($tiers as $tier) {
+            if (isset($inputPackages[$tier]) && is_array($inputPackages[$tier])) {
+                $tData = $inputPackages[$tier];
+                
+                // Parse features from newline separated text
+                $features = [];
+                if (!empty($tData['features_text'])) {
+                    $lines = explode("\n", $tData['features_text']);
+                    foreach ($lines as $line) {
+                        $tr = trim($line, " \t\n\r\0\x0B-•*");
+                        if (!empty($tr)) {
+                            $features[] = $tr;
+                        }
+                    }
+                } elseif (isset($tData['features']) && is_array($tData['features'])) {
+                    $features = $tData['features'];
+                }
+
+                $parsed[$tier] = [
+                    'name' => $tData['name'] ?? (ucfirst($tier) . ' Package'),
+                    'price' => $tData['price'] ?? '',
+                    'delivery_time' => $tData['delivery_time'] ?? '',
+                    'revisions' => $tData['revisions'] ?? '',
+                    'description' => $tData['description'] ?? '',
+                    'features' => $features,
+                ];
+            }
+        }
+
+        return $parsed;
     }
 
     /**

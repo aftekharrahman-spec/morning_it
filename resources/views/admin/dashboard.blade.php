@@ -477,6 +477,37 @@
 
     </div>
 
+    <!-- Agency Gigs & Fiverr Catalog Management Strip -->
+    <div class="p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-pink-950 to-slate-900 text-white border-2 border-pink-500/30 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-pink-600 to-rose-500 text-white flex items-center justify-center font-bold text-xl shadow-lg shrink-0">
+                💎
+            </div>
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <h3 class="font-heading font-black text-lg sm:text-xl text-white">Fiverr-স্টাইল এজেন্সি গিগ ও ৩-টিয়ার প্যাকেজ ম্যানেজার</h3>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-pink-500/30 text-pink-300 border border-pink-500/40">Fiverr 3-Tier Catalog</span>
+                </div>
+                <p class="text-xs text-slate-300">
+                    ওয়েবসাইটে প্রদর্শিত এজেন্সি গিগগুলোর Basic, Standard ও Premium ৩টি প্যাকেজের নাম, মূল্য, ডেলিভারি দিন, রিভিশন ও পোর্টফোলিও ছবি কন্ট্রোল করুন।
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+            <a href="{{ route('services') }}" target="_blank"
+               class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors flex items-center gap-1.5 border border-white/20">
+                <span>ওয়েবসাইটে লাইভ গিগ</span>
+                <span class="text-pink-400">↗</span>
+            </a>
+            <a href="{{ route('admin.agency-services.index') }}" 
+               class="px-5 py-2.5 rounded-xl bg-[#E11D74] hover:bg-[#C51162] text-white font-black text-xs shadow-lg shadow-pink-500/25 transition-all flex items-center gap-2 hover:scale-105">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                <span>গিগ ও প্যাকেজ কন্ট্রোল করুন →</span>
+            </a>
+        </div>
+    </div>
+
     <!-- 6. Campus & System Telemetry Info Strip -->
     <div class="p-6 rounded-3xl bg-slate-100/90 border-2 border-slate-200/90 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs font-semibold text-slate-700">
         <div class="flex items-center gap-3">

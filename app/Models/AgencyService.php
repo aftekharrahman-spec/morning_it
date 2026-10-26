@@ -22,7 +22,9 @@ class AgencyService extends Model
         'icon_key',
         'image_url',
         'gallery_images',
+        'packages',
         'tagline',
+        'about_gig',
         'description',
         'features',
         'starting_price',
@@ -39,12 +41,46 @@ class AgencyService extends Model
     protected $casts = [
         'features' => 'array',
         'gallery_images' => 'array',
+        'packages' => 'array',
         'rating' => 'float',
         'orders_in_queue' => 'integer',
         'is_featured' => 'boolean',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];
+
+    protected $appends = [
+        'packages_data',
+        'gallery_list',
+        'display_image',
+        'display_gig_title',
+        'category_label',
+    ];
+
+    public function getPackagesDataAttribute(): array
+    {
+        return $this->getPackages();
+    }
+
+    public function getCategoryLabelAttribute(): string
+    {
+        return $this->getCategoryLabel();
+    }
+
+    public function getDisplayImageAttribute(): string
+    {
+        return $this->getDisplayImage();
+    }
+
+    public function getGalleryListAttribute(): array
+    {
+        return $this->getGallery();
+    }
+
+    public function getDisplayGigTitleAttribute(): string
+    {
+        return $this->getDisplayGigTitle();
+    }
 
     public static function boot()
     {
@@ -137,6 +173,43 @@ class AgencyService extends Model
     }
 
     /**
+     * Get all gallery images for this gig (always includes main cover image).
+     *
+     * @return array<int, string>
+     */
+    public function getGallery(): array
+    {
+        $gallery = [];
+        if (!empty($this->image_url)) {
+            $gallery[] = $this->image_url;
+        }
+
+        if (is_array($this->gallery_images)) {
+            foreach ($this->gallery_images as $img) {
+                if (!empty($img) && !in_array($img, $gallery)) {
+                    $gallery[] = $img;
+                }
+            }
+        }
+
+        if (empty($gallery)) {
+            $gallery[] = $this->getDisplayImage();
+        }
+
+        return array_values($gallery);
+    }
+
+    /**
+     * Alias for getGallery() to ensure backward compatibility.
+     *
+     * @return array<int, string>
+     */
+    public function getGalleryList(): array
+    {
+        return $this->getGallery();
+    }
+
+    /**
      * Get Fiverr-style gig headline/title.
      */
     public function getDisplayGigTitle(): string
@@ -196,5 +269,81 @@ class AgencyService extends Model
             'Level 2 Agency' => 'bg-sky-600 text-white shadow-sky-500/20',
             default => 'bg-primary-600 text-white shadow-primary-500/20',
         };
+    }
+
+    /**
+     * Get 3-tier Fiverr pricing packages (Basic, Standard, Premium) with smart defaults.
+     */
+    public function getPackages(): array
+    {
+        $raw = is_array($this->packages) ? $this->packages : [];
+        $basePrice = $this->starting_price ?: '৳ ২,৫০০';
+        $numPrice = (int) preg_replace('/[^\d]/', '', $basePrice);
+        if ($numPrice <= 0) $numPrice = 2500;
+
+        $stdPriceNum = (int) round($numPrice * 2.2);
+        $premPriceNum = (int) round($numPrice * 4.5);
+
+        $defaultFeatures = is_array($this->features) && count($this->features) > 0 
+            ? $this->features 
+            : ['১০০% ইউনিক ও প্রফেশনাল কাজ', 'ফুল কমার্শিয়াল রাইটস লাইসেন্স', 'দ্রুত ডেলিভারি ও সাপোর্ট'];
+
+        $defaultPackages = [
+            'basic' => [
+                'name' => 'বেসিক প্যাকেজ (Starter)',
+                'price' => $basePrice,
+                'delivery_time' => $this->delivery_time ?: '২-৩ দিন',
+                'revisions' => $this->revisions ?: '৩ বার রিভিশন',
+                'description' => 'বেসিক স্টার্টার সলিউশন — দ্রুত এবং কোয়ালিটি সম্পন্ন কাজ। প্রজেক্টের প্রাথমিক কাজের জন্য উপযুক্ত।',
+                'features' => array_slice($defaultFeatures, 0, 3),
+            ],
+            'standard' => [
+                'name' => 'স্ট্যান্ডার্ড প্যাকেজ (Recommended)',
+                'price' => '৳ ' . number_format($stdPriceNum),
+                'delivery_time' => '৩-৪ দিন',
+                'revisions' => '৫ বার রিভিশন',
+                'description' => 'স্ট্যান্ডার্ড প্রফেশনাল সলিউশন — এডিটেবল সোর্স ফাইল, একাধিক ভ্যারিয়েশন ও কমপ্লিট অ্যাসেটস সহ।',
+                'features' => array_slice(array_merge($defaultFeatures, ['এডিটেবল সোর্স ও ভেক্টর ফাইল', '৩ডি রিয়্যালিস্টিক প্রিভিউ মকআপ']), 0, 5),
+            ],
+            'premium' => [
+                'name' => 'প্রিমিয়াম ভিআইপি স্যুট (VIP Agency)',
+                'price' => '৳ ' . number_format($premPriceNum),
+                'delivery_time' => '৫-৭ দিন',
+                'revisions' => 'আনলিমিটেড রিভিশন',
+                'description' => 'আল্ট্রা প্রিমিয়াম ফুল স্যুট — সম্পূর্ণ এজেন্সি লেভেল ডেলিভারেবলস, লাইফটাইম সাপোর্ট ও প্রায়োরিটি হ্যান্ডলিং।',
+                'features' => array_slice(array_merge($defaultFeatures, ['সম্পূর্ণ সোর্স ও ভেক্টর ফাইল', 'কমপ্লিট ব্র্যান্ড গাইডলাইন', 'ভিআইপি প্রায়োরিটি সাপোর্ট ও আনলিমিটেড রিভিশন']), 0, 6),
+            ],
+        ];
+
+        return [
+            'basic' => array_merge($defaultPackages['basic'], $raw['basic'] ?? []),
+            'standard' => array_merge($defaultPackages['standard'], $raw['standard'] ?? []),
+            'premium' => array_merge($defaultPackages['premium'], $raw['premium'] ?? []),
+        ];
+    }
+
+    /**
+     * Get specific package tier.
+     */
+    public function getPackage(string $tier): array
+    {
+        $all = $this->getPackages();
+        return $all[$tier] ?? $all['basic'];
+    }
+
+    /**
+     * Get detailed 'About this gig' text.
+     */
+    public function getAboutGig(): string
+    {
+        if (!empty($this->about_gig)) {
+            return $this->about_gig;
+        }
+
+        if (!empty($this->description)) {
+            return $this->description;
+        }
+
+        return ($this->tagline ?: $this->title) . "। মর্নিং-আইটি ডিজিটাল এজেন্সির টপ-রেটেড প্রফেশনাল টিম দ্বারা আন্তর্জাতিক কোয়ালিটিতে আপনার প্রজেক্ট সম্পূর্ণ তৈরি করা হবে। আমরা শতভাগ ক্লায়েন্ট সন্তুষ্টি এবং অন-টাইম ডেলিভারি নিশ্চিত করি।";
     }
 }

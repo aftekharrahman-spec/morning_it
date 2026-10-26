@@ -36,7 +36,7 @@
       x-data="{ 
           mobileNav: false, 
           profileModal: false, 
-          avatarPreview: '{{ auth()->user()->avatar ? (str_starts_with(auth()->user()->avatar, 'http') ? auth()->user()->avatar : asset(ltrim(auth()->user()->avatar, '/'))) : '' }}' 
+          avatarPreview: '{{ auth()->user()?->avatar ? (str_starts_with(auth()->user()->avatar, 'http') ? auth()->user()->avatar : asset(ltrim(auth()->user()->avatar, '/'))) : '' }}' 
       }">
 
 <div class="min-h-screen flex p-3 sm:p-5 lg:p-6 gap-6">
@@ -389,7 +389,7 @@
                             <div class="w-9 h-9 rounded-xl {{ request()->routeIs('admin.agency-services.*') ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25' : 'bg-slate-100 group-hover:bg-pink-100 text-slate-600 group-hover:text-pink-600' }} flex items-center justify-center shrink-0 transition-colors">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                             </div>
-                            <span>Services Catalog</span>
+                            <span>Fiverr Gigs & Packages</span>
                         </div>
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-black {{ request()->routeIs('admin.agency-services.*') ? 'bg-pink-200 text-pink-900' : 'bg-pink-100 text-pink-800' }}">
                             {{ \App\Models\AgencyService::count() }}

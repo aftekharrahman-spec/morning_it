@@ -5,32 +5,36 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\SiteSetting;
+use App\Services\BrevoMailService;
 use Illuminate\Support\Facades\Mail;
 use Exception;
 
 class AdminMailController extends Controller
 {
     /**
-     * Display the SMTP & Mail configuration dashboard
+     * Display the SMTP & Brevo Mail configuration dashboard
      */
     public function index()
     {
         $settings = [
             'mail_mailer' => SiteSetting::get('mail_mailer', env('MAIL_MAILER', 'smtp')),
-            'mail_host' => SiteSetting::get('mail_host', env('MAIL_HOST', 'smtp-relay.brevo.com')),
-            'mail_port' => SiteSetting::get('mail_port', env('MAIL_PORT', '587')),
-            'mail_username' => SiteSetting::get('mail_username', env('MAIL_USERNAME', 'b75ed7001@smtp-brevo.com')),
-            'mail_password' => SiteSetting::get('mail_password', env('MAIL_PASSWORD', 'bskDbwdDmMw8avw')),
-            'mail_encryption' => SiteSetting::get('mail_encryption', env('MAIL_ENCRYPTION', 'tls')),
+            'mail_host' => SiteSetting::get('mail_host', SiteSetting::get('smtp_host', env('MAIL_HOST', 'smtp-relay.brevo.com'))),
+            'mail_port' => SiteSetting::get('mail_port', SiteSetting::get('smtp_port', env('MAIL_PORT', '587'))),
+            'mail_username' => SiteSetting::get('mail_username', SiteSetting::get('smtp_username', env('MAIL_USERNAME', 'b75ed7001@smtp-brevo.com'))),
+            'mail_password' => SiteSetting::get('mail_password', SiteSetting::get('smtp_password', env('MAIL_PASSWORD', 'bskDbwdDmMw8avw'))),
+            'mail_encryption' => SiteSetting::get('mail_encryption', SiteSetting::get('smtp_encryption', env('MAIL_ENCRYPTION', 'tls'))),
             'mail_from_address' => SiteSetting::get('mail_from_address', env('MAIL_FROM_ADDRESS', 'b75ed7001@smtp-brevo.com')),
             'mail_from_name' => SiteSetting::get('mail_from_name', env('MAIL_FROM_NAME', 'Morning-IT')),
+            'brevo_api_key' => SiteSetting::get('brevo_api_key', env('BREVO_API_KEY', '')),
+            'mail_provider' => SiteSetting::get('mail_provider', 'smtp'),
+            'otp_expiry_seconds' => SiteSetting::get('otp_expiry_seconds', 60),
         ];
 
         return view('admin.mail.index', compact('settings'));
     }
 
     /**
-     * Update SMTP & Email settings
+     * Update SMTP, Brevo & Email settings in site_settings
      */
     public function update(Request $request)
     {
@@ -43,18 +47,43 @@ class AdminMailController extends Controller
             'mail_encryption' => 'required|string|in:tls,ssl,none',
             'mail_from_address' => 'required|email',
             'mail_from_name' => 'required|string|max:100',
+            'brevo_api_key' => 'nullable|string',
+            'mail_provider' => 'nullable|string|in:smtp,brevo_api,auto',
+            'otp_expiry_seconds' => 'nullable|integer|min:30|max:300',
         ]);
 
-        SiteSetting::set('mail_mailer', $request->mail_mailer, 'mail');
-        SiteSetting::set('mail_host', trim($request->mail_host), 'mail');
-        SiteSetting::set('mail_port', trim($request->mail_port), 'mail');
-        SiteSetting::set('mail_username', trim($request->mail_username ?? ''), 'mail');
-        SiteSetting::set('mail_password', trim($request->mail_password ?? ''), 'mail');
-        SiteSetting::set('mail_encryption', $request->mail_encryption, 'mail');
-        SiteSetting::set('mail_from_address', trim($request->mail_from_address), 'mail');
-        SiteSetting::set('mail_from_name', trim($request->mail_from_name), 'mail');
+        $host = trim($request->mail_host);
+        $port = trim($request->mail_port);
+        $username = trim($request->mail_username ?? '');
+        $password = trim($request->mail_password ?? '');
+        $encryption = $request->mail_encryption;
+        $fromAddress = trim($request->mail_from_address);
+        $fromName = trim($request->mail_from_name);
+        $brevoApiKey = trim($request->brevo_api_key ?? '');
+        $provider = $request->input('mail_provider', 'smtp');
+        $otpExpiry = (int)$request->input('otp_expiry_seconds', 60);
 
-        return back()->with('success', 'SMTP ও ইমেইল কনফিগারেশন সফলভাবে ডাটাবেজে সংরক্ষিত হয়েছে! পরবর্তীতে যেকোনো সময় এখান থেকে পরিবর্তন করা যাবে।');
+        // Save mail_* keys
+        SiteSetting::set('mail_mailer', $request->mail_mailer, 'mail');
+        SiteSetting::set('mail_host', $host, 'mail');
+        SiteSetting::set('mail_port', $port, 'mail');
+        SiteSetting::set('mail_username', $username, 'mail');
+        SiteSetting::set('mail_password', $password, 'mail');
+        SiteSetting::set('mail_encryption', $encryption, 'mail');
+        SiteSetting::set('mail_from_address', $fromAddress, 'mail');
+        SiteSetting::set('mail_from_name', $fromName, 'mail');
+        SiteSetting::set('brevo_api_key', $brevoApiKey, 'mail');
+        SiteSetting::set('mail_provider', $provider, 'mail');
+        SiteSetting::set('otp_expiry_seconds', $otpExpiry, 'mail');
+
+        // Mirror to smtp_* keys for legacy backward compatibility
+        SiteSetting::set('smtp_host', $host, 'mail');
+        SiteSetting::set('smtp_port', $port, 'mail');
+        SiteSetting::set('smtp_username', $username, 'mail');
+        SiteSetting::set('smtp_password', $password, 'mail');
+        SiteSetting::set('smtp_encryption', $encryption, 'mail');
+
+        return back()->with('success', 'SMTP ও Brevo ইমেইল কনফিগারেশন সফলভাবে ডাটাবেজে সংরক্ষিত হয়েছে! সার্ভারে এই নতুন সেটিংস কার্যকর করা হয়েছে।');
     }
 
     /**
@@ -145,5 +174,37 @@ class AdminMailController extends Controller
 
             return back()->with('error', 'ইমেইল পাঠাতে ব্যর্থ: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Send a real test OTP email using the exact template and Brevo service.
+     */
+    public function sendTestOtp(Request $request)
+    {
+        $request->validate([
+            'test_email' => 'required|email',
+        ]);
+
+        $testEmail = trim($request->test_email);
+        $sampleOtp = sprintf('%06d', random_int(100000, 999999));
+
+        $result = BrevoMailService::sendOtpEmail($testEmail, 'Admin Preview', $sampleOtp, 60);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => $result['success'],
+                'message' => $result['success']
+                    ? "সফল! ৬-সংখ্যার প্রিভিউ ওটিপি ({$sampleOtp}) ইমেইল {$testEmail} এ পাঠানো হয়েছে [প্রোভাইডার: {$result['provider']}]।"
+                    : "ওটিপি ইমেইল পাঠাতে ত্রুটি: " . $result['message'],
+                'otp' => $sampleOtp,
+                'provider' => $result['provider'] ?? 'Unknown',
+            ], $result['success'] ? 200 : 500);
+        }
+
+        if ($result['success']) {
+            return back()->with('success', "সফল! প্রিভিউ ওটিপি ({$sampleOtp}) ইমেইল {$testEmail} ঠিকানায় পাঠানো হয়েছে।");
+        }
+
+        return back()->with('error', "ওটিপি পাঠাতে ব্যর্থ: " . $result['message']);
     }
 }

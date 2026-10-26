@@ -8,22 +8,47 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
 use App\Models\User;
+use App\Models\PasswordResetOtp;
 
 class ResetPasswordController extends Controller
 {
     /**
-     * Display the password reset view for the given token.
+     * Display the password reset view for the given verified OTP token.
      */
     public function showResetForm(Request $request, $token = null)
     {
+        $token = $token ?? $request->token;
+        $email = trim(strtolower($request->email ?? ''));
+
+        // 1. Verify token in password_reset_otps
+        $validOtp = PasswordResetOtp::where('email', $email)
+            ->where('token', $token)
+            ->where('is_verified', true)
+            ->where('expires_at', '>', Carbon::now())
+            ->first();
+
+        // 2. Fallback check in password_reset_tokens
+        if (!$validOtp) {
+            $legacy = DB::table('password_reset_tokens')
+                ->where('email', $email)
+                ->where('token', $token)
+                ->first();
+
+            if (!$legacy || Carbon::parse($legacy->created_at)->addMinutes(15)->isPast()) {
+                return redirect()->route('password.request')->withErrors([
+                    'email' => 'পাসওয়ার্ড রিসেট টোকেনটি অবৈধ অথবা মেয়াদ শেষ হয়ে গেছে। অনুগ্রহ করে আবার ওটিপি কোড রিকোয়েস্ট করুন।'
+                ]);
+            }
+        }
+
         return view('auth.reset-password', [
             'token' => $token,
-            'email' => $request->email,
+            'email' => $email,
         ]);
     }
 
     /**
-     * Reset the user's password.
+     * Reset the user's password securely.
      */
     public function reset(Request $request)
     {
@@ -41,36 +66,44 @@ class ResetPasswordController extends Controller
 
         $email = trim(strtolower($request->email));
 
-        // Find token record
-        $record = DB::table('password_reset_tokens')
-            ->where('email', $email)
+        // Verify valid verified OTP record
+        $validOtp = PasswordResetOtp::where('email', $email)
             ->where('token', $request->token)
+            ->where('is_verified', true)
+            ->where('expires_at', '>', Carbon::now())
             ->first();
 
-        if (!$record) {
-            return back()->withErrors(['email' => 'এই পাসওয়ার্ড রিসেট লিংকটি অবৈধ অথবা ইতিমধ্যে ব্যবহৃত হয়েছে।']);
-        }
+        if (!$validOtp) {
+            $legacy = DB::table('password_reset_tokens')
+                ->where('email', $email)
+                ->where('token', $request->token)
+                ->first();
 
-        // Check if token expired (60 minutes expiry)
-        $createdAt = Carbon::parse($record->created_at);
-        if ($createdAt->addMinutes(60)->isPast()) {
-            DB::table('password_reset_tokens')->where('email', $email)->delete();
-            return back()->withErrors(['email' => 'এই পাসওয়ার্ড রিসেট লিংকের মেয়াদ শেষ হয়ে গেছে। অনুগ্রহ করে পুনরায় আবেদন করুন।']);
+            if (!$legacy || Carbon::parse($legacy->created_at)->addMinutes(15)->isPast()) {
+                return redirect()->route('password.request')->withErrors([
+                    'email' => 'পাসওয়ার্ড রিসেটের সেশনের মেয়াদ শেষ হয়ে গেছে। অনুগ্রহ করে নতুন করে ওটিপি রিকোয়েস্ট করুন।'
+                ]);
+            }
         }
 
         $user = User::where('email', $email)->first();
 
         if (!$user) {
-            return back()->withErrors(['email' => 'ব্যবহারকারী পাওয়া যায়নি।']);
+            return redirect()->route('password.request')->withErrors(['email' => 'ব্যবহারকারী অ্যাকাউন্ট পাওয়া যায়নি।']);
         }
 
-        // Update password
+        // Update user password with secure bcrypt/argon hash
         $user->password = Hash::make($request->password);
         $user->save();
 
-        // Delete used token
+        // Invalidate all tokens for this email
+        PasswordResetOtp::where('email', $email)->delete();
         DB::table('password_reset_tokens')->where('email', $email)->delete();
+        session()->forget('password_reset_email');
 
-        return redirect()->route('login')->with('success', 'আপনার পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে! এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।');
+        return redirect()->route('login')->with(
+            'success',
+            'আপনার পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে! এখন নতুন পাসওয়ার্ড দিয়ে সিস্টেমে লগইন করুন।'
+        );
     }
 }

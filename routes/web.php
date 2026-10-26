@@ -115,11 +115,22 @@ Route::post('/instructor/register', [AuthController::class, 'instructorRegister'
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/demo-login/{role}', [AuthController::class, 'demoLogin'])->name('demo.login');
 
-// Password Reset Routes
+// Password Reset Routes (Brevo OTP Powered - 1 Minute Strict Expiry)
 Route::get('/forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-Route::post('/forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+Route::post('/forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail'])
+    ->middleware(['throttle:6,1'])
+    ->name('password.email');
+Route::get('/forgot-password/verify', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'showVerifyForm'])->name('password.otp.verify');
+Route::post('/forgot-password/verify', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'verifyOtp'])
+    ->middleware(['throttle:10,1'])
+    ->name('password.otp.submit');
+Route::post('/forgot-password/resend', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'resendOtp'])
+    ->middleware(['throttle:5,1'])
+    ->name('password.otp.resend');
 Route::get('/reset-password/{token}', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])->name('password.reset');
-Route::post('/reset-password', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('password.update');
+Route::post('/reset-password', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])
+    ->middleware(['throttle:10,1'])
+    ->name('password.update');
 
 // Public Agency Service Order Form
 Route::get('/services/order', [\App\Http\Controllers\ServiceOrderController::class, 'create'])->name('services.order');
@@ -220,6 +231,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Agency Dynamic Services Catalog Management (সার্ভিস তৈরি, এডিট ও ডিলিট)
     Route::get('/agency-services', [\App\Http\Controllers\Admin\AdminAgencyServiceController::class, 'index'])->name('agency-services.index');
+    Route::get('/agency-services/{id}', [\App\Http\Controllers\Admin\AdminAgencyServiceController::class, 'show'])->name('agency-services.show');
     Route::post('/agency-services', [\App\Http\Controllers\Admin\AdminAgencyServiceController::class, 'store'])->name('agency-services.store');
     Route::put('/agency-services/{id}', [\App\Http\Controllers\Admin\AdminAgencyServiceController::class, 'update'])->name('agency-services.update');
     Route::post('/agency-services/{id}/toggle', [\App\Http\Controllers\Admin\AdminAgencyServiceController::class, 'toggle'])->name('agency-services.toggle');
@@ -358,6 +370,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/mail', [\App\Http\Controllers\Admin\AdminMailController::class, 'index'])->name('mail.index');
     Route::post('/mail', [\App\Http\Controllers\Admin\AdminMailController::class, 'update'])->name('mail.update');
     Route::post('/mail/test', [\App\Http\Controllers\Admin\AdminMailController::class, 'sendTest'])->name('mail.test');
+    Route::post('/mail/test-otp', [\App\Http\Controllers\Admin\AdminMailController::class, 'sendTestOtp'])->name('mail.test-otp');
 
     // WhatsApp Gateway Management (Kotha Sender API)
     Route::get('/whatsapp', [\App\Http\Controllers\Admin\AdminWhatsAppController::class, 'index'])->name('whatsapp.index');
