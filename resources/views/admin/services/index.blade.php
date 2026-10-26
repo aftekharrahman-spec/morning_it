@@ -3,206 +3,8 @@
 @section('title', 'এজেন্সি গিগ ও ৩-টিয়ার প্যাকেজ ম্যানেজার — Fiverr Catalog')
 
 @section('content')
-<div class="space-y-6" x-data="{
-    viewMode: 'cards',
-    createModal: false,
-    editModal: false,
-    previewModal: false,
-    currentService: null,
-    previewService: null,
-    previewActiveTab: 'basic',
-    previewActiveImg: 0,
-    editTab: 'packages',
-    createTab: 'packages',
-    editPackageTier: 'basic',
-    createPackageTier: 'basic',
-    allServices: @json($services),
-    createImagePreview: null,
-    createGalleryPreviews: [],
-    editImagePreview: null,
-    editGalleryImages: [],
-    newEditGalleryPreviews: [],
-    createPackages: {
-        basic: {
-            name: 'বেসিক প্যাকেজ (Starter)',
-            price: '৳ ২,৫০০',
-            delivery_time: '২ দিন',
-            revisions: '৩ বার রিভিশন',
-            description: '১টি ইউনিক কনসেপ্ট ডিজাইন + হাই রেজোলিউশন ফাইল (JPG, PNG)',
-            features_text: '১টি ইউনিক কনসেপ্ট ডিজাইন\nহাই রেজোলিউশন (300 DPI)\nস্বচ্ছ ব্যাকগ্রাউন্ড ফাইল (PNG)\nকমার্শিয়াল ইউজেস লাইসেন্স'
-        },
-        standard: {
-            name: 'স্ট্যান্ডার্ড প্যাকেজ (Recommended)',
-            price: '৳ ৫,৫০০',
-            delivery_time: '৩ দিন',
-            revisions: '৫ বার রিভিশন',
-            description: '২টি আলাদা ইউনিক কনসেপ্ট + এডিটেবল ভেক্টর ও সোর্স ফাইল + ৩ডি মকআপ',
-            features_text: '২টি সম্পূর্ণ আলাদা ইউনিক কনসেপ্ট\nএডিটেবল ভেক্টর ও সোর্স ফাইল (AI, EPS, SVG)\nপ্রিন্ট রেডি হাই-রেজোলিউশন ফাইল\n৩ডি রিয়্যালিস্টিক প্রিভিউ মকআপ\nসোশ্যাল মিডিয়া ডিসপ্লে কিট'
-        },
-        premium: {
-            name: 'প্রিমিয়াম ভিআইপি স্যুট (VIP Agency)',
-            price: '৳ ১০,৫০০',
-            delivery_time: '৫ দিন',
-            revisions: 'আনলিমিটেড রিভিশন',
-            description: '৩টি আল্ট্রা-প্রিমিয়াম কনসেপ্ট + কমপ্লিট ব্র্যান্ড গাইডলাইন বুকলেট + স্টেশনারি কিট + আজীবন ভিআইপি সাপোর্ট',
-            features_text: '৩টি আল্ট্রা-প্রিমিয়াম ইউনিক কনসেপ্ট\nফুল ব্র্যান্ড স্টাইল গাইডলাইন (কালার, ফন্ট ও রুলস)\nসম্পূর্ণ সোর্স ও ভেক্টর ফাইল (AI, PSD, EPS, SVG)\nসোশ্যাল মিডিয়া কমপ্লিট কিট ও কভার ব্যানার\nবিজনেস কার্ড ও লেটারহেড স্টেশনারি ডিজাইন\nআজীবন ভিআইপি সাপোর্ট ও আনলিমিটেড রিভিশন'
-        }
-    },
-    editPackages: {
-        basic: { name: '', price: '', delivery_time: '', revisions: '', description: '', features_text: '' },
-        standard: { name: '', price: '', delivery_time: '', revisions: '', description: '', features_text: '' },
-        premium: { name: '', price: '', delivery_time: '', revisions: '', description: '', features_text: '' }
-    },
-    openEdit(service) {
-        if (!service) return;
-        this.currentService = service;
-        this.editImagePreview = service.image_url || null;
-        
-        let gall = Array.isArray(service.gallery_images) ? [...service.gallery_images] : [];
-        if (service.image_url && !gall.includes(service.image_url)) {
-            gall.unshift(service.image_url);
-        }
-        this.editGalleryImages = gall;
-        this.newEditGalleryPreviews = [];
+<div class="space-y-6" x-data="agencyServicesAdmin()">
 
-        let pkgs = (service && service.packages_data && typeof service.packages_data === 'object')
-            ? service.packages_data
-            : ((service && service.packages && typeof service.packages === 'object') ? service.packages : {});
-
-        let b = pkgs.basic || {};
-        let s = pkgs.standard || {};
-        let p = pkgs.premium || {};
-
-        this.editPackages = {
-            basic: {
-                name: b.name || 'বেসিক প্যাকেজ (Starter)',
-                price: b.price || service.starting_price || '৳ ২,৫০০',
-                delivery_time: b.delivery_time || service.delivery_time || '২ দিন',
-                revisions: b.revisions || service.revisions || '৩ বার রিভিশন',
-                description: b.description || '',
-                features_text: Array.isArray(b.features) ? b.features.join('\n') : (Array.isArray(service.features) ? service.features.join('\n') : '')
-            },
-            standard: {
-                name: s.name || 'স্ট্যান্ডার্ড প্যাকেজ (Recommended)',
-                price: s.price || '৳ ৫,৫০০',
-                delivery_time: s.delivery_time || '৩ দিন',
-                revisions: s.revisions || '৫ বার রিভিশন',
-                description: s.description || '',
-                features_text: Array.isArray(s.features) ? s.features.join('\n') : ''
-            },
-            premium: {
-                name: p.name || 'প্রিমিয়াম ভিআইপি স্যুট (VIP Agency)',
-                price: p.price || '৳ ১০,৫০০',
-                delivery_time: p.delivery_time || '৫ দিন',
-                revisions: p.revisions || 'আনলিমিটেড রিভিশন',
-                description: p.description || '',
-                features_text: Array.isArray(p.features) ? p.features.join('\n') : ''
-            }
-        };
-
-        this.editTab = 'packages';
-        this.editPackageTier = 'basic';
-        this.editModal = true;
-    },
-    openPreview(service) {
-        if (!service) return;
-        this.previewService = service;
-        this.previewActiveTab = 'basic';
-        this.previewActiveImg = 0;
-        this.previewModal = true;
-    },
-    getPreviewGallery() {
-        if (!this.previewService) return [];
-        let gall = Array.isArray(this.previewService.gallery_list) ? this.previewService.gallery_list : [];
-        if (gall.length === 0 && this.previewService.image_url) {
-            gall = [this.previewService.image_url];
-        }
-        return gall.length > 0 ? gall : ['/images/gigs/gig-logo-design.jpg'];
-    },
-    getCurrentPreviewPkg() {
-        if (!this.previewService) return {};
-        let pkgs = this.previewService.packages_data || this.previewService.packages || {};
-        if (pkgs[this.previewActiveTab]) {
-            return pkgs[this.previewActiveTab];
-        }
-        return {
-            name: this.previewActiveTab.toUpperCase() + ' Package',
-            price: this.previewService.starting_price || '৳ ২,৫০০',
-            delivery_time: this.previewService.delivery_time || '২ দিন',
-            revisions: this.previewService.revisions || '৩ বার',
-            description: '',
-            features: this.previewService.features || []
-        };
-    },
-    nextPreviewImg() {
-        let gall = this.getPreviewGallery();
-        if (gall.length > 1) {
-            this.previewActiveImg = (this.previewActiveImg + 1) % gall.length;
-        }
-    },
-    prevPreviewImg() {
-        let gall = this.getPreviewGallery();
-        if (gall.length > 1) {
-            this.previewActiveImg = (this.previewActiveImg - 1 + gall.length) % gall.length;
-        }
-    },
-    removeEditGalleryImage(index) {
-        this.editGalleryImages.splice(index, 1);
-        if (this.editGalleryImages.length > 0) {
-            this.editImagePreview = this.editGalleryImages[0];
-            if (this.currentService) {
-                this.currentService.image_url = this.editGalleryImages[0];
-            }
-        }
-    },
-    handleCoverChange(e, type) {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                if (type === 'create') {
-                    this.createImagePreview = ev.target.result;
-                } else {
-                    this.editImagePreview = ev.target.result;
-                }
-            };
-            reader.readAsDataURL(file);
-        }
-    },
-    handleMultipleGallery(e, type) {
-        const files = Array.from(e.target.files);
-        if (type === 'create') {
-            this.createGalleryPreviews = [];
-            files.forEach(file => {
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    this.createGalleryPreviews.push(ev.target.result);
-                };
-                reader.readAsDataURL(file);
-            });
-        } else {
-            this.newEditGalleryPreviews = [];
-            files.forEach(file => {
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    this.newEditGalleryPreviews.push(ev.target.result);
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-    },
-    init() {
-        const editId = {{ $editServiceId ? (int)$editServiceId : 'null' }};
-        if (editId && Array.isArray(this.allServices)) {
-            const target = this.allServices.find(s => Number(s.id) === Number(editId));
-            if (target) {
-                this.$nextTick(() => {
-                    this.openEdit(target);
-                });
-            }
-        }
-    }
-}">
 
     <!-- Top Header & View Controls -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs">
@@ -482,7 +284,7 @@
                 <!-- Card Actions Footer -->
                 <div class="p-4 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
                     <!-- Preview Button -->
-                    <button type="button" @click="openPreview({{ json_encode($srv) }})"
+                    <button type="button" @click="openPreviewById({{ $srv->id }})"
                             class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
                             title="Fiverr প্রিভিউ দেখুন">
                         <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
@@ -490,7 +292,7 @@
                     </button>
 
                     <!-- Edit & Manage Packages Button -->
-                    <button type="button" @click="openEdit({{ json_encode($srv) }})"
+                    <button type="button" @click="openEditById({{ $srv->id }})"
                             class="flex-1 py-2 px-3 rounded-xl bg-[#E11D74] hover:bg-[#C51162] text-white text-xs font-extrabold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                         <span>এডিট ও প্যাকেজ কন্ট্রোল</span>
@@ -633,13 +435,13 @@
 
                         <!-- Actions -->
                         <td class="py-4 px-4 align-top text-right space-x-1 whitespace-nowrap">
-                            <button @click="openPreview({{ json_encode($srv) }})" type="button"
+                            <button @click="openPreviewById({{ $srv->id }})" type="button"
                                     class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
                                     title="Fiverr প্রিভিউ">
                                 <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>
 
-                            <button @click="openEdit({{ json_encode($srv) }})" type="button"
+                            <button @click="openEditById({{ $srv->id }})" type="button"
                                     class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#E11D74] hover:bg-[#C51162] text-white text-xs font-bold transition-colors cursor-pointer shadow-xs">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                 <span>এডিট ও প্যাকেজ</span>
@@ -1817,4 +1619,221 @@
     </div>
 
 </div>
+
+<script>
+window.agencyServicesAdmin = function() {
+    return {
+        viewMode: 'cards',
+        createModal: false,
+        editModal: false,
+        previewModal: false,
+        currentService: null,
+        previewService: null,
+        previewActiveTab: 'basic',
+        previewActiveImg: 0,
+        editTab: 'packages',
+        createTab: 'packages',
+        editPackageTier: 'basic',
+        createPackageTier: 'basic',
+        allServices: {!! json_encode($services, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) !!},
+        createImagePreview: null,
+        createGalleryPreviews: [],
+        editImagePreview: null,
+        editGalleryImages: [],
+        newEditGalleryPreviews: [],
+        createPackages: {
+            basic: {
+                name: 'বেসিক প্যাকেজ (Starter)',
+                price: '৳ ২,৫০০',
+                delivery_time: '২ দিন',
+                revisions: '৩ বার রিভিশন',
+                description: '১টি ইউনিক কনসেপ্ট ডিজাইন + হাই রেজোলিউশন ফাইল (JPG, PNG)',
+                features_text: "১টি ইউনিক কনসেপ্ট ডিজাইন\nহাই রেজোলিউশন (300 DPI)\nস্বচ্ছ ব্যাকগ্রাউন্ড ফাইল (PNG)\nকমার্শিয়াল ইউজেস লাইসেন্স"
+            },
+            standard: {
+                name: 'স্ট্যান্ডার্ড প্যাকেজ (Recommended)',
+                price: '৳ ৫,৫০০',
+                delivery_time: '৩ দিন',
+                revisions: '৫ বার রিভিশন',
+                description: '২টি আলাদা ইউনিক কনসেপ্ট + এডিটেবল ভেক্টর ও সোর্স ফাইল + ৩ডি মকআপ',
+                features_text: "২টি সম্পূর্ণ আলাদা ইউনিক কনসেপ্ট\nএডিটেবল ভেক্টর ও সোর্স ফাইল (AI, EPS, SVG)\nপ্রিন্ট রেডি হাই-রেজোলিউশন ফাইল\n৩ডি রিয়্যালিস্টিক প্রিভিউ মকআপ\nসোশ্যাল মিডিয়া ডিসপ্লে কিট"
+            },
+            premium: {
+                name: 'প্রিমিয়াম ভিআইপি স্যুট (VIP Agency)',
+                price: '৳ ১০,৫০০',
+                delivery_time: '৫ দিন',
+                revisions: 'আনলিমিটেড রিভিশন',
+                description: '৩টি আল্ট্রা-প্রিমিয়াম কনসেপ্ট + কমপ্লিট ব্র্যান্ড গাইডলাইন বুকলেট + স্টেশনারি কিট + আজীবন ভিআইপি সাপোর্ট',
+                features_text: "৩টি আল্ট্রা-প্রিমিয়াম ইউনিক কনসেপ্ট\nফুল ব্র্যান্ড স্টাইল গাইডলাইন (কালার, ফন্ট ও রুলস)\nসম্পূর্ণ সোর্স ও ভেক্টর ফাইল (AI, PSD, EPS, SVG)\nসোশ্যাল মিডিয়া কমপ্লিট কিট ও কভার ব্যানার\nবিজনেস কার্ড ও লেটারহেড স্টেশনারি ডিজাইন\nআজীবন ভিআইপি সাপোর্ট ও আনলিমিটেড রিভিশন"
+            }
+        },
+        editPackages: {
+            basic: { name: '', price: '', delivery_time: '', revisions: '', description: '', features_text: '' },
+            standard: { name: '', price: '', delivery_time: '', revisions: '', description: '', features_text: '' },
+            premium: { name: '', price: '', delivery_time: '', revisions: '', description: '', features_text: '' }
+        },
+        openEditById(id) {
+            const s = this.allServices.find(item => Number(item.id) === Number(id));
+            if (s) {
+                this.openEdit(s);
+            }
+        },
+        openPreviewById(id) {
+            const s = this.allServices.find(item => Number(item.id) === Number(id));
+            if (s) {
+                this.openPreview(s);
+            }
+        },
+        openEdit(service) {
+            if (!service) return;
+            this.currentService = Object.assign({}, service);
+            this.editImagePreview = service.image_url || null;
+            
+            let gall = Array.isArray(service.gallery_images) ? [...service.gallery_images] : [];
+            if (service.image_url && !gall.includes(service.image_url)) {
+                gall.unshift(service.image_url);
+            }
+            this.editGalleryImages = gall;
+            this.newEditGalleryPreviews = [];
+
+            let pkgs = (service && service.packages_data && typeof service.packages_data === 'object')
+                ? service.packages_data
+                : ((service && service.packages && typeof service.packages === 'object') ? service.packages : {});
+
+            let b = pkgs.basic || {};
+            let s = pkgs.standard || {};
+            let p = pkgs.premium || {};
+
+            this.editPackages = {
+                basic: {
+                    name: b.name || 'বেসিক প্যাকেজ (Starter)',
+                    price: b.price || service.starting_price || '৳ ২,৫০০',
+                    delivery_time: b.delivery_time || service.delivery_time || '২ দিন',
+                    revisions: b.revisions || service.revisions || '৩ বার রিভিশন',
+                    description: b.description || '',
+                    features_text: Array.isArray(b.features) ? b.features.join('\n') : (Array.isArray(service.features) ? service.features.join('\n') : '')
+                },
+                standard: {
+                    name: s.name || 'স্ট্যান্ডার্ড প্যাকেজ (Recommended)',
+                    price: s.price || '৳ ৫,৫০০',
+                    delivery_time: s.delivery_time || '৩ দিন',
+                    revisions: s.revisions || '৫ বার রিভিশন',
+                    description: s.description || '',
+                    features_text: Array.isArray(s.features) ? s.features.join('\n') : ''
+                },
+                premium: {
+                    name: p.name || 'প্রিমিয়াম ভিআইপি স্যুট (VIP Agency)',
+                    price: p.price || '৳ ১০,৫০০',
+                    delivery_time: p.delivery_time || '৫ দিন',
+                    revisions: p.revisions || 'আনলিমিটেড রিভিশন',
+                    description: p.description || '',
+                    features_text: Array.isArray(p.features) ? p.features.join('\n') : ''
+                }
+            };
+
+            this.editTab = 'packages';
+            this.editPackageTier = 'basic';
+            this.editModal = true;
+        },
+        openPreview(service) {
+            if (!service) return;
+            this.previewService = service;
+            this.previewActiveTab = 'basic';
+            this.previewActiveImg = 0;
+            this.previewModal = true;
+        },
+        getPreviewGallery() {
+            if (!this.previewService) return [];
+            let gall = Array.isArray(this.previewService.gallery_list) ? this.previewService.gallery_list : [];
+            if (gall.length === 0 && this.previewService.image_url) {
+                gall = [this.previewService.image_url];
+            }
+            return gall.length > 0 ? gall : ['/images/gigs/gig-logo-design.jpg'];
+        },
+        getCurrentPreviewPkg() {
+            if (!this.previewService) return {};
+            let pkgs = this.previewService.packages_data || this.previewService.packages || {};
+            if (pkgs[this.previewActiveTab]) {
+                return pkgs[this.previewActiveTab];
+            }
+            return {
+                name: this.previewActiveTab.toUpperCase() + ' Package',
+                price: this.previewService.starting_price || '৳ ২,৫০০',
+                delivery_time: this.previewService.delivery_time || '২ দিন',
+                revisions: this.previewService.revisions || '৩ বার',
+                description: '',
+                features: this.previewService.features || []
+            };
+        },
+        nextPreviewImg() {
+            let gall = this.getPreviewGallery();
+            if (gall.length > 1) {
+                this.previewActiveImg = (this.previewActiveImg + 1) % gall.length;
+            }
+        },
+        prevPreviewImg() {
+            let gall = this.getPreviewGallery();
+            if (gall.length > 1) {
+                this.previewActiveImg = (this.previewActiveImg - 1 + gall.length) % gall.length;
+            }
+        },
+        removeEditGalleryImage(index) {
+            this.editGalleryImages.splice(index, 1);
+            if (this.editGalleryImages.length > 0) {
+                this.editImagePreview = this.editGalleryImages[0];
+                if (this.currentService) {
+                    this.currentService.image_url = this.editGalleryImages[0];
+                }
+            }
+        },
+        handleCoverChange(e, type) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    if (type === 'create') {
+                        this.createImagePreview = ev.target.result;
+                    } else {
+                        this.editImagePreview = ev.target.result;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        },
+        handleMultipleGallery(e, type) {
+            const files = Array.from(e.target.files);
+            if (type === 'create') {
+                this.createGalleryPreviews = [];
+                files.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        this.createGalleryPreviews.push(ev.target.result);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            } else {
+                this.newEditGalleryPreviews = [];
+                files.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        this.newEditGalleryPreviews.push(ev.target.result);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+        },
+        init() {
+            const editId = {{ $editServiceId ? (int)$editServiceId : 'null' }};
+            if (editId && Array.isArray(this.allServices)) {
+                const target = this.allServices.find(s => Number(s.id) === Number(editId));
+                if (target) {
+                    this.$nextTick(() => {
+                        this.openEdit(target);
+                    });
+                }
+            }
+        }
+    };
+};
+</script>
 @endsection

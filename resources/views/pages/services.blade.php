@@ -324,89 +324,17 @@
     @endif
 
     <!-- 2. Core Agency Gigs Showcase (Fiverr-Style Visual Cards) -->
-    @php $gridEnabled = \App\Models\SiteSetting::get('services_grid_enabled', '1') !== '0'; @endphp
+    @php 
+        $gridEnabled = \App\Models\SiteSetting::get('services_grid_enabled', '1') !== '0';
+        $activeServices = isset($services) && $services->count() > 0 
+            ? $services 
+            : \App\Models\AgencyService::active()->get();
+    @endphp
     @if($gridEnabled || $isBuilderAdmin)
     <section id="services_grid" data-section-id="services_grid" data-section-name="2. Fiverr-Style Agency Gigs" data-section-key="services_grid_enabled" 
-             x-data="{
-                 activeCategory: 'all',
-                 previewModal: false,
-                 previewGig: null,
-                 previewGigGallery: [],
-                 previewActiveImg: 0,
-                 previewActiveTab: 'basic',
-                 previewPackages: {
-                     basic: { name: 'বেসিক প্যাকেজ', price: '৳ ২,৫০০', delivery_time: '২ দিন', revisions: '৩ বার', description: '', features: [] },
-                     standard: { name: 'স্ট্যান্ডার্ড প্যাকেজ', price: '৳ ৫,০০০', delivery_time: '৩ দিন', revisions: '৫ বার', description: '', features: [] },
-                     premium: { name: 'প্রিমিয়াম প্যাকেজ', price: '৳ ১০,০০০', delivery_time: '৫ দিন', revisions: 'আনলিমিটেড', description: '', features: [] }
-                 },
-                 openPreview(gig, galleryList, packagesObj) {
-                     this.previewGig = gig;
-                     let gall = Array.isArray(galleryList) && galleryList.length > 0 ? [...galleryList] : [];
-                     if (gig && gig.image_url && !gall.includes(gig.image_url)) {
-                         gall.unshift(gig.image_url);
-                     }
-                     if (gall.length === 0 && gig && gig.image_url) {
-                         gall = [gig.image_url];
-                     }
-                     this.previewGigGallery = gall;
-                     this.previewActiveImg = 0;
-
-                     let pkgs = packagesObj || (gig ? gig.packages : null) || {};
-                     let basePrice = (gig && gig.starting_price) ? gig.starting_price : '৳ ২,৫০০';
-                     this.previewPackages = {
-                         basic: (pkgs && pkgs.basic) ? pkgs.basic : {
-                             name: 'বেসিক প্যাকেজ (Starter)',
-                             price: basePrice,
-                             delivery_time: (gig && gig.delivery_time) ? gig.delivery_time : '২-৩ দিন',
-                             revisions: (gig && gig.revisions) ? gig.revisions : '৩ বার রিভিশন',
-                             description: (gig && gig.tagline) ? gig.tagline : 'বেসিক প্যাকেজ সলিউশন',
-                             features: (gig && gig.features) ? gig.features : ['১০০% ইউনিক কনসেপ্ট', 'হাই-রেজোলিউশন ফাইল']
-                         },
-                         standard: (pkgs && pkgs.standard) ? pkgs.standard : {
-                             name: 'স্ট্যান্ডার্ড প্যাকেজ (Recommended)',
-                             price: '৳ ৫,০০০+',
-                             delivery_time: '৩-৪ দিন',
-                             revisions: '৫ বার রিভিশন',
-                             description: 'স্ট্যান্ডার্ড প্রফেশনাল সলিউশন — সোর্স ফাইল ও একাধিক ভ্যারিয়েশন সহ',
-                             features: [...((gig && gig.features) || []), 'এডিটেবল সোর্স ফাইল', '৩ডি রিয়্যালিস্টিক প্রিভিউ']
-                         },
-                         premium: (pkgs && pkgs.premium) ? pkgs.premium : {
-                             name: 'প্রিমিয়াম ভিআইপি স্যুট (VIP Agency)',
-                             price: '৳ ১০,০০০+',
-                             delivery_time: '৫-৭ দিন',
-                             revisions: 'আনলিমিটেড রিভিশন',
-                             description: 'আল্ট্রা প্রিমিয়াম ফুল স্যুট — সম্পূর্ণ এজেন্সি লেভেল ডেলিভারেবলস ও লাইফটাইম সাপোর্ট',
-                             features: [...((gig && gig.features) || []), 'সম্পূর্ণ সোর্স ও ভেক্টর ফাইল', 'কমপ্লিট ব্র্যান্ড গাইডলাইন', 'আনলিমিটেড রিভিশন ও ভিআইপি সাপোর্ট']
-                         }
-                     };
-                     this.previewActiveTab = 'basic';
-                     this.previewModal = true;
-                 },
-                 getCurrentPkg() {
-                     if (this.previewPackages && this.previewPackages[this.previewActiveTab]) {
-                         return this.previewPackages[this.previewActiveTab];
-                     }
-                     return { name: 'প্যাকেজ', price: '৳ ২,৫০০', delivery_time: '২ দিন', revisions: '৩ বার', description: '', features: [] };
-                 },
-                 nextPreviewImg() {
-                     if (this.previewGigGallery.length > 1) {
-                         this.previewActiveImg = (this.previewActiveImg + 1) % this.previewGigGallery.length;
-                     }
-                 },
-                 prevPreviewImg() {
-                     if (this.previewGigGallery.length > 1) {
-                         this.previewActiveImg = (this.previewActiveImg - 1 + this.previewGigGallery.length) % this.previewGigGallery.length;
-                     }
-                 }
-             }"
+             x-data="agencyServicesFrontend()"
              class="py-20 md:py-24 bg-[#FAFAFC] border-b border-slate-200/80 {{ !$gridEnabled ? 'cms-hidden' : '' }}">
         <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            
-            @php
-                $activeServices = isset($services) && $services->count() > 0 
-                    ? $services 
-                    : \App\Models\AgencyService::active()->get();
-            @endphp
 
             <!-- Section Header -->
             <div class="text-center max-w-3xl mx-auto space-y-3.5">
@@ -498,7 +426,7 @@
                     
                     <!-- Top Section: Image Mockup & Visual Badges -->
                     <div class="relative w-full aspect-[16/9] overflow-hidden bg-slate-900 cursor-pointer"
-                         @click="openPreview({{ json_encode($srv) }}, {{ json_encode($cardGallery) }}, {{ json_encode($srv->getPackages()) }})">
+                         @click="openPreviewById({{ $srv->id }})">
                         <img src="{{ $srv->getDisplayImage() }}" 
                              alt="{{ $srv->title }}" 
                              class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out">
@@ -589,7 +517,7 @@
 
                         <!-- Gig Headline ("I will...") -->
                         <div>
-                            <a href="javascript:void(0)" @click="openPreview({{ json_encode($srv) }}, {{ json_encode($cardGallery) }}, {{ json_encode($srv->getPackages()) }})"
+                            <a href="javascript:void(0)" @click="openPreviewById({{ $srv->id }})"
                                class="block font-heading font-extrabold text-sm sm:text-[15px] text-slate-900 group-hover:text-pink-600 transition-colors line-clamp-2 leading-snug cursor-pointer">
                                 {{ $srv->getDisplayGigTitle() }}
                             </a>
@@ -645,7 +573,7 @@
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <button type="button" @click="openPreview({{ json_encode($srv) }}, {{ json_encode($cardGallery) }}, {{ json_encode($srv->getPackages()) }})"
+                            <button type="button" @click="openPreviewById({{ $srv->id }})"
                                     class="p-2.5 rounded-xl bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors shadow-xs cursor-pointer"
                                     title="কুইক প্রিভিউ ও প্যাকেজ দেখুন">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
@@ -971,6 +899,88 @@
         </div>
 
     </section>
+
+    <script>
+    window.agencyServicesFrontend = function() {
+        return {
+            activeCategory: 'all',
+            previewModal: false,
+            previewGig: null,
+            previewGigGallery: [],
+            previewActiveImg: 0,
+            previewActiveTab: 'basic',
+            allGigs: {!! json_encode($activeServices, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) !!},
+            previewPackages: {
+                basic: { name: 'বেসিক প্যাকেজ', price: '৳ ২,৫০০', delivery_time: '২ দিন', revisions: '৩ বার', description: '', features: [] },
+                standard: { name: 'স্ট্যান্ডার্ড প্যাকেজ', price: '৳ ৫,০০০', delivery_time: '৩ দিন', revisions: '৫ বার', description: '', features: [] },
+                premium: { name: 'প্রিমিয়াম প্যাকেজ', price: '৳ ১০,০০০', delivery_time: '৫ দিন', revisions: 'আনলিমিটেড', description: '', features: [] }
+            },
+            openPreviewById(id) {
+                const gig = this.allGigs.find(g => Number(g.id) === Number(id));
+                if (!gig) return;
+                this.previewGig = gig;
+                let gall = Array.isArray(gig.gallery_list) && gig.gallery_list.length > 0 
+                    ? [...gig.gallery_list] 
+                    : (Array.isArray(gig.gallery_images) ? [...gig.gallery_images] : []);
+                if (gig.image_url && !gall.includes(gig.image_url)) {
+                    gall.unshift(gig.image_url);
+                }
+                if (gall.length === 0 && gig.image_url) {
+                    gall = [gig.image_url];
+                }
+                this.previewGigGallery = gall.length > 0 ? gall : ['/images/gigs/gig-logo-design.jpg'];
+                this.previewActiveImg = 0;
+
+                let pkgs = gig.packages_data || gig.packages || {};
+                let basePrice = gig.starting_price || '৳ ২,৫০০';
+                this.previewPackages = {
+                    basic: (pkgs && pkgs.basic) ? pkgs.basic : {
+                        name: 'বেসিক প্যাকেজ (Starter)',
+                        price: basePrice,
+                        delivery_time: gig.delivery_time || '২-৩ দিন',
+                        revisions: gig.revisions || '৩ বার রিভিশন',
+                        description: gig.tagline || 'বেসিক প্যাকেজ সলিউশন',
+                        features: gig.features || ['১০০% ইউনিক কনসেপ্ট', 'হাই-রেজোলিউশন ফাইল']
+                    },
+                    standard: (pkgs && pkgs.standard) ? pkgs.standard : {
+                        name: 'স্ট্যান্ডার্ড প্যাকেজ (Recommended)',
+                        price: '৳ ৫,০০০+',
+                        delivery_time: gig.delivery_time || '৩-৪ দিন',
+                        revisions: gig.revisions || '৫ বার রিভিশন',
+                        description: 'স্ট্যান্ডার্ড প্রফেশনাল সলিউশন — সোর্স ফাইল ও একাধিক ভ্যারিয়েশন সহ',
+                        features: [...(gig.features || []), 'এডিটেবল সোর্স ফাইল', '৩ডি রিয়্যালিস্টিক প্রিভিউ']
+                    },
+                    premium: (pkgs && pkgs.premium) ? pkgs.premium : {
+                        name: 'প্রিমিয়াম ভিআইপি স্যুট (VIP Agency)',
+                        price: '৳ ১০,০০০+',
+                        delivery_time: gig.delivery_time || '৫-৭ দিন',
+                        revisions: gig.revisions || 'আনলিমিটেড রিভিশন',
+                        description: 'আল্ট্রা প্রিমিয়াম ফুল স্যুট — সম্পূর্ণ এজেন্সি লেভেল ডেলিভারেবলস ও লাইফটাইম সাপোর্ট',
+                        features: [...(gig.features || []), 'সম্পূর্ণ সোর্স ও ভেক্টর ফাইল', 'কমপ্লিট ব্র্যান্ড গাইডলাইন', 'আনলিমিটেড রিভিশন ও ভিআইপি সাপোর্ট']
+                    }
+                };
+                this.previewActiveTab = 'basic';
+                this.previewModal = true;
+            },
+            getCurrentPkg() {
+                if (this.previewPackages && this.previewPackages[this.previewActiveTab]) {
+                    return this.previewPackages[this.previewActiveTab];
+                }
+                return { name: 'প্যাকেজ', price: '৳ ২,৫০০', delivery_time: '২ দিন', revisions: '৩ বার', description: '', features: [] };
+            },
+            nextPreviewImg() {
+                if (this.previewGigGallery.length > 1) {
+                    this.previewActiveImg = (this.previewActiveImg + 1) % this.previewGigGallery.length;
+                }
+            },
+            prevPreviewImg() {
+                if (this.previewGigGallery.length > 1) {
+                    this.previewActiveImg = (this.previewActiveImg - 1 + this.previewGigGallery.length) % this.previewGigGallery.length;
+                }
+            }
+        };
+    };
+    </script>
     @endif
 
 
