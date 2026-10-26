@@ -39,7 +39,7 @@ class BrevoMailService
     }
 
     /**
-     * Send email via Brevo REST API or Brevo SMTP Relay.
+     * Send email via Brevo REST API, Google SMTP, or Custom SMTP Relay.
      *
      * @return array ['success' => bool, 'message' => string, 'provider' => string]
      */
@@ -47,12 +47,12 @@ class BrevoMailService
     {
         $config = self::getConfig();
         $toEmail = trim($toEmail);
-        $toName = trim($toName) ?: 'Student';
+        $toName = trim($toName) ?: 'User';
 
-        // 1. Try Brevo REST API if configured or selected
+        // 1. Try Brevo REST API if configured or explicitly selected
         if (!empty($config['brevo_api_key']) && ($config['provider'] === 'brevo_api' || $config['provider'] === 'auto')) {
             try {
-                $response = Http::withHeaders([
+                $response = Http::withoutVerifying()->withHeaders([
                     'api-key' => $config['brevo_api_key'],
                     'Content-Type' => 'application/json',
                     'Accept' => 'application/json',
@@ -87,7 +87,7 @@ class BrevoMailService
             }
         }
 
-        // 2. Brevo SMTP Relay
+        // 2. High-Speed SMTP (Google Gmail / Brevo SMTP Relay / Hostinger Webmail)
         try {
             config([
                 'mail.default' => 'smtp',
@@ -106,44 +106,62 @@ class BrevoMailService
                         ->subject($subject);
             });
 
+            $providerName = str_contains($config['host'], 'gmail') ? 'Google Gmail SMTP' : (str_contains($config['host'], 'brevo') ? 'Brevo SMTP Relay' : 'Custom SMTP');
+
             return [
                 'success' => true,
-                'message' => 'ইমেইল সফলভাবে প্রেরিত হয়েছে (Brevo SMTP Relay)।',
-                'provider' => 'Brevo SMTP Relay',
+                'message' => 'ইমেইল সফলভাবে প্রেরিত হয়েছে (' . $providerName . ')।',
+                'provider' => $providerName,
             ];
         } catch (Exception $e) {
-            Log::error('Brevo SMTP Relay failed: ' . $e->getMessage());
+            Log::error('SMTP Relay failed: ' . $e->getMessage());
             return [
                 'success' => false,
                 'message' => 'ইমেইল প্রেরণে ত্রুটি: ' . $e->getMessage(),
-                'provider' => 'Brevo SMTP Relay',
+                'provider' => 'SMTP Relay',
             ];
         }
     }
 
     /**
-     * Send password reset OTP email with an enterprise-grade responsive HTML template.
+     * Send password reset OTP email with dynamic customizable template settings.
      */
     public static function sendOtpEmail(string $email, string $name, string $otp, int $expiresInSeconds = 60): array
     {
-        $subject = "🔐 {$otp} হলো আপনার Morning-IT পাসওয়ার্ড রিসেট OTP কোড (মেয়াদ ১ মিনিট)";
+        $appName = SiteSetting::get('mail_from_name', env('MAIL_FROM_NAME', 'Morning-IT'));
+        $subjectTemplate = SiteSetting::get('otp_email_subject', "🔐 {otp} হলো আপনার {app_name} পাসওয়ার্ড রিসেট OTP কোড (মেয়াদ ১ মিনিট)");
+        
+        $subject = str_replace(
+            ['{otp}', '{app_name}', '{name}', '{expire_seconds}'],
+            [$otp, $appName, $name, $expiresInSeconds],
+            $subjectTemplate
+        );
+
         $html = self::buildOtpEmailHtml($name, $otp, $expiresInSeconds, $email);
 
         return self::sendEmail($email, $name, $subject, $html);
     }
 
     /**
-     * Render the premium responsive HTML email template for Password Reset OTP.
+     * Render the responsive HTML email template for Password Reset OTP with dynamic admin customizations.
      */
     public static function buildOtpEmailHtml(string $name, string $otp, int $expiresInSeconds, string $email): string
     {
-        $expireMinutes = ceil($expiresInSeconds / 60);
-        $expireSecondsText = "{$expiresInSeconds} সেকেন্ড (১ মিনিট)";
-        $appName = "Morning-IT";
-        $logoUrl = asset('images/logo.png');
+        $expireSecondsText = "{$expiresInSeconds} সেকেন্ড (" . ceil($expiresInSeconds / 60) . " মিনিট)";
+        $appName = SiteSetting::get('mail_from_name', env('MAIL_FROM_NAME', 'Morning-IT'));
         $currentYear = date('Y');
         $maskedEmail = self::maskEmail($email);
         $requestTime = now()->timezone('Asia/Dhaka')->format('d M Y, h:i A');
+
+        // Dynamic Customizable Text Settings from Admin Panel
+        $headerBadge = SiteSetting::get('otp_email_heading', 'INSTITUTIONAL SECURITY & VERIFICATION');
+        $greetingTemplate = SiteSetting::get('otp_email_greeting', "আপনার <strong>{app_name}</strong> অ্যাকাউন্টের পাসওয়ার্ড রিসেট করার জন্য একটি অনুরোধ এসেছে। নিচে আপনার ওয়ান-টাইম পাসওয়ার্ড (OTP) কোডটি প্রদান করা হলো:");
+        $greetingText = str_replace(['{name}', '{app_name}'], [$name, $appName], $greetingTemplate);
+
+        $securityNoticeTemplate = SiteSetting::get('otp_email_security_notice', "• এই ওটিপি কোডটি কারো সাথে শেয়ার করবেন না। {app_name} কর্তৃপক্ষ কখনোই আপনার কোড বা পাসওয়ার্ড জানতে চাইবে না。<br>• আপনি যদি পাসওয়ার্ড রিসেটের অনুরোধ না করে থাকেন, তবে দ্রুত আমাদের হেল্পলাইনে যোগাযোগ করুন।");
+        $securityNotice = nl2br(str_replace('{app_name}', $appName, $securityNoticeTemplate));
+
+        $footerContact = SiteSetting::get('otp_email_footer_contact', 'চাঁপাইনবাবগঞ্জ সদর, রাজশাহী বিভাগ, বাংলাদেশ • হটলাইন: 01707-240307');
 
         return <<<HTML
 <!DOCTYPE html>
@@ -151,7 +169,7 @@ class BrevoMailService
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>পাসওয়ার্ড রিসেট ওটিপি — Morning-IT</title>
+    <title>পাসওয়ার্ড রিসেট ওটিপি — {$appName}</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #0A1128; font-family: -apple-system, BlinkMacSystemFont, 'Hind Siliguri', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; color: #1e293b;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #0A1128; padding: 40px 15px;">
@@ -166,11 +184,11 @@ class BrevoMailService
                         <td style="background: linear-gradient(135deg, #0A1128 0%, #1e1b4b 50%, #0A1128 100%); padding: 36px 30px; text-align: center; border-bottom: 3px solid #E11D74;">
                             <div style="display: inline-block; padding: 10px 22px; background: rgba(255, 255, 255, 0.08); border-radius: 50px; border: 1px solid rgba(255, 255, 255, 0.15); margin-bottom: 12px;">
                                 <span style="font-size: 22px; font-weight: 900; color: #ffffff; letter-spacing: 1px; font-family: 'Outfit', Arial, sans-serif;">
-                                    Morning<span style="color: #E11D74;">-IT</span>
+                                    {$appName}
                                 </span>
                             </div>
                             <p style="margin: 0; color: #f472b6; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">
-                                INSTITUTIONAL SECURITY & VERIFICATION
+                                {$headerBadge}
                             </p>
                         </td>
                     </tr>
@@ -185,7 +203,7 @@ class BrevoMailService
                             </h2>
 
                             <p style="margin: 0 0 24px 0; color: #475569; font-size: 14px; line-height: 1.7;">
-                                আপনার <strong>Morning-IT</strong> অ্যাকাউন্টের পাসওয়ার্ড রিসেট করার জন্য একটি অনুরোধ এসেছে। নিচে আপনার ওয়ান-টাইম পাসওয়ার্ড (OTP) কোডটি প্রদান করা হলো:
+                                {$greetingText}
                             </p>
 
                             <!-- GIANT 6-DIGIT OTP BOX -->
@@ -216,8 +234,7 @@ class BrevoMailService
                             <!-- Security Checklist -->
                             <div style="background: #f8fafc; border-radius: 14px; padding: 16px 20px; margin: 24px 0; border: 1px solid #e2e8f0; font-size: 12px; line-height: 1.6; color: #64748b;">
                                 <strong style="color: #334155; display: block; margin-bottom: 4px;">🛡️ নিরাপত্তা সতর্কতা (Security Guidelines):</strong>
-                                • এই ওটিপি কোডটি কারো সাথে শেয়ার করবেন না। Morning-IT কর্তৃপক্ষ কখনোই আপনার কোড বা পাসওয়ার্ড জানতে চাইবে না।<br>
-                                • আপনি যদি পাসওয়ার্ড রিসেটের অনুরোধ না করে থাকেন, তবে দ্রুত আমাদের হেল্পলাইনে যোগাযোগ করুন।
+                                {$securityNotice}
                             </div>
 
                             <!-- Request Details -->
@@ -235,13 +252,13 @@ class BrevoMailService
                     <tr>
                         <td style="background-color: #f8fafc; padding: 24px 30px; text-align: center; border-top: 1px solid #e2e8f0;">
                             <p style="margin: 0 0 6px 0; font-size: 12px; font-weight: 800; color: #334155;">
-                                Morning-IT Institutional Portal
+                                {$appName} Institutional Portal
                             </p>
                             <p style="margin: 0 0 10px 0; font-size: 11px; color: #64748b; line-height: 1.5;">
-                                চাঁপাইনবাবগঞ্জ সদর, রাজশাহী বিভাগ, বাংলাদেশ • হটলাইন: 01707-240307
+                                {$footerContact}
                             </p>
                             <p style="margin: 0; font-size: 10px; color: #94a3b8;">
-                                © {$currentYear} Morning-IT (mitlance.org). All rights reserved.
+                                © {$currentYear} {$appName} (mitlance.org). All rights reserved.
                             </p>
                         </td>
                     </tr>

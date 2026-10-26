@@ -12,7 +12,7 @@ use Exception;
 class AdminMailController extends Controller
 {
     /**
-     * Display the SMTP & Brevo Mail configuration dashboard
+     * Display the SMTP, Gmail & Email Template Configuration Dashboard
      */
     public function index()
     {
@@ -28,13 +28,20 @@ class AdminMailController extends Controller
             'brevo_api_key' => SiteSetting::get('brevo_api_key', env('BREVO_API_KEY', '')),
             'mail_provider' => SiteSetting::get('mail_provider', 'smtp'),
             'otp_expiry_seconds' => SiteSetting::get('otp_expiry_seconds', 60),
+
+            // Dynamic Email Template Customization Fields
+            'otp_email_subject' => SiteSetting::get('otp_email_subject', '🔐 {otp} হলো আপনার {app_name} পাসওয়ার্ড রিসেট OTP কোড (মেয়াদ ১ মিনিট)'),
+            'otp_email_heading' => SiteSetting::get('otp_email_heading', 'INSTITUTIONAL SECURITY & VERIFICATION'),
+            'otp_email_greeting' => SiteSetting::get('otp_email_greeting', 'আপনার {app_name} অ্যাকাউন্টের পাসওয়ার্ড রিসেট করার জন্য একটি অনুরোধ এসেছে। নিচে আপনার ওয়ান-টাইম পাসওয়ার্ড (OTP) কোডটি প্রদান করা হলো:'),
+            'otp_email_security_notice' => SiteSetting::get('otp_email_security_notice', "• এই ওটিপি কোডটি কারো সাথে শেয়ার করবেন না। {app_name} কর্তৃপক্ষ কখনোই আপনার কোড বা পাসওয়ার্ড জানতে চাইবে না。\n• আপনি যদি পাসওয়ার্ড রিসেটের অনুরোধ না করে থাকেন, তবে দ্রুত আমাদের হেল্পলাইনে যোগাযোগ করুন।"),
+            'otp_email_footer_contact' => SiteSetting::get('otp_email_footer_contact', 'চাঁপাইনবাবগঞ্জ সদর, রাজশাহী বিভাগ, বাংলাদেশ • হটলাইন: 01707-240307'),
         ];
 
         return view('admin.mail.index', compact('settings'));
     }
 
     /**
-     * Update SMTP, Brevo & Email settings in site_settings
+     * Update SMTP, Gmail & Email Template settings in database
      */
     public function update(Request $request)
     {
@@ -50,6 +57,11 @@ class AdminMailController extends Controller
             'brevo_api_key' => 'nullable|string',
             'mail_provider' => 'nullable|string|in:smtp,brevo_api,auto',
             'otp_expiry_seconds' => 'nullable|integer|min:30|max:300',
+            'otp_email_subject' => 'nullable|string|max:255',
+            'otp_email_heading' => 'nullable|string|max:255',
+            'otp_email_greeting' => 'nullable|string|max:1000',
+            'otp_email_security_notice' => 'nullable|string|max:2000',
+            'otp_email_footer_contact' => 'nullable|string|max:500',
         ]);
 
         $host = trim($request->mail_host);
@@ -63,7 +75,7 @@ class AdminMailController extends Controller
         $provider = $request->input('mail_provider', 'smtp');
         $otpExpiry = (int)$request->input('otp_expiry_seconds', 60);
 
-        // Save mail_* keys
+        // Core Mail & SMTP Settings
         SiteSetting::set('mail_mailer', $request->mail_mailer, 'mail');
         SiteSetting::set('mail_host', $host, 'mail');
         SiteSetting::set('mail_port', $port, 'mail');
@@ -76,18 +88,35 @@ class AdminMailController extends Controller
         SiteSetting::set('mail_provider', $provider, 'mail');
         SiteSetting::set('otp_expiry_seconds', $otpExpiry, 'mail');
 
-        // Mirror to smtp_* keys for legacy backward compatibility
+        // Mirror to smtp_* keys for backward compatibility
         SiteSetting::set('smtp_host', $host, 'mail');
         SiteSetting::set('smtp_port', $port, 'mail');
         SiteSetting::set('smtp_username', $username, 'mail');
         SiteSetting::set('smtp_password', $password, 'mail');
         SiteSetting::set('smtp_encryption', $encryption, 'mail');
 
-        return back()->with('success', 'SMTP ও Brevo ইমেইল কনফিগারেশন সফলভাবে ডাটাবেজে সংরক্ষিত হয়েছে! সার্ভারে এই নতুন সেটিংস কার্যকর করা হয়েছে।');
+        // Email Template Customization Fields
+        if ($request->has('otp_email_subject')) {
+            SiteSetting::set('otp_email_subject', trim($request->otp_email_subject), 'mail');
+        }
+        if ($request->has('otp_email_heading')) {
+            SiteSetting::set('otp_email_heading', trim($request->otp_email_heading), 'mail');
+        }
+        if ($request->has('otp_email_greeting')) {
+            SiteSetting::set('otp_email_greeting', trim($request->otp_email_greeting), 'mail');
+        }
+        if ($request->has('otp_email_security_notice')) {
+            SiteSetting::set('otp_email_security_notice', trim($request->otp_email_security_notice), 'mail');
+        }
+        if ($request->has('otp_email_footer_contact')) {
+            SiteSetting::set('otp_email_footer_contact', trim($request->otp_email_footer_contact), 'mail');
+        }
+
+        return back()->with('success', 'মেইল সার্ভার ক্রেডেনশিয়াল ও ইমেইল টেমপ্লেট সফলভাবে ডাটাবেজে সংরক্ষিত হয়েছে! সার্ভারে তাৎক্ষণিকভাবে এই নতুন সেটিংস কার্যকর হয়েছে।');
     }
 
     /**
-     * Send a test email to verify SMTP connection
+     * Send a standard test email to verify SMTP connection
      */
     public function sendTest(Request $request)
     {
@@ -97,7 +126,6 @@ class AdminMailController extends Controller
 
         $testEmail = trim($request->test_email);
 
-        // Dynamically configure mail from latest inputs or database
         $host = trim($request->input('mail_host', SiteSetting::get('mail_host', env('MAIL_HOST', 'smtp.gmail.com'))));
         $port = (int)$request->input('mail_port', SiteSetting::get('mail_port', env('MAIL_PORT', 587)));
         $username = trim($request->input('mail_username', SiteSetting::get('mail_username', env('MAIL_USERNAME', 'rouhithmini1@gmail.com'))));
@@ -121,12 +149,12 @@ class AdminMailController extends Controller
             Mail::html('
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
                     <div style="text-align: center; margin-bottom: 20px;">
-                        <h1 style="color: #E11D74; margin: 0; font-size: 24px; font-weight: 800;">Morning-IT</h1>
+                        <h1 style="color: #E11D74; margin: 0; font-size: 24px; font-weight: 800;">' . htmlspecialchars($fromName) . '</h1>
                         <p style="color: #64748b; margin: 4px 0 0 0; font-size: 14px;">Institutional Portal & Skill Development</p>
                     </div>
                     <div style="background: #fdf2f8; border-left: 4px solid #E11D74; padding: 16px; border-radius: 6px; margin-bottom: 20px;">
-                        <h3 style="color: #9d174d; margin: 0 0 8px 0; font-size: 16px;">🎉 Brevo SMTP সংযোগ সফল হয়েছে!</h3>
-                        <p style="color: #475569; margin: 0; font-size: 14px; line-height: 1.5;">আপনার অ্যাডমিন প্যানেল ও Brevo SMTP সার্ভারের মধ্যে সফলভাবে ইমেইল প্রেরণ সংযোগ স্থাপিত হয়েছে।</p>
+                        <h3 style="color: #9d174d; margin: 0 0 8px 0; font-size: 16px;">🎉 SMTP সংযোগ সফল হয়েছে!</h3>
+                        <p style="color: #475569; margin: 0; font-size: 14px; line-height: 1.5;">আপনার অ্যাডমিন প্যানেল ও মেইল সার্ভারের মধ্যে সফলভাবে ইমেইল প্রেরণ সংযোগ স্থাপিত হয়েছে।</p>
                     </div>
                     <table style="width: 100%; border-collapse: collapse; font-size: 13px; color: #334155; margin-bottom: 20px;">
                         <tr style="border-bottom: 1px solid #f1f5f9;">
@@ -153,7 +181,7 @@ class AdminMailController extends Controller
             ', function ($message) use ($testEmail, $fromAddress, $fromName) {
                 $message->to($testEmail)
                         ->from($fromAddress, $fromName)
-                        ->subject('✅ Morning-IT: Brevo SMTP Test Email (' . now()->format('h:i A') . ')');
+                        ->subject('✅ Morning-IT: SMTP Test Email (' . now()->format('h:i A') . ')');
             });
 
             if ($request->ajax() || $request->wantsJson()) {
@@ -177,7 +205,7 @@ class AdminMailController extends Controller
     }
 
     /**
-     * Send a real test OTP email using the exact template and Brevo service.
+     * Send a real test OTP email using the exact custom template and active mailer.
      */
     public function sendTestOtp(Request $request)
     {
