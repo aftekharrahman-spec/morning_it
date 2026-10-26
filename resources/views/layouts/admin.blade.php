@@ -430,6 +430,28 @@
                             {{ $activeTrackingCount }}/4
                         </span>
                     </a>
+
+                    <!-- Logs & Security Monitor (লাইভ ট্রাফিক ও অডিট লগ) -->
+                    @php
+                        $activeLiveCount = \App\Models\LiveVisitor::where('last_activity_at', '>=', now()->subMinutes(5))->count();
+                    @endphp
+                    <a href="{{ route('admin.logs.index') }}" 
+                       class="flex items-center justify-between px-3.5 py-3 rounded-2xl {{ request()->routeIs('admin.logs.*') ? 'bg-pink-50 text-pink-900 font-extrabold border-2 border-pink-300/80 shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-pink-600 font-bold' }} text-sm transition-all group">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-9 h-9 rounded-xl {{ request()->routeIs('admin.logs.*') ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25' : 'bg-slate-100 group-hover:bg-pink-100 text-slate-600 group-hover:text-pink-600' }} flex items-center justify-center shrink-0 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span>Logs</span>
+                                @if($activeLiveCount > 0)
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Live Visitors Active"></span>
+                                @endif
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-black {{ $activeLiveCount > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
+                            {{ $activeLiveCount > 0 ? $activeLiveCount . ' Live' : 'Audit' }}
+                        </span>
+                    </a>
                     @endif
 
                     @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('manage_newsletter'))

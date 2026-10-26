@@ -243,6 +243,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/training-page', [\App\Http\Controllers\Admin\AdminTrainingPageController::class, 'update'])->name('training-page.update');
     Route::post('/training-page/reset', [\App\Http\Controllers\Admin\AdminTrainingPageController::class, 'resetDefaults'])->name('training-page.reset');
 
+    // Activity, Security & Live Visitor Logs (লাইভ ভিজিটর মনিটর ও অডিট লগ)
+    Route::get('/logs', [\App\Http\Controllers\Admin\AdminLogController::class, 'index'])->name('logs.index');
+    Route::get('/logs/export', [\App\Http\Controllers\Admin\AdminLogController::class, 'exportCsv'])->name('logs.export');
+    Route::post('/logs/prune', [\App\Http\Controllers\Admin\AdminLogController::class, 'prune'])->name('logs.prune');
+
     // Homepage Promotional Banners & Showcase Management (প্রমোশনাল ব্যানার ও স্লাইডার)
     Route::get('/promotional-banners', [\App\Http\Controllers\Admin\AdminPromotionalBannerController::class, 'index'])->name('promotional-banners.index');
     Route::post('/promotional-banners', [\App\Http\Controllers\Admin\AdminPromotionalBannerController::class, 'store'])->name('promotional-banners.store');

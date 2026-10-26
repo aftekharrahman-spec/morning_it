@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Services\NidVerificationService;
+use App\Services\AuditLoggerService;
 
 class AuthController extends Controller
 {
@@ -46,6 +47,7 @@ class AuthController extends Controller
                 }
 
                 if (!$user->is_active && !$user->isAdmin()) {
+                    AuditLoggerService::logAuth('login_blocked', $user, $request, 'failed', 'Account suspended by admin');
                     Auth::logout();
                     return back()->withErrors([
                         'email' => 'আপনার অ্যাকাউন্টটি স্থগিত (Suspended) রয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।',
@@ -53,11 +55,14 @@ class AuthController extends Controller
                 }
 
                 if ($user->isInstructor() && !$user->is_approved) {
+                    AuditLoggerService::logAuth('login_blocked', $user, $request, 'failed', 'Instructor account pending admin review');
                     Auth::logout();
                     return back()->withErrors([
                         'email' => 'আপনার ইন্সট্রাক্টর অ্যাকাউন্টটি অ্যাডমিন পর্যালোচনার অধীনে রয়েছে। অ্যাডমিন অনুমোদন (Approval) সম্পন্ন করলে আপনি ড্যাশবোর্ডে লগইন করতে পারবেন।',
                     ])->onlyInput('email');
                 }
+
+                AuditLoggerService::logAuth('login', $user, $request, 'success', 'Logged in successfully (MD5 auto-upgraded)');
 
                 if ($user->isAdmin() || $user->isManager()) {
                     return redirect()->intended(route('admin.dashboard'));
@@ -81,6 +86,7 @@ class AuthController extends Controller
                 $authUser = Auth::user();
 
                 if (!$authUser->is_active && !$authUser->isAdmin()) {
+                    AuditLoggerService::logAuth('login_blocked', $authUser, $request, 'failed', 'Account suspended by admin');
                     Auth::logout();
                     return back()->withErrors([
                         'email' => 'আপনার অ্যাকাউন্টটি স্থগিত (Suspended) রয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।',
@@ -88,11 +94,14 @@ class AuthController extends Controller
                 }
 
                 if ($authUser->isInstructor() && !$authUser->is_approved) {
+                    AuditLoggerService::logAuth('login_blocked', $authUser, $request, 'failed', 'Instructor account pending admin review');
                     Auth::logout();
                     return back()->withErrors([
                         'email' => 'আপনার ইন্সট্রাক্টর অ্যাকাউন্টটি অ্যাডমিন পর্যালোচনার অধীনে রয়েছে। অ্যাডমিন অনুমোদন (Approval) সম্পন্ন করলে আপনি ড্যাশবোর্ডে লগইন করতে পারবেন।',
                     ])->onlyInput('email');
                 }
+
+                AuditLoggerService::logAuth('login', $authUser, $request, 'success', 'Logged in successfully');
 
                 if ($authUser->isAdmin() || $authUser->isManager()) {
                     return redirect()->intended(route('admin.dashboard'));
@@ -107,6 +116,8 @@ class AuthController extends Controller
         } catch (\Throwable $e) {
             // Catches RuntimeException: This password does not use the Bcrypt algorithm
         }
+
+        AuditLoggerService::logAuth('login_failed', $user, $request, 'failed', 'Invalid credentials attempt for: ' . ($credentials['email'] ?? ''));
 
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
@@ -533,6 +544,11 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $user = Auth::user();
+        if ($user) {
+            AuditLoggerService::logAuth('logout', $user, $request, 'info', 'User logged out successfully');
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
