@@ -36,20 +36,61 @@
     }
 
     // Prepare JSON for Alpine.js
-    $reviewsData = $platformReviews->map(function ($r) {
-        return [
-            'id' => $r->id,
-            'platform' => $r->platform,
-            'platform_label' => $r->platform_label,
-            'name' => $r->reviewer_name,
-            'avatar' => $r->avatar_url,
-            'title' => $r->reviewer_title ?? 'Verified Reviewer',
-            'rating' => (float) $r->rating,
-            'text' => $r->review_text,
-            'date' => $r->review_date ?? 'Recently',
-            'url' => $r->review_url,
+    if ($platformReviews->isEmpty()) {
+        $reviewsData = [
+            [
+                'id' => 100,
+                'platform' => 'google',
+                'platform_label' => 'Google Business',
+                'name' => 'Nusrat Jahan',
+                'avatar' => 'https://ui-avatars.com/api/?name=Nusrat+Jahan&background=4285F4&color=ffffff&bold=true&rounded=true&size=128',
+                'title' => 'Freelancer',
+                'rating' => 5.0,
+                'text' => 'সেরা ট্রেইনিং ইন্সটিটিউট! লাইভ প্রজেক্ট সাপোর্ট এবং মেন্টরদের ডেডিকেশন ১০০ তে ১০০। সবাইকে রিকমেন্ড করব!',
+                'date' => '২ সপ্তাহ আগে',
+                'url' => 'https://maps.google.com',
+            ],
+            [
+                'id' => 1,
+                'platform' => 'google',
+                'platform_label' => 'Google Business',
+                'name' => 'তানভীর হাসান',
+                'avatar' => 'https://ui-avatars.com/api/?name=Tanvir+Hasan&background=4285F4&color=ffffff&bold=true&rounded=true&size=128',
+                'title' => 'Local Guide • ১৮টি রিভিউ',
+                'rating' => 5.0,
+                'text' => 'চাঁপাইনবাবগঞ্জে সেরা আইটি ট্রেনিং ইনস্টিটিউট। এখানকার প্র্যাকটিক্যাল ল্যাব ও মেন্টরদের ডেডিকেশন সত্যিই অসাধারণ!',
+                'date' => '৩ দিন আগে',
+                'url' => 'https://maps.google.com',
+            ],
+            [
+                'id' => 5,
+                'platform' => 'facebook',
+                'platform_label' => 'Facebook',
+                'name' => 'নুসরাত জাহান রিয়া',
+                'avatar' => 'https://ui-avatars.com/api/?name=Nusrat+Ria&background=1877F2&color=ffffff&bold=true&rounded=true&size=128',
+                'title' => 'UI/UX Designer',
+                'rating' => 5.0,
+                'text' => 'Morning-IT এর ল্যাব সাপোর্ট ও প্রতিটি টপিকের গভীর ব্যাখ্যা আমাকে আন্তর্জাতিক ক্লায়েন্টের সাথে কাজ করতে সক্ষম করেছে।',
+                'date' => '১ সপ্তাহ আগে',
+                'url' => 'https://facebook.com',
+            ],
         ];
-    })->values()->all();
+    } else {
+        $reviewsData = $platformReviews->map(function ($r) {
+            return [
+                'id' => $r->id,
+                'platform' => $r->platform,
+                'platform_label' => $r->platform_label,
+                'name' => $r->reviewer_name,
+                'avatar' => $r->avatar_url,
+                'title' => $r->reviewer_title ?? 'Verified Reviewer',
+                'rating' => (float) $r->rating,
+                'text' => $r->review_text,
+                'date' => $r->review_date ?? 'Recently',
+                'url' => $r->review_url,
+            ];
+        })->values()->all();
+    }
 @endphp
 
 <div id="reviews" class="pt-2 max-w-lg w-full" x-data="heroReviewsHandler({

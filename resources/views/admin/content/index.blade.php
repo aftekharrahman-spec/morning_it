@@ -273,7 +273,7 @@
                         :class="activeTab === 'home' ? 'bg-white text-pink-600 shadow-sm border border-slate-200/60' : 'text-slate-600 hover:text-slate-950 hover:bg-slate-200/60'"
                         class="px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 cursor-pointer">
                     <svg class="w-4 h-4 text-current" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                    <span>Homepage (12টি সেকশন)</span>
+                    <span>Homepage (13টি সেকশন)</span>
                 </button>
                 <button type="button" @click="activeTab = 'services'" 
                         :class="activeTab === 'services' ? 'bg-white text-pink-600 shadow-sm border border-slate-200/60' : 'text-slate-600 hover:text-slate-950 hover:bg-slate-200/60'"
@@ -309,7 +309,7 @@
             </div>
         </div>
 
-        <!-- Tab 1: Homepage Sections (12) & Flagship Course Editor -->
+        <!-- Tab 1: Homepage Sections (13) & Flagship Course Editor -->
         <div x-show="activeTab === 'home'" class="space-y-8">
             
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -324,9 +324,10 @@
                     ['key' => 'section_success_enabled', 'title' => '৭. শিক্ষার্থী রিভিউ ও সাকসেস গল্প', 'id' => '#success'],
                     ['key' => 'section_admission_banner_enabled', 'title' => '৮. সরাসরি এডমিশন ব্যানার', 'id' => '#admission'],
                     ['key' => 'section_blog_enabled', 'title' => '৯. টিউটোরিয়াল ও ব্লগ আর্টিকেলস', 'id' => '#blog'],
-                    ['key' => 'section_partners_enabled', 'title' => '১০. পার্টনার ও রিক্রুটার কোম্পানি', 'id' => '#partners'],
-                    ['key' => 'section_scholarship_enabled', 'title' => '১১. বিশেষ ভর্তি ছাড় ও ডিসকাউন্ট', 'id' => '#scholarship'],
-                    ['key' => 'section_newsletter_enabled', 'title' => '১২. ক্যারিয়ার নিউজলেটার সাইনআপ', 'id' => '#newsletter'],
+                    ['key' => 'section_partners_enabled', 'title' => '১০. পার্টনার ও রিক্রুটার কোম্পানি (Working With)', 'id' => '#partners'],
+                    ['key' => 'section_training_partners_enabled', 'title' => '১১. ট্রেনিং পার্টনার্স ও মার্কেটপ্লেস (Training with)', 'id' => '#training_partners'],
+                    ['key' => 'section_scholarship_enabled', 'title' => '১২. বিশেষ ভর্তি ছাড় ও ডিসকাউন্ট', 'id' => '#scholarship'],
+                    ['key' => 'section_newsletter_enabled', 'title' => '১৩. ক্যারিয়ার নিউজলেটার সাইনআপ', 'id' => '#newsletter'],
                 ];
                 @endphp
 
@@ -2130,6 +2131,395 @@
 
             </div>
 
+            <!-- Card 5: Training With & Freelance Training Partners Manager (Add / Remove / Edit) -->
+            @php
+                $rawTrainingSettings = \App\Models\SiteSetting::get('training_partners_list');
+                $currentTrainingPartners = !empty($rawTrainingSettings) ? json_decode($rawTrainingSettings, true) : null;
+                if (empty($currentTrainingPartners) || !is_array($currentTrainingPartners)) {
+                    $currentTrainingPartners = [
+                        ['name' => 'fiverr.', 'badge' => 'Top Training', 'badge_color' => 'emerald', 'preset' => 'fiverr', 'logo_url' => '', 'url' => 'https://www.fiverr.com'],
+                        ['name' => 'Upwork', 'badge' => 'Top Training', 'badge_color' => 'emerald', 'preset' => 'upwork', 'logo_url' => '', 'url' => 'https://www.upwork.com'],
+                        ['name' => 'Freelancer', 'badge' => '', 'badge_color' => 'cyan', 'preset' => 'freelancer', 'logo_url' => '', 'url' => 'https://www.freelancer.com'],
+                        ['name' => 'YouTube', 'badge' => '', 'badge_color' => 'red', 'preset' => 'youtube', 'logo_url' => '', 'url' => 'https://www.youtube.com'],
+                        ['name' => 'Meta', 'badge' => '', 'badge_color' => 'blue', 'preset' => 'meta', 'logo_url' => '', 'url' => 'https://www.meta.com'],
+                        ['name' => 'Google Ads', 'badge' => '', 'badge_color' => 'amber', 'preset' => 'google_ads', 'logo_url' => '', 'url' => 'https://ads.google.com'],
+                        ['name' => 'GitHub', 'badge' => '', 'badge_color' => 'indigo', 'preset' => 'github', 'logo_url' => '', 'url' => 'https://github.com'],
+                        ['name' => 'Behance', 'badge' => '', 'badge_color' => 'blue', 'preset' => 'behance', 'logo_url' => '', 'url' => 'https://www.behance.net'],
+                    ];
+                }
+            @endphp
+            <div class="p-6 sm:p-8 rounded-3xl bg-white border-2 border-slate-200/90 shadow-sm space-y-8"
+                 x-data="{
+                     title: {{ json_encode($settings['training_partners_title'] ?? 'Training With') }},
+                     subtitle: {{ json_encode($settings['training_partners_subtitle'] ?? 'Master international freelancing marketplaces & tech skills through hands-on practical training') }},
+                     partners: {{ json_encode($currentTrainingPartners) }},
+                     uploadingIndex: null,
+                     presetOptions: [
+                         { key: 'fiverr', label: 'Fiverr (মার্কেটপ্লেস)' },
+                         { key: 'upwork', label: 'Upwork (মার্কেটপ্লেস)' },
+                         { key: 'freelancer', label: 'Freelancer (মার্কেটপ্লেস)' },
+                         { key: 'guru', label: 'Guru.com (মার্কেটপ্লেস)' },
+                         { key: 'youtube', label: 'YouTube (ভিডিও ও পার্টনার)' },
+                         { key: 'meta', label: 'Meta (ফেসবুক / ইনস্টাগ্রাম)' },
+                         { key: 'google_ads', label: 'Google Ads (সার্চ ও ডিসপ্লে)' },
+                         { key: 'google', label: 'Google (সার্চ ও পার্টনার)' },
+                         { key: 'github', label: 'GitHub (ডেভেলপার প্ল্যাটফর্ম)' },
+                         { key: 'behance', label: 'Behance (পোর্টফোলিও)' },
+                         { key: 'dribbble', label: 'Dribbble (ডিজাইন শোকেস)' },
+                         { key: 'shutterstock', label: 'Shutterstock (স্টক ও ডিজাইন)' },
+                         { key: 'envato', label: 'Envato / ThemeForest' },
+                         { key: 'linkedin', label: 'LinkedIn (প্রফেশনাল নেটওয়ার্ক)' },
+                         { key: 'mitlance', label: 'Mitlance (অফিসিয়াল মার্কেটপ্লেস)' },
+                         { key: 'custom', label: 'কাস্টম লোগো / ফাইল আপলোড' }
+                     ],
+                     badgeColorOptions: [
+                         { key: 'emerald', label: 'Emerald (সবুজ)' },
+                         { key: 'indigo', label: 'Indigo (নীল-বেগুনী)' },
+                         { key: 'pink', label: 'Pink (গোলাপী)' },
+                         { key: 'cyan', label: 'Cyan (সায়ান)' },
+                         { key: 'amber', label: 'Amber (কমলা)' },
+                         { key: 'blue', label: 'Blue (নীল)' },
+                         { key: 'red', label: 'Red (লাল)' }
+                     ],
+                     addPartner() {
+                         this.partners.push({
+                             name: 'নতুন ট্রেনিং প্ল্যাটফর্ম',
+                             badge: '',
+                             badge_color: 'indigo',
+                             preset: 'custom',
+                             logo_url: '',
+                             url: 'https://'
+                         });
+                     },
+                     removePartner(index) {
+                         if (this.partners.length <= 1) {
+                             alert('কমপক্ষে একটি ট্রেনিং পার্টনার কার্ড থাকতে হবে!');
+                             return;
+                         }
+                         if (confirm('আপনি কি নিশ্চিত এই ট্রেনিং পার্টনার কার্ডটি মুছে ফেলতে চান?')) {
+                             this.partners.splice(index, 1);
+                         }
+                     },
+                     moveUp(index) {
+                         if (index > 0) {
+                             const item = this.partners.splice(index, 1)[0];
+                             this.partners.splice(index - 1, 0, item);
+                         }
+                     },
+                     moveDown(index) {
+                         if (index < this.partners.length - 1) {
+                             const item = this.partners.splice(index, 1)[0];
+                             this.partners.splice(index + 1, 0, item);
+                         }
+                     },
+                     resetDefaults() {
+                         if (confirm('সকল ট্রেনিং পার্টনার কি ডিফল্ট তালিকায় রিসেট করতে চান?')) {
+                             this.partners = [
+                                 { name: 'fiverr.', badge: 'Top Training', badge_color: 'emerald', preset: 'fiverr', logo_url: '', url: 'https://www.fiverr.com' },
+                                 { name: 'Upwork', badge: 'Top Training', badge_color: 'emerald', preset: 'upwork', logo_url: '', url: 'https://www.upwork.com' },
+                                 { name: 'Freelancer', badge: '', badge_color: 'cyan', preset: 'freelancer', logo_url: '', url: 'https://www.freelancer.com' },
+                                 { name: 'YouTube', badge: '', badge_color: 'red', preset: 'youtube', logo_url: '', url: 'https://www.youtube.com' },
+                                 { name: 'Meta', badge: '', badge_color: 'blue', preset: 'meta', logo_url: '', url: 'https://www.meta.com' },
+                                 { name: 'Google Ads', badge: '', badge_color: 'amber', preset: 'google_ads', logo_url: '', url: 'https://ads.google.com' },
+                                 { name: 'GitHub', badge: '', badge_color: 'indigo', preset: 'github', logo_url: '', url: 'https://github.com' },
+                                 { name: 'Behance', badge: '', badge_color: 'blue', preset: 'behance', logo_url: '', url: 'https://www.behance.net' }
+                             ];
+                         }
+                     },
+                     async uploadLogo(event, index) {
+                         const file = event.target.files[0];
+                         if (!file) return;
+                         this.uploadingIndex = index;
+                         const formData = new FormData();
+                         formData.append('file', file);
+                         try {
+                             const res = await fetch('{{ route('admin.content.upload-media') }}', {
+                                 method: 'POST',
+                                 headers: {
+                                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                     'Accept': 'application/json'
+                                 },
+                                 body: formData
+                             });
+                             const data = await res.json();
+                             if (data.success && data.url) {
+                                 this.partners[index].logo_url = data.url;
+                             } else {
+                                 alert(data.message || 'Logo upload failed');
+                             }
+                         } catch(e) {
+                             console.error(e);
+                             alert('Logo upload failed');
+                         } finally {
+                             this.uploadingIndex = null;
+                         }
+                     }
+                 }">
+                
+                <!-- Card Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-cyan-600 text-white flex items-center justify-center font-black shadow-lg shadow-emerald-500/20">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-heading font-black text-lg text-slate-950">কার্ড ৫: ট্রেনিং পার্টনার্স ও মার্কেটপ্লেস ম্যানেজার (Training With Manager — Add / Remove / Edit)</h3>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-700">#training_partners</span>
+                            </div>
+                            <p class="text-xs text-slate-500">হোমপেজের 'Training with' সেকশনে Fiverr, Upwork, Freelancer ইত্যাদি মার্কেটপ্লেস ও প্ল্যাটফর্ম লোগো পরিচালনা করুন।</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" @click="resetDefaults()"
+                                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            <span>ডিফল্ট ৮টি প্ল্যাটফর্ম রিস্টোর</span>
+                        </button>
+                        <button type="button" @click="addPartner()"
+                                class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                            <span>+ নতুন ট্রেনিং প্ল্যাটফর্ম যোগ করুন</span>
+                        </button>
+                    </div>
+                </div>
+
+                <form action="{{ route('admin.content.update') }}" method="POST" class="space-y-8">
+                    @csrf
+                    <input type="hidden" name="group" value="home">
+                    <input type="hidden" name="tab" value="home">
+                    <input type="hidden" name="training_partners_list" :value="JSON.stringify(partners)">
+
+                    <!-- Header Inputs -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
+                                <span class="text-emerald-600">★</span> সেকশন শিরোনাম (Title)
+                            </label>
+                            <input type="text" name="training_partners_title" x-model="title"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 font-extrabold text-sm text-slate-900 bg-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">সেকশন সাব-টাইটেল (Subtitle)</label>
+                            <input type="text" name="training_partners_subtitle" x-model="subtitle"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 text-xs text-slate-700 bg-white outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Partners Cards Grid (Add / Remove / Reorder) -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                <span>ট্রেনিং পার্টনার্স তালিকা (<span x-text="partners.length"></span>টি কার্ড — প্রতি সারিতে ৪টি লোগো)</span>
+                            </span>
+                            <span class="text-[11px] text-slate-400 font-medium">উপরে/নিচে নিয়ে সাজাতে পারেন এবং প্রয়োজন অনুযায়ী নতুন যোগ বা মুছতে পারবেন</span>
+                        </div>
+
+                        <div class="space-y-4">
+                            <template x-for="(partner, index) in partners" :key="index">
+                                <div class="p-5 rounded-2xl bg-white border-2 border-slate-200 hover:border-emerald-400 transition-all shadow-sm space-y-4">
+                                    
+                                    <!-- Top Row: Card Index, Name & Action Controls -->
+                                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center" x-text="index + 1"></span>
+                                            <span class="font-heading font-extrabold text-sm text-slate-900" x-text="partner.name || 'নাম লিখুন'"></span>
+                                            <template x-if="partner.badge">
+                                                <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase text-white bg-emerald-600" x-text="partner.badge"></span>
+                                            </template>
+                                        </div>
+
+                                        <!-- Reorder & Delete -->
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" @click="moveUp(index)" :disabled="index === 0"
+                                                    class="p-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-600 text-slate-500 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                                                    title="উপরে নিন">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+                                            </button>
+                                            <button type="button" @click="moveDown(index)" :disabled="index === partners.length - 1"
+                                                    class="p-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-600 text-slate-500 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                                                    title="নিচে নিন">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                            </button>
+                                            <button type="button" @click="removePartner(index)"
+                                                    class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-600 hover:text-white text-red-600 text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+                                                    title="মুছে ফেলুন">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                <span>মুছে ফেলুন</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Fields Grid -->
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                        
+                                        <!-- Field 1: Brand / Company Name -->
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600 mb-1">প্ল্যাটফর্ম / ব্র্যান্ডের নাম</label>
+                                            <input type="text" x-model="partner.name" placeholder="যেমন: Fiverr, Upwork..."
+                                                   class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 font-bold text-xs text-slate-900 bg-white outline-none">
+                                        </div>
+
+                                        <!-- Field 2: Preset Icon / Logo -->
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600 mb-1">ব্র্যান্ড আইকন / প্রিসেট</label>
+                                            <select x-model="partner.preset"
+                                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 text-xs font-semibold text-slate-800 bg-white outline-none">
+                                                <template x-for="opt in presetOptions" :key="opt.key">
+                                                    <option :value="opt.key" x-text="opt.label"></option>
+                                                </template>
+                                            </select>
+                                        </div>
+
+                                        <!-- Field 3: Target URL -->
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600 mb-1">ওয়েবসাইট লিংক (URL)</label>
+                                            <input type="text" x-model="partner.url" placeholder="https://..."
+                                                   class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 font-mono text-xs text-slate-800 bg-white outline-none">
+                                        </div>
+
+                                        <!-- Field 4: Optional Top Badge -->
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600 mb-1">টপ ব্যাজ (যেমন: Top Training)</label>
+                                            <div class="grid grid-cols-2 gap-1.5">
+                                                <input type="text" x-model="partner.badge" placeholder="ব্যাজ (ঐচ্ছিক)"
+                                                       class="w-full px-2.5 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 font-bold text-xs text-emerald-600 bg-white outline-none">
+                                                <select x-model="partner.badge_color"
+                                                        class="w-full px-2 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 text-[11px] font-semibold text-slate-700 bg-white outline-none">
+                                                    <template x-for="bc in badgeColorOptions" :key="bc.key">
+                                                        <option :value="bc.key" x-text="bc.label"></option>
+                                                    </template>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- Logo Image Upload & URL Row -->
+                                    <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-3">
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <label class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer transition-all flex items-center gap-1.5 shadow-sm">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                                <span x-text="uploadingIndex === index ? 'আপলোড হচ্ছে...' : 'লোগো ফটো আপলোড'"></span>
+                                                <input type="file" @change="uploadLogo($event, index)" accept="image/*" class="hidden" :disabled="uploadingIndex === index">
+                                            </label>
+                                            <template x-if="partner.logo_url">
+                                                <button type="button" @click="partner.logo_url = ''" class="text-[11px] text-red-500 hover:underline">
+                                                    রিমুভ ইমেজ
+                                                </button>
+                                            </template>
+                                        </div>
+
+                                        <div class="flex-1 flex items-center gap-2">
+                                            <span class="text-[11px] text-slate-400 shrink-0">অথবা লোগো URL:</span>
+                                            <input type="text" x-model="partner.logo_url" placeholder="/images/... বা পূর্ণ ইমেজ URL"
+                                                   class="w-full px-3 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 font-mono text-[11px] text-slate-700 bg-slate-50 outline-none">
+                                        </div>
+
+                                        <!-- Thumbnail Preview -->
+                                        <div class="shrink-0 flex items-center gap-2">
+                                            <template x-if="partner.logo_url">
+                                                <div class="h-8 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center">
+                                                    <img :src="partner.logo_url" class="max-h-6 max-w-[80px] object-contain">
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Add Partner Bottom Quick Action -->
+                        <div class="pt-2">
+                            <button type="button" @click="addPartner()"
+                                    class="w-full py-3.5 rounded-2xl border-2 border-dashed border-emerald-200 hover:border-emerald-500 bg-emerald-50/50 hover:bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                                <span>+ আরও একটি ট্রেনিং প্ল্যাটফর্ম বা মার্কেটপ্লেস কার্ড যোগ করুন</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time Interactive Live Preview -->
+                    <div class="space-y-3 pt-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span>লাইভ প্রিভিউ (হোমপেজে ট্রেনিং উইথ যেভাবে প্রদর্শিত হবে — ৪টি প্রতি রো):</span>
+                            </span>
+                            <span class="text-[11px] text-slate-400 font-medium">রিয়েল-টাইম লাইভ পরিবর্তন</span>
+                        </div>
+
+                        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 space-y-6">
+                            <div class="text-center space-y-2 max-w-xl mx-auto">
+                                <h3 class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-900" x-text="title"></h3>
+                                <p class="text-xs text-slate-500" x-text="subtitle"></p>
+                            </div>
+
+                            <!-- Live 4-Column Grid -->
+                            <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-3.5 items-stretch max-w-5xl mx-auto">
+                                <template x-for="(p, i) in partners" :key="i">
+                                    <div class="w-full h-16 sm:h-[68px] px-3 py-2.5 rounded-2xl bg-white shadow-xs border flex items-center justify-center gap-1.5 relative text-center"
+                                         :class="p.badge ? 'border-2 border-emerald-200' : 'border-slate-200'">
+                                        
+                                        <!-- Live Top Badge -->
+                                        <template x-if="p.badge">
+                                            <span class="absolute -top-2.5 px-2 py-0.5 rounded-full text-white text-[8px] font-black uppercase tracking-wider shadow-sm z-10 whitespace-nowrap bg-emerald-600"
+                                                  x-text="p.badge"></span>
+                                        </template>
+
+                                        <!-- Live Image or Name -->
+                                        <template x-if="p.logo_url">
+                                            <img :src="p.logo_url" class="max-h-6 max-w-[100px] object-contain">
+                                        </template>
+                                        <template x-if="!p.logo_url">
+                                            <div class="flex items-center gap-1.5">
+                                                <template x-if="p.preset === 'fiverr'">
+                                                    <span class="font-heading font-black text-base text-slate-900">fiverr<span class="text-[#1DBF73] text-lg">.</span></span>
+                                                </template>
+                                                <template x-if="p.preset === 'upwork'">
+                                                    <span class="font-heading font-extrabold text-sm text-[#14A800]">Upwork</span>
+                                                </template>
+                                                <template x-if="p.preset === 'freelancer'">
+                                                    <span class="font-heading font-extrabold text-xs text-[#29B2FE]">Freelancer</span>
+                                                </template>
+                                                <template x-if="p.preset === 'youtube'">
+                                                    <span class="font-heading font-extrabold text-xs text-[#FF0000]">YouTube</span>
+                                                </template>
+                                                <template x-if="p.preset === 'meta'">
+                                                    <span class="font-heading font-extrabold text-xs text-[#0064E0]">Meta</span>
+                                                </template>
+                                                <template x-if="p.preset !== 'fiverr' && p.preset !== 'upwork' && p.preset !== 'freelancer' && p.preset !== 'youtube' && p.preset !== 'meta'">
+                                                    <span class="font-heading font-extrabold text-xs text-slate-800" x-text="p.name"></span>
+                                                </template>
+                                            </div>
+                                        </template>
+
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Bar -->
+                    <div class="pt-5 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <span>সেভ বাটনে চাপার সাথে সাথেই ট্রেনিং পার্টনার্স কার্ডের সকল পরিবর্তন হোমপেজে লাইভ হবে।</span>
+                        </div>
+
+                        <button type="submit"
+                                class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-sm shadow-xl shadow-emerald-500/25 transition-all transform hover:scale-[1.02] flex items-center justify-center gap-2.5 cursor-pointer">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                            <span>ট্রেনিং পার্টনার্স ও মার্কেটপ্লেস পরিবর্তন সংরক্ষণ করুন</span>
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
         </div>
 
         <!-- Tab 2: Services Sections (5) & Content Editor -->
@@ -4710,6 +5100,7 @@ function adminContentManager() {
             section_admission_banner_enabled: {{ ($settings['section_admission_banner_enabled'] ?? '1') !== '0' ? 'true' : 'false' }},
             section_blog_enabled: {{ ($settings['section_blog_enabled'] ?? '1') !== '0' ? 'true' : 'false' }},
             section_partners_enabled: {{ ($settings['section_partners_enabled'] ?? '1') !== '0' ? 'true' : 'false' }},
+            section_training_partners_enabled: {{ ($settings['section_training_partners_enabled'] ?? '1') !== '0' ? 'true' : 'false' }},
             section_scholarship_enabled: {{ ($settings['section_scholarship_enabled'] ?? '1') !== '0' ? 'true' : 'false' }},
             section_newsletter_enabled: {{ ($settings['section_newsletter_enabled'] ?? '1') !== '0' ? 'true' : 'false' }},
             

@@ -176,6 +176,74 @@ class SiteSettingSeeder extends Seeder
                     'url' => 'https://www.meta.com'
                 ],
             ], JSON_UNESCAPED_UNICODE),
+            'training_partners_title' => 'Training With',
+            'training_partners_subtitle' => 'Master international freelancing marketplaces & tech skills through hands-on practical training',
+            'training_partners_list' => json_encode([
+                [
+                    'name' => 'fiverr.',
+                    'badge' => 'Top Training',
+                    'badge_color' => 'emerald',
+                    'preset' => 'fiverr',
+                    'logo_url' => '',
+                    'url' => 'https://www.fiverr.com'
+                ],
+                [
+                    'name' => 'Upwork',
+                    'badge' => 'Top Training',
+                    'badge_color' => 'emerald',
+                    'preset' => 'upwork',
+                    'logo_url' => '',
+                    'url' => 'https://www.upwork.com'
+                ],
+                [
+                    'name' => 'Freelancer',
+                    'badge' => '',
+                    'badge_color' => 'cyan',
+                    'preset' => 'freelancer',
+                    'logo_url' => '',
+                    'url' => 'https://www.freelancer.com'
+                ],
+                [
+                    'name' => 'YouTube',
+                    'badge' => '',
+                    'badge_color' => 'red',
+                    'preset' => 'youtube',
+                    'logo_url' => '',
+                    'url' => 'https://www.youtube.com'
+                ],
+                [
+                    'name' => 'Meta',
+                    'badge' => '',
+                    'badge_color' => 'blue',
+                    'preset' => 'meta',
+                    'logo_url' => '',
+                    'url' => 'https://www.meta.com'
+                ],
+                [
+                    'name' => 'Google Ads',
+                    'badge' => '',
+                    'badge_color' => 'amber',
+                    'preset' => 'google_ads',
+                    'logo_url' => '',
+                    'url' => 'https://ads.google.com'
+                ],
+                [
+                    'name' => 'GitHub',
+                    'badge' => '',
+                    'badge_color' => 'indigo',
+                    'preset' => 'github',
+                    'logo_url' => '',
+                    'url' => 'https://github.com'
+                ],
+                [
+                    'name' => 'Behance',
+                    'badge' => '',
+                    'badge_color' => 'blue',
+                    'preset' => 'behance',
+                    'logo_url' => '',
+                    'url' => 'https://www.behance.net'
+                ],
+            ], JSON_UNESCAPED_UNICODE),
             'about_stat_1_number' => '2400+',
             'about_stat_1_label' => 'Students Trained',
             'about_stat_2_number' => '98%',

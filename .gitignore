@@ -30,7 +30,7 @@ yarn-error.log*
 /uddoktapay_sdk/
 updater.php
 check_server.php
-WhatsAppService.php
+/WhatsAppService.php
 
 # 5. Laravel Storage & Temporary Framework Files
 /storage/*.key
