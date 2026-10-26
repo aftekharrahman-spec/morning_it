@@ -312,11 +312,16 @@ class SiteSettingSeeder extends Seeder
             'mail_mailer' => 'smtp',
             'mail_host' => 'smtp-relay.brevo.com',
             'mail_port' => '587',
-            'mail_username' => 'b75ed7001@smtp-brevo.com',
-            'mail_password' => 'bskDbwdDmMw8avw',
+            'mail_username' => 'c01013001@smtp-brevo.com',
+            'mail_password' => 'xsmtpsib-c17caa4673ea7f58d9da274ef7e450d7a6fe1f483965649a2e9902a462a02db5-ANyT5PwMyNC3MV0c',
             'mail_encryption' => 'tls',
-            'mail_from_address' => 'b75ed7001@smtp-brevo.com',
+            'mail_from_address' => 'aftekharrahman@gmail.com',
             'mail_from_name' => 'Morning-IT',
+            'smtp_host' => 'smtp-relay.brevo.com',
+            'smtp_port' => '587',
+            'smtp_username' => 'c01013001@smtp-brevo.com',
+            'smtp_password' => 'xsmtpsib-c17caa4673ea7f58d9da274ef7e450d7a6fe1f483965649a2e9902a462a02db5-ANyT5PwMyNC3MV0c',
+            'smtp_encryption' => 'tls',
         ];
 
         foreach ($defaults as $key => $val) {
