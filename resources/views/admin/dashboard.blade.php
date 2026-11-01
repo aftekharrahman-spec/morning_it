@@ -477,7 +477,7 @@
 
     </div>
 
-    <!-- Agency Gigs & Fiverr Catalog Management Strip -->
+    <!-- Agency Gigs & Packages Management Strip -->
     <div class="p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-pink-950 to-slate-900 text-white border-2 border-pink-500/30 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="flex items-center gap-4">
             <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-pink-600 to-rose-500 text-white flex items-center justify-center font-bold text-xl shadow-lg shrink-0">
@@ -485,8 +485,8 @@
             </div>
             <div class="space-y-1">
                 <div class="flex items-center gap-2">
-                    <h3 class="font-heading font-black text-lg sm:text-xl text-white">Fiverr-স্টাইল এজেন্সি গিগ ও ৩-টিয়ার প্যাকেজ ম্যানেজার</h3>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-pink-500/30 text-pink-300 border border-pink-500/40">Fiverr 3-Tier Catalog</span>
+                    <h3 class="font-heading font-black text-lg sm:text-xl text-white">এজেন্সি গিগ ও ৩-টিয়ার প্যাকেজ ম্যানেজার</h3>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-pink-500/30 text-pink-300 border border-pink-500/40">Gigs Catalog</span>
                 </div>
                 <p class="text-xs text-slate-300">
                     ওয়েবসাইটে প্রদর্শিত এজেন্সি গিগগুলোর Basic, Standard ও Premium ৩টি প্যাকেজের নাম, মূল্য, ডেলিভারি দিন, রিভিশন ও পোর্টফোলিও ছবি কন্ট্রোল করুন।

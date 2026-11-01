@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'এজেন্সি গিগ ও ৩-টিয়ার প্যাকেজ ম্যানেজার — Fiverr Catalog')
+@section('title', 'এজেন্সি গিগ ও ৩-টিয়ার প্যাকেজ ম্যানেজার — Gigs Catalog')
 
 @section('content')
 <div class="space-y-6" x-data="agencyServicesAdmin()">
@@ -18,10 +18,10 @@
                         <h1 class="font-heading font-black text-xl sm:text-2xl text-slate-900 tracking-tight">
                             এজেন্সি গিগ ও ৩-টিয়ার প্যাকেজ ম্যানেজার
                         </h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-700 uppercase tracking-wider">Fiverr Catalog</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-700 uppercase tracking-wider">Gigs Catalog</span>
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        Fiverr-এর আদলে ৩টি আলাদা প্যাকেজ (Basic, Standard, Premium), একাধিক পোর্টফোলিও ছবি, ডেলিভারি টাইম, রিভিশন ও About Gig অ্যাডমিন প্যানেল থেকে সম্পূর্ণ নিয়ন্ত্রণ করুন।
+                        ৩টি আলাদা প্যাকেজ (Basic, Standard, Premium), একাধিক পোর্টফোলিও ছবি, ডেলিভারি টাইম, রিভিশন ও About Gig অ্যাডমিন প্যানেল থেকে সম্পূর্ণ নিয়ন্ত্রণ করুন।
                     </p>
                 </div>
             </div>
@@ -34,7 +34,7 @@
                         :class="viewMode === 'cards' ? 'bg-white text-pink-700 shadow-sm font-black' : 'text-slate-600 hover:text-slate-900 font-bold'"
                         class="px-3.5 py-1.5 rounded-xl text-xs transition-all flex items-center gap-1.5 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                    <span>Fiverr গিগ কার্ড</span>
+                    <span>গিগ কার্ড</span>
                 </button>
                 <button type="button" @click="viewMode = 'table'"
                         :class="viewMode === 'table' ? 'bg-white text-pink-700 shadow-sm font-black' : 'text-slate-600 hover:text-slate-900 font-bold'"
@@ -54,7 +54,7 @@
             <button @click="createModal = true; createImagePreview = null; createGalleryPreviews = []" type="button"
                     class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#E11D74] to-[#C51162] hover:opacity-95 text-white text-xs font-extrabold shadow-md shadow-pink-500/25 transition-all flex items-center gap-2 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                <span>+ নতুন Fiverr গিগ যোগ করুন</span>
+                <span>+ নতুন গিগ যোগ করুন</span>
             </button>
         </div>
     </div>
@@ -163,7 +163,7 @@
         </div>
     </div>
 
-    <!-- 1. FIVERR GIG CARDS VIEW (Interactive Visual Grid) -->
+    <!-- 1. GIG CARDS VIEW (Interactive Visual Grid) -->
     <div x-show="viewMode === 'cards'" class="space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($services as $srv)
@@ -214,7 +214,7 @@
                 <!-- Card Content -->
                 <div class="p-5 space-y-3.5">
                     
-                    <!-- Fiverr Gig Headline ("I will...") -->
+                    <!-- Gig Headline ("I will...") -->
                     <div>
                         <button type="button" @click="openEdit({{ json_encode($srv) }})"
                                 class="text-left font-heading font-extrabold text-sm sm:text-[15px] text-slate-900 hover:text-pink-600 transition-colors line-clamp-2 leading-snug cursor-pointer block w-full">
@@ -228,7 +228,7 @@
                     <!-- 3-TIER PACKAGES QUICK MATRIX BAR -->
                     <div class="space-y-1 pt-1">
                         <p class="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center justify-between">
-                            <span>Fiverr ৩-টিয়ার প্যাকেজ প্রাইস:</span>
+                            <span>৩-টিয়ার প্যাকেজ প্রাইস:</span>
                             <span class="text-pink-600 font-extrabold">সরাসরি কন্ট্রোল</span>
                         </p>
                         <div class="grid grid-cols-3 gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200/80 text-[10px] text-center font-bold">
@@ -275,7 +275,7 @@
                     <!-- Preview Button -->
                     <button type="button" @click="openPreviewById({{ $srv->id }})"
                             class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
-                            title="Fiverr প্রিভিউ দেখুন">
+                            title="গিগ প্রিভিউ দেখুন">
                         <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                         <span>প্রিভিউ</span>
                     </button>
@@ -301,7 +301,7 @@
             @empty
             <div class="col-span-3 text-center py-16 bg-white rounded-3xl border border-slate-200 p-8 text-slate-500 text-sm">
                 <p class="font-bold text-slate-700 text-base">কোনো গিগ পাওয়া যায়নি</p>
-                <p class="text-xs text-slate-400 mt-1">উপরের "+ নতুন Fiverr গিগ যোগ করুন" বাটনে ক্লিক করে নতুন গিগ যোগ করুন।</p>
+                <p class="text-xs text-slate-400 mt-1">উপরের "+ নতুন গিগ যোগ করুন" বাটনে ক্লিক করে নতুন গিগ যোগ করুন।</p>
             </div>
             @endforelse
         </div>
@@ -426,7 +426,7 @@
                         <td class="py-4 px-4 align-top text-right space-x-1 whitespace-nowrap">
                             <button @click="openPreviewById({{ $srv->id }})" type="button"
                                     class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
-                                    title="Fiverr প্রিভিউ">
+                                    title="গিগ প্রিভিউ">
                                 <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>
 
@@ -450,7 +450,7 @@
                     <tr>
                         <td colspan="8" class="py-12 text-center text-slate-400 text-xs">
                             <p class="font-bold text-slate-600 text-sm">কোনো গিগ পাওয়া যায়নি</p>
-                            <p class="text-xs text-slate-400 mt-1">উপরের "+ নতুন Fiverr গিগ যোগ করুন" বাটনে ক্লিক করে নতুন গিগ যোগ করুন।</p>
+                            <p class="text-xs text-slate-400 mt-1">উপরের "+ নতুন গিগ যোগ করুন" বাটনে ক্লিক করে নতুন গিগ যোগ করুন।</p>
                         </td>
                     </tr>
                     @endforelse
@@ -510,7 +510,7 @@
                 <button type="button" @click="editTab = 'live_preview'"
                         :class="editTab === 'live_preview' ? 'bg-purple-600 text-white shadow-sm' : 'bg-purple-50 text-purple-700 hover:bg-purple-100'"
                         class="px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 shrink-0 cursor-pointer">
-                    <span>👁️ লাইভ Fiverr প্রিভিউ</span>
+                    <span>👁️ লাইভ গিগ প্রিভিউ</span>
                 </button>
             </div>
 
@@ -527,7 +527,7 @@
                         
                         <div class="p-4 rounded-2xl bg-gradient-to-r from-pink-50 via-rose-50 to-purple-50 border border-pink-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <h4 class="font-heading font-black text-slate-900 text-sm">Fiverr ৩-টিয়ার প্যাকেজ কনফিগারেশন</h4>
+                                <h4 class="font-heading font-black text-slate-900 text-sm">৩-টিয়ার প্যাকেজ কনফিগারেশন</h4>
                                 <p class="text-[11px] text-slate-600 mt-0.5">ক্লায়েন্ট যখন গিগের ওপর ক্লিক করবে, তখন এই ৩টি প্যাকেজের নাম, মূল্য, ডেলিভারি টাইম ও ফিচার দেখতে পাবে।</p>
                             </div>
 
@@ -730,10 +730,10 @@
                             </div>
                         </div>
 
-                        <!-- Fiverr Gig Title (I will...) -->
+                        <!-- Gig Title (I will...) -->
                         <div class="space-y-1.5">
                             <label class="font-bold text-slate-700 flex items-center justify-between">
-                                <span>Fiverr-স্টাইল গিগের হেডলাইন ("I will...") *</span>
+                                <span>গিগের হেডলাইন ("I will...") *</span>
                                 <span class="text-[10px] text-pink-600 font-bold">মার্কেটপ্লেস স্টাইল হেডলাইন</span>
                             </label>
                             <input type="text" name="gig_title" x-model="currentService.gig_title" required
@@ -914,7 +914,7 @@
                         <div class="space-y-1.5">
                             <label class="font-bold text-slate-700 flex items-center justify-between">
                                 <span>About This Gig (গিগের বিস্তারিত বিবরণ)</span>
-                                <span class="text-[10px] text-pink-600 font-semibold">Fiverr-স্টাইলে ক্লায়েন্ট বিস্তারিত দেখতে পাবে</span>
+                                <span class="text-[10px] text-pink-600 font-semibold">ক্লায়েন্ট বিস্তারিত প্যাকেজ ও গিগ দেখতে পাবে</span>
                             </label>
                             <textarea name="about_gig" x-model="currentService.about_gig" rows="5"
                                       placeholder="এই গিগে কেন ক্লায়েন্ট আপনাকে বেছে নেবেন, কী কী বিশেষ সুবিধা পাবে, ব্যবহৃত টুলস ইত্যাদি বিস্তারিত লিখুন..."
@@ -933,7 +933,7 @@
                     </div>
 
 
-                    <!-- ================= TAB 5: LIVE FIVERR PREVIEW ================= -->
+                    <!-- ================= TAB 5: LIVE GIG PREVIEW ================= -->
                     <div x-show="editTab === 'live_preview'" class="space-y-4" x-cloak>
                         <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 text-purple-900 text-xs">
                             <p class="font-black flex items-center gap-1.5">
@@ -942,7 +942,7 @@
                             </p>
                         </div>
 
-                        <!-- Mini Live Fiverr View -->
+                        <!-- Mini Live Gig View -->
                         <div class="p-5 rounded-2xl bg-slate-900 text-white space-y-4 border border-slate-800">
                             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                                 <div>
@@ -1012,7 +1012,7 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     </div>
                     <div>
-                        <h3 class="font-heading font-black text-lg sm:text-xl text-slate-900">নতুন Fiverr-স্টাইল গিগ তৈরি করুন</h3>
+                        <h3 class="font-heading font-black text-lg sm:text-xl text-slate-900">নতুন এজেন্সি গিগ তৈরি করুন</h3>
                         <p class="text-xs text-slate-500">৩টি আলাদা প্যাকেজ (Basic, Standard, Premium), একাধিক পোর্টফোলিও ছবি ও মূল্য সেট করুন</p>
                     </div>
                 </div>
@@ -1210,7 +1210,7 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="font-bold text-slate-700">Fiverr-স্টাইল গিগের হেডলাইন ("I will...") *</label>
+                        <label class="font-bold text-slate-700">গিগের হেডলাইন ("I will...") *</label>
                         <input type="text" name="gig_title" placeholder="I will design modern minimalist business logo and brand style guide"
                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-pink-500 outline-none font-medium">
                     </div>
@@ -1377,7 +1377,7 @@
     </div>
 
 
-    <!-- 5. STANDALONE FIVERR 2-COLUMN DETAIL MODAL (Admin Live Preview) -->
+    <!-- 5. STANDALONE 2-COLUMN GIG DETAIL MODAL (Admin Live Preview) -->
     <div x-show="previewModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
         <div @click.away="previewModal = false" class="bg-white rounded-3xl max-w-6xl w-full p-5 sm:p-8 border border-slate-200 shadow-2xl max-h-[94vh] overflow-y-auto space-y-6">
             <template x-if="previewService">
@@ -1389,7 +1389,7 @@
                             <span class="w-8 h-8 rounded-xl bg-pink-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">⚙️</span>
                             <div>
                                 <p class="text-xs font-black text-white flex items-center gap-2">
-                                    <span>অ্যাডমিন লাইভ Fiverr প্রিভিউ ও কন্ট্রোল</span>
+                                    <span>অ্যাডমিন লাইভ গিগ প্রিভিউ ও কন্ট্রোল</span>
                                     <span class="px-2 py-0.5 rounded-full bg-pink-500/30 text-pink-300 text-[10px] font-bold border border-pink-500/30">Admin Authorized</span>
                                 </p>
                                 <p class="text-[11px] text-slate-300">ক্লায়েন্ট যখন ওয়েবসাইটে এই গিগে ক্লিক করবে, ঠিক এই ইন্টারফেসটি দেখতে পাবে।</p>

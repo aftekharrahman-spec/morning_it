@@ -304,7 +304,7 @@
     </section>
     @endif
 
-    <!-- 2. Core Agency Gigs Showcase (Fiverr-Style Visual Cards) -->
+    <!-- 2. Core Agency Gigs Showcase (Visual Cards) -->
     @php 
         $gridEnabled = \App\Models\SiteSetting::get('services_grid_enabled', '1') !== '0';
         $activeServices = isset($services) && $services->count() > 0 
@@ -312,7 +312,7 @@
             : \App\Models\AgencyService::active()->get();
     @endphp
     @if($gridEnabled || $isBuilderAdmin)
-    <section id="services_grid" data-section-id="services_grid" data-section-name="2. Fiverr-Style Agency Gigs" data-section-key="services_grid_enabled" 
+    <section id="services_grid" data-section-id="services_grid" data-section-name="2. Agency Gigs & Packages" data-section-key="services_grid_enabled" 
              x-data="agencyServicesFrontend()"
              class="py-20 md:py-24 bg-[#FAFAFC] border-b border-slate-200/80 {{ !$gridEnabled ? 'cms-hidden' : '' }}">
         <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
@@ -343,7 +343,7 @@
                 @endauth
             </div>
 
-            <!-- Fiverr Category Filter Tabs -->
+            <!-- Category Filter Tabs -->
             <div class="flex items-center justify-start sm:justify-center overflow-x-auto pb-2 scrollbar-none gap-2">
                 <button type="button" @click="activeCategory = 'all'"
                         :class="activeCategory === 'all' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25 border-[#E11D74]' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'"
@@ -394,7 +394,7 @@
                 </button>
             </div>
 
-            <!-- Fiverr Gigs Grid (3 Columns) -->
+            <!-- Gigs Grid (3 Columns) -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 @forelse($activeServices as $srv)
                 @php $cardGallery = $srv->getGalleryList(); @endphp
@@ -574,7 +574,7 @@
 
         </div>
 
-        <!-- FIVERR 2-COLUMN GIG DETAIL MODAL (Alpine.js) -->
+        <!-- 2-COLUMN GIG DETAIL MODAL (Alpine.js) -->
         <div x-show="previewModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
             <div @click.away="previewModal = false" class="bg-white rounded-3xl max-w-6xl w-full p-5 sm:p-8 border border-slate-200/90 shadow-2xl max-h-[94vh] overflow-y-auto space-y-6">
                 <template x-if="previewGig">
@@ -622,7 +622,7 @@
                                 </div>
                             </div>
 
-                            <!-- Big Fiverr Gig Title ("I will...") -->
+                            <!-- Big Gig Title ("I will...") -->
                             <h2 class="font-heading font-black text-xl sm:text-2xl md:text-3xl text-slate-950 leading-snug tracking-tight"
                                 x-text="previewGig.gig_title || previewGig.title"></h2>
 
@@ -630,7 +630,7 @@
                             <p class="text-xs sm:text-sm font-bold text-pink-600"
                                x-text="previewGig.title + (previewGig.english_title ? ' (' + previewGig.english_title + ')' : '')"></p>
 
-                            <!-- Seller Info Bar matching Fiverr -->
+                            <!-- Seller Info Bar -->
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600 pt-1">
                                 <div class="flex items-center gap-2">
                                     <div class="relative">
@@ -775,12 +775,12 @@
 
                             </div>
 
-                            <!-- RIGHT COLUMN: Fiverr 3-Tier Packages Box (Col 5 - Sticky) -->
+                            <!-- RIGHT COLUMN: 3-Tier Packages Box (Col 5 - Sticky) -->
                             <div class="lg:col-span-5">
                                 
                                 <div class="sticky top-4 rounded-2xl border-2 border-slate-200 bg-white shadow-xl overflow-hidden divide-y divide-slate-100">
                                     
-                                    <!-- Fiverr 3-Tier Tabs Bar -->
+                                    <!-- 3-Tier Tabs Bar -->
                                     <div class="grid grid-cols-3 bg-slate-100/80 p-1 border-b border-slate-200 gap-1 text-center font-bold text-xs">
                                         <button type="button" 
                                                 @click="previewActiveTab = 'basic'"
@@ -814,7 +814,7 @@
                                             <p class="text-xs text-slate-600 leading-relaxed" x-text="getCurrentPkg().description"></p>
                                         </div>
 
-                                        <!-- Delivery & Revisions row matching Fiverr -->
+                                        <!-- Delivery & Revisions row -->
                                         <div class="flex items-center gap-4 text-xs font-bold text-slate-700 border-y border-slate-100 py-3">
                                             <div class="flex items-center gap-1.5">
                                                 <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
