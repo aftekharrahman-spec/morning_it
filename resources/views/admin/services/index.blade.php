@@ -177,25 +177,14 @@
             <div class="bg-white rounded-3xl border {{ $srv->is_featured ? 'border-2 border-pink-400 shadow-lg shadow-pink-500/10' : 'border-slate-200/90 shadow-xs' }} hover:shadow-xl hover:border-pink-300 transition-all flex flex-col justify-between overflow-hidden group">
                 
                 <!-- Card Header Image & Overlay Badges -->
-                <div class="relative w-full aspect-[16/9] overflow-hidden bg-slate-900 cursor-pointer"
+                <div class="relative w-full aspect-[4/3] overflow-hidden bg-slate-950 cursor-pointer"
                      @click="openPreview({{ json_encode($srv) }})">
                     <img src="{{ $srv->getDisplayImage() }}" alt="{{ $srv->title }}"
-                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                         class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
                     
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/20"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
 
-                    <!-- Top Left: Featured or Seller Level Badge -->
-                    <div class="absolute top-3 left-3 z-10 flex items-center gap-1.5">
-                        @if($srv->is_featured)
-                            <span class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md uppercase tracking-wider">
-                                🔥 FEATURED
-                            </span>
-                        @else
-                            <span class="px-2.5 py-1 rounded-lg text-[10px] font-black {{ $srv->getSellerBadgeClass() }} shadow-sm uppercase tracking-wider">
-                                {{ $srv->seller_level ?: 'Top Rated Agency' }}
-                            </span>
-                        @endif
-                    </div>
+
 
                     <!-- Top Right: Category & Gallery Count -->
                     <div class="absolute top-3 right-3 z-10 flex items-center gap-1.5">
@@ -1472,8 +1461,8 @@
                             
                             <!-- Gallery Carousel -->
                             <div class="space-y-3">
-                                <div class="w-full aspect-[16/9] rounded-2xl overflow-hidden bg-slate-950 shadow-lg relative border border-slate-200">
-                                    <img :src="getPreviewGallery()[previewActiveImg]" class="w-full h-full object-cover">
+                                <div class="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-950 shadow-lg relative border border-slate-200">
+                                    <img :src="getPreviewGallery()[previewActiveImg]" class="w-full h-full object-cover object-top">
 
                                     <template x-if="getPreviewGallery().length > 1">
                                         <div class="absolute top-3 right-3 bg-black/75 backdrop-blur-md text-white text-[11px] font-black px-3 py-1 rounded-full border border-white/20">

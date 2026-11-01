@@ -425,40 +425,16 @@
                      class="bg-white rounded-3xl border {{ $srv->is_featured ? 'border-2 border-pink-400 shadow-xl shadow-pink-500/10' : 'border-slate-200/90 shadow-sm' }} hover:shadow-2xl hover:border-pink-300 transition-all duration-300 flex flex-col justify-between overflow-hidden group">
                     
                     <!-- Top Section: Image Mockup & Visual Badges -->
-                    <div class="relative w-full aspect-[16/9] overflow-hidden bg-slate-900 cursor-pointer"
+                    <div class="relative w-full aspect-[4/3] overflow-hidden bg-slate-950 cursor-pointer"
                          @click="openPreviewById({{ $srv->id }})">
                         <img src="{{ $srv->getDisplayImage() }}" 
                              alt="{{ $srv->title }}" 
-                             class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out">
+                             class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out">
                         
                         <!-- Dark Vignette Gradient -->
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/30 group-hover:from-slate-950/90 transition-opacity"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent group-hover:from-slate-950/85 transition-opacity"></div>
 
-                        <!-- Top-Left Badge: Seller Level or Featured -->
-                        <div class="absolute top-3 left-3 z-10 flex items-center gap-1.5">
-                            @if($srv->is_featured)
-                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-gradient-to-r from-[#E11D74] to-[#C51162] text-white shadow-md uppercase tracking-wider flex items-center gap-1">
-                                    <svg class="w-3 h-3 text-amber-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                    <span>POPULAR</span>
-                                </span>
-                            @else
-                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-black {{ $srv->getSellerBadgeClass() }} shadow-sm uppercase tracking-wider">
-                                    {{ $srv->seller_level ?: 'Top Rated Agency' }}
-                                </span>
-                            @endif
 
-                            @auth
-                            @if(auth()->user()->isAdmin() || in_array(auth()->user()->role, ['admin', 'superadmin']))
-                            <a href="{{ route('admin.agency-services.index') }}?edit={{ $srv->id }}" target="_blank"
-                               @click.stop
-                               class="px-2 py-1 rounded-lg text-[10px] font-black bg-slate-900/90 hover:bg-pink-600 text-white backdrop-blur-md shadow-md border border-white/20 transition-all flex items-center gap-1"
-                               title="অ্যাডমিন প্যানেলে প্যাকেজ এডিট করুন">
-                                <svg class="w-3 h-3 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                <span>Edit</span>
-                            </a>
-                            @endif
-                            @endauth
-                        </div>
 
                         <!-- Top-Right: Category Label -->
                         <div class="absolute top-3 right-3 z-10">
@@ -510,9 +486,30 @@
                                 </div>
                             </div>
 
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $srv->getBadgeClass() }}">
-                                {{ $srv->badge_text ?: 'স্পেশালাইজড' }}
-                            </span>
+                            <div class="flex items-center gap-1.5">
+                                @if($srv->is_featured)
+                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-gradient-to-r from-[#E11D74] to-[#C51162] text-white shadow-xs uppercase tracking-wider flex items-center gap-0.5">
+                                        <svg class="w-2.5 h-2.5 text-amber-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                        <span>POPULAR</span>
+                                    </span>
+                                @endif
+
+                                @auth
+                                @if(auth()->user()->isAdmin() || in_array(auth()->user()->role, ['admin', 'superadmin']))
+                                <a href="{{ route('admin.agency-services.index') }}?edit={{ $srv->id }}" target="_blank"
+                                   @click.stop
+                                   class="px-2 py-0.5 rounded-md text-[10px] font-black bg-slate-100 hover:bg-pink-600 hover:text-white text-slate-700 transition-all flex items-center gap-1 border border-slate-200"
+                                   title="অ্যাডমিন প্যানেলে প্যাকেজ এডিট করুন">
+                                    <svg class="w-3 h-3 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                    <span>Edit</span>
+                                </a>
+                                @endif
+                                @endauth
+
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $srv->getBadgeClass() }}">
+                                    {{ $srv->badge_text ?: 'স্পেশালাইজড' }}
+                                </span>
+                            </div>
                         </div>
 
                         <!-- Gig Headline ("I will...") -->
@@ -701,10 +698,10 @@
                                 
                                 <!-- 16:9 Cover & Gallery Slider -->
                                 <div class="space-y-3">
-                                    <div class="w-full aspect-[16/9] rounded-2xl overflow-hidden bg-slate-950 shadow-lg relative group/modalimg border border-slate-200">
+                                    <div class="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-950 shadow-lg relative group/modalimg border border-slate-200">
                                         <img :src="previewGigGallery[previewActiveImg] || previewGig.image_url || '/images/gigs/gig-logo-design.jpg'" 
                                              :alt="previewGig.title" 
-                                             class="w-full h-full object-cover transition-all duration-300">
+                                             class="w-full h-full object-cover object-top transition-all duration-300">
 
                                         <!-- Counter Badge Top-Right -->
                                         <div x-show="previewGigGallery.length > 1" 
