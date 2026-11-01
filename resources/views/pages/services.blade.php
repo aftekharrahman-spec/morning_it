@@ -19,6 +19,9 @@
     @php
         $heroEnabled = \App\Models\SiteSetting::get('services_hero_enabled', '1') !== '0';
         $isBuilderAdmin = auth()->check() && (auth()->user()->isAdmin() || in_array(auth()->user()->role, ['admin', 'superadmin'])) && request()->has('editor');
+        $activeServices = isset($services) && $services->count() > 0 
+            ? $services 
+            : \App\Models\AgencyService::where('is_active', true)->orderBy('sort_order')->get();
     @endphp
     @if($heroEnabled || $isBuilderAdmin)
     <section data-section-id="services_hero" data-section-name="1. Services Hero & Counters" data-section-key="services_hero_enabled" class="relative py-12 md:py-20 overflow-hidden bg-white border-b border-slate-100 {{ (!$heroEnabled && $isBuilderAdmin) ? 'cms-hidden' : '' }}">
@@ -40,51 +43,31 @@
                 $slideInterval = (int) \App\Models\SiteSetting::get('services_hero_slideshow_interval', '4000');
                 if ($slideInterval < 2000) $slideInterval = 4000;
 
-                // 6 Core Agency Service Slides (Directly based on services, dynamically customizable)
-                $serviceShowcaseSlides = [
-                    [
-                        'image' => asset(ltrim(\App\Models\SiteSetting::get('services_hero_slide_1_image', 'images/seminar-logo-design.jpg'), '/')),
-                        'badge' => \App\Models\SiteSetting::get('services_hero_slide_1_badge', '১. ব্র্যান্ডিং সলিউশন'),
-                        'title' => \App\Models\SiteSetting::get('services_hero_slide_1_title', 'লোগো ও ব্র্যান্ড আইডেন্টিটি ডিজাইন'),
-                        'tagline' => \App\Models\SiteSetting::get('services_hero_slide_1_tagline', 'ইউনিক ভেক্টর লোগো, ব্র্যান্ড কালার প্যালেট ও কমপ্লিট স্টাইল গাইডলাইন'),
-                        'price' => \App\Models\SiteSetting::get('services_hero_slide_1_price', '৳ ৩,০০০+'),
-                    ],
-                    [
-                        'image' => asset(ltrim(\App\Models\SiteSetting::get('services_hero_slide_2_image', 'images/course-graphic-design-3d.jpg'), '/')),
-                        'badge' => \App\Models\SiteSetting::get('services_hero_slide_2_badge', '২. গ্রাফিক ও UI/UX'),
-                        'title' => \App\Models\SiteSetting::get('services_hero_slide_2_title', 'গ্রাফিক ডিজাইন ও UI/UX ইন্টারফেস'),
-                        'tagline' => \App\Models\SiteSetting::get('services_hero_slide_2_tagline', 'Figma ওয়েবসাইট ও অ্যাপ UI, সোশ্যাল মিডিয়া ব্যানার ও ৩D মকআপ প্রেজেন্টেশন'),
-                        'price' => \App\Models\SiteSetting::get('services_hero_slide_2_price', '৳ ২,৫০০+'),
-                    ],
-                    [
-                        'image' => asset(ltrim(\App\Models\SiteSetting::get('services_hero_slide_3_image', 'uploads/banners/morning-it-webdev-banner.webp'), '/')),
-                        'badge' => \App\Models\SiteSetting::get('services_hero_slide_3_badge', '৩. MOST POPULAR'),
-                        'title' => \App\Models\SiteSetting::get('services_hero_slide_3_title', 'ওয়েবসাইট ও কাস্টম সফটওয়্যার ডেভেলপমেন্ট'),
-                        'tagline' => \App\Models\SiteSetting::get('services_hero_slide_3_tagline', 'ফাস্ট-লোডিং রেসপন্সিভ ইকমার্স ও বিজনেস ফুল-স্ট্যাক ওয়েব অ্যাপ্লিকেশন'),
-                        'price' => \App\Models\SiteSetting::get('services_hero_slide_3_price', '৳ ১০,০০০+'),
-                    ],
-                    [
-                        'image' => asset(ltrim(\App\Models\SiteSetting::get('services_hero_slide_4_image', 'images/course-motion-graphics-sample.jpg'), '/')),
-                        'badge' => \App\Models\SiteSetting::get('services_hero_slide_4_badge', '৪. ভিডিও প্রোডাকশন'),
-                        'title' => \App\Models\SiteSetting::get('services_hero_slide_4_title', 'মোশন গ্রাফিক্স ও কমার্শিয়াল ভিডিও'),
-                        'tagline' => \App\Models\SiteSetting::get('services_hero_slide_4_tagline', 'সোশ্যাল মিডিয়া প্রোমো রিলস, কমার্শিয়াল বিজ্ঞাপন ও ভিডিও এডিটিং'),
-                        'price' => \App\Models\SiteSetting::get('services_hero_slide_4_price', '৳ ২,০০০+'),
-                    ],
-                    [
-                        'image' => asset(ltrim(\App\Models\SiteSetting::get('services_hero_slide_5_image', 'images/seminar-digital-marketing.jpg'), '/')),
-                        'badge' => \App\Models\SiteSetting::get('services_hero_slide_5_badge', '৫. গ্রোথ ও আরওআই'),
-                        'title' => \App\Models\SiteSetting::get('services_hero_slide_5_title', 'ডিজিটাল মার্কেটিং ও ব্র্যান্ড গ্রোথ'),
-                        'tagline' => \App\Models\SiteSetting::get('services_hero_slide_5_tagline', 'টার্গেটেড সোশ্যাল মিডিয়া বুস্টিং, ফেসবুক/গুগল ক্যাম্পেইন ও সেলস ফানেল'),
-                        'price' => \App\Models\SiteSetting::get('services_hero_slide_5_price', '৳ ৫,০০০+'),
-                    ],
-                    [
-                        'image' => asset(ltrim(\App\Models\SiteSetting::get('services_hero_slide_6_image', 'images/agency-team.jpg'), '/')),
-                        'badge' => \App\Models\SiteSetting::get('services_hero_slide_6_badge', '৬. ডেডিকেটেড এজেন্সি'),
-                        'title' => \App\Models\SiteSetting::get('services_hero_slide_6_title', 'ফুল-সার্ভিস ক্রিয়েটিভ ডিজিটাল এজেন্সি'),
-                        'tagline' => \App\Models\SiteSetting::get('services_hero_slide_6_tagline', 'আন্তর্জাতিক ও দেশীয় প্রতিষ্ঠানের সম্পূর্ণ ডিজিটাল সমাধানের নির্ভরযোগ্য পার্টনার'),
-                        'price' => \App\Models\SiteSetting::get('services_hero_slide_6_price', 'কাস্টম প্যাকেজ'),
-                    ],
-                ];
+                // Dynamic Core Agency Service Slides powered by active services & banners
+                $serviceShowcaseSlides = [];
+                if ($activeServices && $activeServices->count() > 0) {
+                    foreach ($activeServices as $idx => $srv) {
+                        $serviceShowcaseSlides[] = [
+                            'id' => $srv->id,
+                            'image' => asset(ltrim($srv->getDisplayImage(), '/')),
+                            'badge' => ($idx + 1) . '. ' . $srv->getCategoryLabel(),
+                            'title' => $srv->title,
+                            'tagline' => $srv->tagline ?: $srv->getDisplayGigTitle(),
+                            'price' => $srv->starting_price ?: '৳ ২,৫০০+',
+                        ];
+                    }
+                } else {
+                    $serviceShowcaseSlides = [
+                        [
+                            'id' => 1,
+                            'image' => asset('uploads/services/gig_gallery_1793487325_0_DZvL0p.jpeg'),
+                            'badge' => '১. Logo & Branding',
+                            'title' => 'লোগো ও ব্র্যান্ড আইডেন্টিটি ডিজাইন',
+                            'tagline' => 'ইউনিক ভেক্টর লোগো, ব্র্যান্ড কালার প্যালেট ও কমপ্লিট স্টাইল গাইডলাইন',
+                            'price' => '৳ ৩,০০০+',
+                        ],
+                    ];
+                }
             @endphp
 
             <!-- 2-Column Hero Grid: Left Content + Right Visual Box -->
@@ -198,11 +181,11 @@
                         </template>
 
                         <!-- Content Area: Image Slider vs Motion Video -->
-                        <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] md:aspect-[4/3] lg:aspect-[16/11] overflow-hidden">
+                        <div class="relative w-full aspect-[4/3] overflow-hidden bg-slate-950">
                             
                             <!-- 1. Motion Video Player -->
                             <div x-show="currentView === 'video'" class="w-full h-full relative overflow-hidden bg-black">
-                                <video autoplay loop muted playsinline poster="{{ asset(ltrim($videoPoster, '/')) }}" class="w-full h-full object-cover">
+                                <video autoplay loop muted playsinline poster="{{ asset(ltrim($videoPoster, '/')) }}" class="w-full h-full object-cover object-top">
                                     <source src="{{ asset(ltrim($videoUrl, '/')) }}" type="video/mp4">
                                     Your browser does not support the video tag.
                                 </video>
@@ -230,32 +213,30 @@
                                 <div class="flex w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] will-change-transform"
                                      :style="`transform: translateX(-${active * 100}%);`">
                                     @foreach($serviceShowcaseSlides as $idx => $slide)
-                                    <div class="w-full h-full shrink-0 relative overflow-hidden select-none">
+                                    <div class="w-full h-full shrink-0 relative overflow-hidden select-none cursor-pointer group/slide"
+                                         @click="openPreviewById({{ $slide['id'] ?? 1 }})"
+                                         title="{{ $slide['title'] }} — বিস্তারিত প্রিভিউ দেখতে ক্লিক করুন">
                                         <img src="{{ $slide['image'] }}" 
                                              alt="{{ $slide['title'] }}" 
-                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                                             class="w-full h-full object-cover object-top group-hover/slide:scale-105 transition-transform duration-700 ease-out">
                                         
-                                        <!-- Gradient Dark Vignette -->
-                                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-slate-950/15 pointer-events-none"></div>
-                                        
-                                        <!-- Top Badge -->
-                                        <div class="absolute top-4 left-4 z-10 pointer-events-none">
-                                            <span class="px-3 py-1 rounded-full text-[10px] sm:text-xs font-black bg-[#E11D74] text-white shadow-lg uppercase tracking-wider">
-                                                {{ $slide['badge'] }}
-                                            </span>
-                                        </div>
+                                        <!-- Gradient Dark Vignette (Leaves top completely transparent so Morning-IT logo is 100% visible) -->
+                                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/30 via-45% to-transparent pointer-events-none"></div>
 
-                                        <!-- Bottom Content Overlay -->
-                                        <div class="absolute bottom-0 inset-x-0 p-5 sm:p-6 z-10 text-white space-y-1">
-                                            <div class="flex items-center justify-between gap-2">
-                                                <h3 class="font-heading font-black text-sm sm:text-base md:text-lg text-white">
-                                                    {{ $slide['title'] }}
-                                                </h3>
-                                                <span class="text-[10px] sm:text-xs font-mono font-black text-amber-300 bg-amber-400/20 px-2.5 py-0.5 rounded-lg border border-amber-400/30 shrink-0">
+                                        <!-- Bottom Content Overlay (Badge + Price + Title + Tagline) -->
+                                        <div class="absolute bottom-0 inset-x-0 p-5 sm:p-6 z-10 text-white space-y-1.5 pointer-events-none">
+                                            <div class="flex items-center gap-2">
+                                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#E11D74] text-white shadow-xs uppercase tracking-wider">
+                                                    {{ $slide['badge'] }}
+                                                </span>
+                                                <span class="text-[10px] sm:text-xs font-mono font-black text-amber-300 bg-black/60 backdrop-blur-md px-2.5 py-0.5 rounded-lg border border-amber-400/30">
                                                     {{ $slide['price'] }}
                                                 </span>
                                             </div>
-                                            <p class="text-[11px] sm:text-xs text-slate-300 font-medium line-clamp-2 sm:line-clamp-1">
+                                            <h3 class="font-heading font-black text-base sm:text-lg md:text-xl text-white line-clamp-1">
+                                                {{ $slide['title'] }}
+                                            </h3>
+                                            <p class="text-[11px] sm:text-xs text-slate-300 font-medium line-clamp-1">
                                                 {{ $slide['tagline'] }}
                                             </p>
                                         </div>
@@ -265,13 +246,13 @@
 
                                 <!-- Slider Prev/Next Arrow Buttons -->
                                 <button type="button" @click.stop="prev()" 
-                                        class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/70 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
+                                        class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/75 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
                                         title="পূর্ববর্তী সার্ভিস">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                                 </button>
 
                                 <button type="button" @click.stop="next()" 
-                                        class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/70 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/75 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
                                         title="পরবর্তী সার্ভিস">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                                 </button>
@@ -434,32 +415,6 @@
                         <!-- Dark Vignette Gradient -->
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent group-hover:from-slate-950/85 transition-opacity"></div>
 
-                        <!-- Top-Left Badge: Seller Level or Featured -->
-                        <div class="absolute top-3 left-3 z-10 flex items-center gap-1.5">
-                            @if($srv->is_featured)
-                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-gradient-to-r from-[#E11D74] to-[#C51162] text-white shadow-md uppercase tracking-wider flex items-center gap-1">
-                                    <svg class="w-3 h-3 text-amber-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                    <span>POPULAR</span>
-                                </span>
-                            @else
-                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-black {{ $srv->getSellerBadgeClass() }} shadow-sm uppercase tracking-wider">
-                                    {{ $srv->seller_level ?: 'Top Rated Agency' }}
-                                </span>
-                            @endif
-
-                            @auth
-                            @if(auth()->user()->isAdmin() || in_array(auth()->user()->role, ['admin', 'superadmin']))
-                            <a href="{{ route('admin.agency-services.index') }}?edit={{ $srv->id }}" target="_blank"
-                               @click.stop
-                               class="px-2 py-1 rounded-lg text-[10px] font-black bg-slate-900/90 hover:bg-pink-600 text-white backdrop-blur-md shadow-md border border-white/20 transition-all flex items-center gap-1"
-                               title="অ্যাডমিন প্যানেলে প্যাকেজ এডিট করুন">
-                                <svg class="w-3 h-3 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                <span>Edit</span>
-                            </a>
-                            @endif
-                            @endauth
-                        </div>
-
                         <!-- Top-Right: Category Label -->
                         <div class="absolute top-3 right-3 z-10">
                             <span class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-white/90 backdrop-blur-md text-slate-800 shadow-sm border border-white/50">
@@ -510,9 +465,30 @@
                                 </div>
                             </div>
 
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $srv->getBadgeClass() }}">
-                                {{ $srv->badge_text ?: 'স্পেশালাইজড' }}
-                            </span>
+                            <div class="flex items-center gap-1.5">
+                                @if($srv->is_featured)
+                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-gradient-to-r from-[#E11D74] to-[#C51162] text-white shadow-xs uppercase tracking-wider flex items-center gap-0.5">
+                                        <svg class="w-2.5 h-2.5 text-amber-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                        <span>POPULAR</span>
+                                    </span>
+                                @endif
+
+                                @auth
+                                @if(auth()->user()->isAdmin() || in_array(auth()->user()->role, ['admin', 'superadmin']))
+                                <a href="{{ route('admin.agency-services.index') }}?edit={{ $srv->id }}" target="_blank"
+                                   @click.stop
+                                   class="px-2 py-0.5 rounded-md text-[10px] font-black bg-slate-100 hover:bg-pink-600 hover:text-white text-slate-700 transition-all flex items-center gap-1 border border-slate-200"
+                                   title="অ্যাডমিন প্যানেলে প্যাকেজ এডিট করুন">
+                                    <svg class="w-3 h-3 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                    <span>Edit</span>
+                                </a>
+                                @endif
+                                @endauth
+
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $srv->getBadgeClass() }}">
+                                    {{ $srv->badge_text ?: 'স্পেশালাইজড' }}
+                                </span>
+                            </div>
                         </div>
 
                         <!-- Gig Headline ("I will...") -->
