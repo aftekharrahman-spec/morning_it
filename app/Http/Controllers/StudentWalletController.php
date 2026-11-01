@@ -100,4 +100,12 @@ class StudentWalletController extends Controller
 
         return view('student.submissions', compact('submissions'));
     }
+
+    public function downloadSubmissionDeliverable(int $id)
+    {
+        $user = Auth::user();
+        $submission = JobSubmission::where('user_id', $user->id)->findOrFail($id);
+
+        return \App\Services\CloudStorageService::downloadDeliverable($submission);
+    }
 }

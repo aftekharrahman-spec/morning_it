@@ -400,6 +400,19 @@ class CloudStorageService
 
         Storage::disk('public')->putFileAs($cleanFolder, $file, $filename);
 
+        // On cPanel/shared hosts where symlinks are disabled or broken, also ensure the file is present in public/storage
+        try {
+            $publicDir = public_path('storage/' . $cleanFolder);
+            if (!is_link(public_path('storage'))) {
+                if (!is_dir($publicDir)) {
+                    @mkdir($publicDir, 0755, true);
+                }
+                @copy(storage_path('app/public/' . $fullPath), $publicDir . '/' . $filename);
+            }
+        } catch (\Throwable $e) {
+            // Ignore if copy fails
+        }
+
         $localUrl = asset("storage/{$fullPath}");
 
         return [
@@ -479,15 +492,197 @@ class CloudStorageService
         }
 
         // If it's a Cloudinary asset URL
-        if (str_contains($url, 'res.cloudinary.com') && str_contains($url, '/upload/')) {
-            if (str_contains($url, 'fl_attachment')) {
-                return $url;
+        if (str_contains($url, 'res.cloudinary.com')) {
+            // NEVER add fl_attachment to raw assets! Cloudinary returns 400 Bad Request for raw transformations
+            if (str_contains($url, '/raw/upload/')) {
+                return str_replace('/raw/upload/fl_attachment/', '/raw/upload/', $url);
             }
 
-            return Str::replaceFirst('/upload/', '/upload/fl_attachment/', $url);
+            if (str_contains($url, '/upload/')) {
+                if (str_contains($url, 'fl_attachment')) {
+                    return $url;
+                }
+
+                return Str::replaceFirst('/upload/', '/upload/fl_attachment/', $url);
+            }
         }
 
         return $url;
+    }
+
+    /**
+     * Map common deliverable file extensions to their official MIME type.
+     */
+    public static function getMimeForExtension(?string $ext): string
+    {
+        $ext = strtolower(trim((string)$ext, '. '));
+        return match ($ext) {
+            'ai', 'eps' => 'application/postscript',
+            'psd' => 'image/vnd.adobe.photoshop',
+            'zip' => 'application/zip',
+            'rar' => 'application/x-rar-compressed',
+            '7z' => 'application/x-7z-compressed',
+            'tar' => 'application/x-tar',
+            'gz' => 'application/gzip',
+            'pdf' => 'application/pdf',
+            'png' => 'image/png',
+            'jpg', 'jpeg' => 'image/jpeg',
+            'webp' => 'image/webp',
+            'gif' => 'image/gif',
+            'svg' => 'image/svg+xml',
+            'mp4' => 'video/mp4',
+            'mov' => 'video/quicktime',
+            'webm' => 'video/webm',
+            'txt' => 'text/plain',
+            default => 'application/octet-stream',
+        };
+    }
+
+    /**
+     * Stream or download a job submission deliverable file with guaranteed reliability,
+     * checking across local storage paths and streaming remote Cloudinary assets.
+     */
+    public static function downloadDeliverable(\App\Models\JobSubmission $submission)
+    {
+        $sourceMeta = $submission->proof_data['source_file'] ?? null;
+        $previewMeta = $submission->proof_data['preview_file'] ?? null;
+
+        // Resolve original filename with extension
+        $originalName = $submission->proof_data['source_original_name'] 
+            ?? ($sourceMeta['original_name'] 
+            ?? ($previewMeta['original_name'] 
+            ?? ($submission->download_file_label ?: 'deliverable')));
+
+        $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+        $storedExt = strtolower($sourceMeta['extension'] ?? ($previewMeta['extension'] ?? ''));
+
+        if (empty($ext) && !empty($storedExt)) {
+            $originalName .= '.' . $storedExt;
+            $ext = $storedExt;
+        }
+
+        $safeFilename = str_replace(['"', "'", "\r", "\n", ';', '/', '\\'], '_', $originalName);
+        $mimeType = self::getMimeForExtension($ext);
+
+        // Candidate paths on filesystem
+        $candidatePaths = array_filter([
+            $sourceMeta['path'] ?? null,
+            $previewMeta['path'] ?? null,
+            $submission->screenshot_path ?? null,
+        ]);
+
+        // Candidate URLs
+        $candidateUrls = array_filter([
+            $sourceMeta['download_url'] ?? null,
+            $sourceMeta['url'] ?? null,
+            $previewMeta['download_url'] ?? null,
+            $previewMeta['url'] ?? null,
+            $submission->deliverable_url ?? null,
+        ]);
+
+        // 1. Check local filesystem paths first (Bypasses web server symlink issues completely)
+        foreach ($candidatePaths as $relPath) {
+            $cleanRelPath = ltrim(preg_replace('#^/?storage/#i', '', $relPath), '/');
+
+            $possiblePaths = [
+                storage_path('app/public/' . $cleanRelPath),
+                storage_path('app/' . $cleanRelPath),
+                public_path('storage/' . $cleanRelPath),
+                public_path('uploads/' . $cleanRelPath),
+                public_path($cleanRelPath),
+                storage_path('app/public/microjobs/' . $cleanRelPath),
+            ];
+
+            foreach ($possiblePaths as $filePath) {
+                if (file_exists($filePath) && is_file($filePath)) {
+                    $detectedMime = @mime_content_type($filePath) ?: $mimeType;
+                    return response()->download($filePath, $safeFilename, [
+                        'Content-Type' => $detectedMime,
+                        'Content-Disposition' => 'attachment; filename="' . $safeFilename . '"',
+                        'Cache-Control' => 'no-store, no-cache, must-revalidate',
+                        'Pragma' => 'no-cache',
+                    ]);
+                }
+            }
+        }
+
+        // Also check if any candidate URL has a local storage path on the server
+        foreach ($candidateUrls as $url) {
+            if (str_contains($url, '/storage/')) {
+                $cleanRelPath = ltrim(parse_url($url, PHP_URL_PATH), '/');
+                $cleanRelPath = ltrim(preg_replace('#^/?storage/#i', '', $cleanRelPath), '/');
+
+                $possiblePaths = [
+                    storage_path('app/public/' . $cleanRelPath),
+                    storage_path('app/' . $cleanRelPath),
+                    public_path('storage/' . $cleanRelPath),
+                    public_path('uploads/' . $cleanRelPath),
+                ];
+
+                foreach ($possiblePaths as $filePath) {
+                    if (file_exists($filePath) && is_file($filePath)) {
+                        $detectedMime = @mime_content_type($filePath) ?: $mimeType;
+                        return response()->download($filePath, $safeFilename, [
+                            'Content-Type' => $detectedMime,
+                            'Content-Disposition' => 'attachment; filename="' . $safeFilename . '"',
+                            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+                            'Pragma' => 'no-cache',
+                        ]);
+                    }
+                }
+            }
+        }
+
+        // 2. Check Cloudinary or Remote URL (Stream directly from remote storage to client)
+        foreach ($candidateUrls as $url) {
+            if (Str::startsWith($url, ['http://', 'https://'])) {
+                // Ignore external web links like youtube/facebook proof links
+                if ($submission->proof_link && trim($url) === trim($submission->proof_link)) {
+                    continue;
+                }
+
+                $fetchUrl = $url;
+                if (str_contains($fetchUrl, 'res.cloudinary.com')) {
+                    // Strip fl_attachment from raw URLs because Cloudinary throws 400 for raw transformations
+                    if (str_contains($fetchUrl, '/raw/upload/')) {
+                        $fetchUrl = str_replace('/raw/upload/fl_attachment/', '/raw/upload/', $fetchUrl);
+                    } elseif (!str_contains($fetchUrl, 'fl_attachment') && str_contains($fetchUrl, '/upload/')) {
+                        // For images/videos, fl_attachment is valid and forces download
+                        $fetchUrl = Str::replaceFirst('/upload/', '/upload/fl_attachment/', $fetchUrl);
+                    }
+                }
+
+                try {
+                    $streamContext = stream_context_create([
+                        'ssl' => ['verify_peer' => false, 'verify_peer_name' => false],
+                        'http' => [
+                            'timeout' => 60,
+                            'follow_location' => 1,
+                            'user_agent' => 'Mozilla/5.0 Morning-IT Deliverable Engine',
+                        ],
+                    ]);
+
+                    $stream = @fopen($fetchUrl, 'rb', false, $streamContext);
+                    if ($stream) {
+                        return response()->streamDownload(function () use ($stream) {
+                            fpassthru($stream);
+                            @fclose($stream);
+                        }, $safeFilename, [
+                            'Content-Type' => $mimeType,
+                            'Content-Disposition' => 'attachment; filename="' . $safeFilename . '"',
+                            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+                            'Pragma' => 'no-cache',
+                        ]);
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning("Remote deliverable stream failed for sub #{$submission->id}: " . $e->getMessage());
+                }
+
+                return redirect()->away($fetchUrl);
+            }
+        }
+
+        return back()->with('error', 'দুঃখিত, সাবমিশন ফাইলটি সার্ভার বা ক্লাউড স্টোরেজে খুঁজে পাওয়া যায়নি।');
     }
 
     /**

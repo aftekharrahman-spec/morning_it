@@ -73,9 +73,30 @@ class JobSubmission extends Model
     }
 
     /**
-     * Get the source / raw deliverable file download URL (e.g. Cloudinary CDN attachment link or local download link)
+     * Get the source / raw deliverable file download URL (e.g. secure download route or Cloudinary CDN link)
      */
     public function getSourceDownloadUrlAttribute(): ?string
+    {
+        if (!$this->hasDownloadableFile()) {
+            return null;
+        }
+
+        if (auth()->check()) {
+            if (auth()->user()->isAdmin() || auth()->user()->isManager()) {
+                return route('admin.submissions.download', $this->id);
+            }
+            if ($this->user_id === auth()->id()) {
+                return route('student.submissions.download', $this->id);
+            }
+        }
+
+        return $this->getDirectAttachmentUrl();
+    }
+
+    /**
+     * Get the direct attachment URL (fallback for direct CDN/storage access)
+     */
+    public function getDirectAttachmentUrl(): ?string
     {
         // 1. Structured source file deliverable (PSD, AI, ZIP, RAR, etc.)
         if (!empty($this->proof_data['source_file']['download_url'])) {
@@ -135,7 +156,10 @@ class JobSubmission extends Model
      */
     public function hasDownloadableFile(): bool
     {
-        return !empty($this->source_download_url);
+        return !empty($this->proof_data['source_file']) 
+            || !empty($this->proof_data['preview_file']) 
+            || !empty($this->screenshot_path)
+            || (!empty($this->deliverable_url) && $this->deliverable_url !== $this->proof_link);
     }
 
     public function getHasDownloadableFileAttribute(): bool

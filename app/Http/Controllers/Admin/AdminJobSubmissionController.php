@@ -180,4 +180,14 @@ class AdminJobSubmissionController extends Controller
 
         return back()->with('success', 'সাবমিশন রেকর্ড #' . $id . ' এবং সংশ্লিষ্ট ক্লাউড/লোকাল ফাইলসমূহ সফলভাবে মুছে ফেলা হয়েছে।');
     }
+
+    /**
+     * Download or stream student deliverable file with original filename and binary headers.
+     */
+    public function download(int $id)
+    {
+        $submission = JobSubmission::findOrFail($id);
+
+        return \App\Services\CloudStorageService::downloadDeliverable($submission);
+    }
 }

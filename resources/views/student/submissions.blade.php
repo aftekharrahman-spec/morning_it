@@ -91,8 +91,8 @@
                                     <span>প্রিভিউ দেখুন</span>
                                 </a>
                                 @endif
-                                @if($sub->source_download_url)
-                                <a href="{{ $sub->source_download_url }}" download target="_blank" class="text-xs font-bold text-indigo-600 hover:underline inline-flex items-center gap-1 mt-1">
+                                @if($sub->has_downloadable_file || $sub->source_download_url)
+                                <a href="{{ route('student.submissions.download', $sub->id) }}" class="text-xs font-bold text-indigo-600 hover:underline inline-flex items-center gap-1 mt-1">
                                     <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                                     <span>ডাউনলোড ({{ $sub->download_file_size ?? 'ফাইল' }})</span>
                                 </a>

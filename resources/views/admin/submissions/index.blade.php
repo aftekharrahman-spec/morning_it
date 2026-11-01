@@ -300,11 +300,9 @@
                                 @endif
 
                                 <!-- Deliverable File Download Button (Images, PSD, AI, EPS, ZIP, RAR, Videos) -->
-                                @if($sub->source_download_url)
+                                @if($sub->has_downloadable_file || $sub->source_download_url)
                                 <div class="pt-1">
-                                    <a href="{{ $sub->source_download_url }}" 
-                                       target="_blank" 
-                                       download
+                                    <a href="{{ route('admin.submissions.download', $sub->id) }}" 
                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 text-indigo-900 text-[11px] font-bold border border-indigo-200 shadow-sm hover:shadow transition-all group">
                                         <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0 group-hover:translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                                         <span class="truncate max-w-[190px]" title="{{ $sub->download_file_label }}">{{ $sub->download_file_label }}</span>

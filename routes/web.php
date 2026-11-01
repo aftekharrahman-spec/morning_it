@@ -177,6 +177,7 @@ Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->gro
     Route::post('/payout-request', [StudentWalletController::class, 'requestPayout'])->name('payout.request');
     Route::post('/wallet/withdraw', [StudentWalletController::class, 'requestPayout'])->name('wallet.withdraw');
     Route::get('/submissions', [StudentWalletController::class, 'submissions'])->name('submissions');
+    Route::get('/submissions/{id}/download', [StudentWalletController::class, 'downloadSubmissionDeliverable'])->name('submissions.download');
 
     // Profile Settings & Avatar Creation
     Route::get('/settings', [\App\Http\Controllers\StudentSettingsController::class, 'index'])->name('settings');
@@ -322,6 +323,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Task Submissions Review
     Route::get('/submissions', [\App\Http\Controllers\Admin\AdminJobSubmissionController::class, 'index'])->name('submissions.index');
+    Route::get('/submissions/{id}/download', [\App\Http\Controllers\Admin\AdminJobSubmissionController::class, 'download'])->name('submissions.download');
     Route::post('/submissions/bulk-approve', [\App\Http\Controllers\Admin\AdminJobSubmissionController::class, 'bulkApprove'])->name('submissions.bulk-approve');
     Route::post('/submissions/{id}/approve', [\App\Http\Controllers\Admin\AdminJobSubmissionController::class, 'approve'])->name('submissions.approve');
     Route::post('/submissions/{id}/reject', [\App\Http\Controllers\Admin\AdminJobSubmissionController::class, 'reject'])->name('submissions.reject');
@@ -454,6 +456,12 @@ Route::get('/storage/{path}', function ($path) {
     $filePath = storage_path('app/public/' . $cleanPath);
     $resolvedPath = realpath($filePath);
     if ($resolvedPath && $allowedPublicStorage && str_starts_with($resolvedPath, $allowedPublicStorage) && is_file($resolvedPath)) {
+        if (request()->has('download') || in_array($ext, ['ai', 'psd', 'eps', 'zip', 'rar', '7z', 'cdr', 'fig', 'xd', 'tar', 'gz', 'bin'], true)) {
+            return response()->download($resolvedPath, basename($resolvedPath), [
+                'Content-Type' => 'application/octet-stream',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            ]);
+        }
         return response()->file($resolvedPath);
     }
 
@@ -462,6 +470,12 @@ Route::get('/storage/{path}', function ($path) {
     $uploadsPath = public_path('uploads/' . $cleanPath);
     $resolvedUploads = realpath($uploadsPath);
     if ($resolvedUploads && $allowedUploads && str_starts_with($resolvedUploads, $allowedUploads) && is_file($resolvedUploads)) {
+        if (request()->has('download') || in_array($ext, ['ai', 'psd', 'eps', 'zip', 'rar', '7z', 'cdr', 'fig', 'xd', 'tar', 'gz', 'bin'], true)) {
+            return response()->download($resolvedUploads, basename($resolvedUploads), [
+                'Content-Type' => 'application/octet-stream',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            ]);
+        }
         return response()->file($resolvedUploads);
     }
 
@@ -470,6 +484,12 @@ Route::get('/storage/{path}', function ($path) {
     $directStorage = public_path('storage/' . $cleanPath);
     $resolvedDirect = realpath($directStorage);
     if ($resolvedDirect && $allowedDirect && str_starts_with($resolvedDirect, $allowedDirect) && is_file($resolvedDirect)) {
+        if (request()->has('download') || in_array($ext, ['ai', 'psd', 'eps', 'zip', 'rar', '7z', 'cdr', 'fig', 'xd', 'tar', 'gz', 'bin'], true)) {
+            return response()->download($resolvedDirect, basename($resolvedDirect), [
+                'Content-Type' => 'application/octet-stream',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            ]);
+        }
         return response()->file($resolvedDirect);
     }
 
