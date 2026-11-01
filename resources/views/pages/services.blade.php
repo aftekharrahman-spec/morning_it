@@ -264,13 +264,13 @@
                                 </div>
 
                                 <!-- Slider Prev/Next Arrow Buttons -->
-                                <button type="button" @click="prev()" 
+                                <button type="button" @click.stop="prev()" 
                                         class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/70 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
                                         title="পূর্ববর্তী সার্ভিস">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                                 </button>
 
-                                <button type="button" @click="next()" 
+                                <button type="button" @click.stop="next()" 
                                         class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/70 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
                                         title="পরবর্তী সার্ভিস">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
@@ -280,7 +280,7 @@
                                 <div class="absolute top-4 right-4 flex items-center gap-1.5 z-20 bg-slate-950/50 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10"
                                      x-show="mediaMode !== 'both'">
                                     @foreach($serviceShowcaseSlides as $dotIdx => $s)
-                                    <button type="button" @click="active = {{ $dotIdx }}" 
+                                    <button type="button" @click.stop="active = {{ $dotIdx }}" 
                                             :class="active === {{ $dotIdx }} ? 'w-5 bg-[#E11D74]' : 'w-1.5 bg-white/50 hover:bg-white'" 
                                             class="h-1.5 rounded-full transition-all duration-300 cursor-pointer" 
                                             title="Slide {{ $dotIdx + 1 }}"></button>
@@ -434,7 +434,31 @@
                         <!-- Dark Vignette Gradient -->
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent group-hover:from-slate-950/85 transition-opacity"></div>
 
+                        <!-- Top-Left Badge: Seller Level or Featured -->
+                        <div class="absolute top-3 left-3 z-10 flex items-center gap-1.5">
+                            @if($srv->is_featured)
+                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-gradient-to-r from-[#E11D74] to-[#C51162] text-white shadow-md uppercase tracking-wider flex items-center gap-1">
+                                    <svg class="w-3 h-3 text-amber-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                    <span>POPULAR</span>
+                                </span>
+                            @else
+                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-black {{ $srv->getSellerBadgeClass() }} shadow-sm uppercase tracking-wider">
+                                    {{ $srv->seller_level ?: 'Top Rated Agency' }}
+                                </span>
+                            @endif
 
+                            @auth
+                            @if(auth()->user()->isAdmin() || in_array(auth()->user()->role, ['admin', 'superadmin']))
+                            <a href="{{ route('admin.agency-services.index') }}?edit={{ $srv->id }}" target="_blank"
+                               @click.stop
+                               class="px-2 py-1 rounded-lg text-[10px] font-black bg-slate-900/90 hover:bg-pink-600 text-white backdrop-blur-md shadow-md border border-white/20 transition-all flex items-center gap-1"
+                               title="অ্যাডমিন প্যানেলে প্যাকেজ এডিট করুন">
+                                <svg class="w-3 h-3 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                <span>Edit</span>
+                            </a>
+                            @endif
+                            @endauth
+                        </div>
 
                         <!-- Top-Right: Category Label -->
                         <div class="absolute top-3 right-3 z-10">
@@ -486,30 +510,9 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-1.5">
-                                @if($srv->is_featured)
-                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-gradient-to-r from-[#E11D74] to-[#C51162] text-white shadow-xs uppercase tracking-wider flex items-center gap-0.5">
-                                        <svg class="w-2.5 h-2.5 text-amber-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                        <span>POPULAR</span>
-                                    </span>
-                                @endif
-
-                                @auth
-                                @if(auth()->user()->isAdmin() || in_array(auth()->user()->role, ['admin', 'superadmin']))
-                                <a href="{{ route('admin.agency-services.index') }}?edit={{ $srv->id }}" target="_blank"
-                                   @click.stop
-                                   class="px-2 py-0.5 rounded-md text-[10px] font-black bg-slate-100 hover:bg-pink-600 hover:text-white text-slate-700 transition-all flex items-center gap-1 border border-slate-200"
-                                   title="অ্যাডমিন প্যানেলে প্যাকেজ এডিট করুন">
-                                    <svg class="w-3 h-3 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                    <span>Edit</span>
-                                </a>
-                                @endif
-                                @endauth
-
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $srv->getBadgeClass() }}">
-                                    {{ $srv->badge_text ?: 'স্পেশালাইজড' }}
-                                </span>
-                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $srv->getBadgeClass() }}">
+                                {{ $srv->badge_text ?: 'স্পেশালাইজড' }}
+                            </span>
                         </div>
 
                         <!-- Gig Headline ("I will...") -->
