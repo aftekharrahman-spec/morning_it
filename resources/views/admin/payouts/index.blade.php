@@ -35,7 +35,7 @@
         <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
             <a href="{{ route('admin.payouts.index', ['status' => 'all', 'search' => request('search')]) }}" 
                class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap {{ request('status') === 'all' ? 'bg-[#0A1128] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }} transition-all">
-                সকল ({{ $counts['pending'] + $counts['approved'] + $counts['rejected'] }})
+                সকল ({{ $counts['total'] ?? ($counts['pending'] + $counts['approved'] + $counts['rejected']) }})
             </a>
             <a href="{{ route('admin.payouts.index', ['status' => 'pending', 'search' => request('search')]) }}" 
                class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap {{ !request('status') || request('status') === 'pending' ? 'bg-pink-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-pink-50 hover:text-pink-700' }} transition-all flex items-center gap-1.5">
@@ -51,6 +51,55 @@
                 বাতিলকৃত ({{ $counts['rejected'] }})
             </a>
         </div>
+    </div>
+
+    <!-- 4 Summary Metric Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Total Disbursed -->
+        <div class="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-sm flex items-center gap-3 sm:gap-4 hover:shadow-md transition-all">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block truncate">মোট পরিশোধিত</span>
+                <p class="font-heading font-black text-lg sm:text-2xl text-emerald-600 tracking-tight font-mono truncate">৳ {{ number_format($totalDisbursed, 0) }}</p>
+            </div>
+        </div>
+
+        <!-- Pending Payouts -->
+        <div class="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-sm flex items-center gap-3 sm:gap-4 hover:shadow-md transition-all">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block truncate">পেমেন্ট পেন্ডিং ({{ $counts['pending'] }} টি)</span>
+                <p class="font-heading font-black text-lg sm:text-2xl text-pink-600 tracking-tight font-mono truncate">৳ {{ number_format($pendingAmount, 0) }}</p>
+            </div>
+        </div>
+
+        <!-- Approved Count -->
+        <div class="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-sm flex items-center gap-3 sm:gap-4 hover:shadow-md transition-all">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block truncate">অনুমোদিত পে-আউট</span>
+                <p class="font-heading font-black text-lg sm:text-2xl text-slate-900 tracking-tight truncate">{{ $counts['approved'] }} <span class="text-xs font-normal text-slate-400">টি</span></p>
+            </div>
+        </div>
+
+        <!-- Rejected Count -->
+        <div class="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-sm flex items-center gap-3 sm:gap-4 hover:shadow-md transition-all">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block truncate">বাতিল ও রিফান্ডেড</span>
+                <p class="font-heading font-black text-lg sm:text-2xl text-rose-600 tracking-tight truncate">{{ $counts['rejected'] }} <span class="text-xs font-normal text-slate-400">টি</span></p>
+            </div>
+        </div>
+
     </div>
 
     @if(session('success'))
@@ -117,9 +166,9 @@
     </div>
 
     <!-- Payouts Table -->
-    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden p-6 space-y-4">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse">
+    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden p-4 sm:p-6 space-y-4">
+        <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+            <table class="w-full min-w-[850px] text-left text-xs border-collapse">
                 <thead class="border-b border-slate-100 text-slate-400 font-extrabold uppercase tracking-wider text-[11px] bg-slate-50/50">
                     <tr>
                         <th class="py-3 px-4">শিক্ষার্থী ও আয়ের উৎস বিবরণ</th>
@@ -283,8 +332,8 @@
     </div>
 
     <!-- Approve Modal with TrxID & Details -->
-    <div x-show="approveModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" x-cloak>
-        <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full space-y-5 shadow-2xl border border-slate-200" @click.away="approveModal = false">
+    <div x-show="approveModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" x-cloak>
+        <div class="bg-white rounded-3xl p-5 sm:p-7 max-w-md w-full space-y-5 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto" @click.away="approveModal = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                     <h3 class="font-heading font-black text-base text-slate-900">টাকা পাঠানো নিশ্চিতকরণ (Approve Payout)</h3>
@@ -330,8 +379,8 @@
     </div>
 
     <!-- Reject Modal with Pre-set Reasons & Auto Refund Notice -->
-    <div x-show="rejectModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" x-cloak>
-        <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full space-y-5 shadow-2xl border border-slate-200" @click.away="rejectModal = false">
+    <div x-show="rejectModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" x-cloak>
+        <div class="bg-white rounded-3xl p-5 sm:p-7 max-w-md w-full space-y-5 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto" @click.away="rejectModal = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                     <h3 class="font-heading font-black text-base text-slate-900">উইথড্র বাতিল ও ব্যালেন্স রিফান্ড</h3>

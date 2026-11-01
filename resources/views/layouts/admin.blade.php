@@ -39,7 +39,7 @@
           avatarPreview: '{{ auth()->user()?->avatar ? (str_starts_with(auth()->user()->avatar, 'http') ? auth()->user()->avatar : asset(ltrim(auth()->user()->avatar, '/'))) : '' }}' 
       }">
 
-<div class="min-h-screen flex p-3 sm:p-5 lg:p-6 gap-6">
+<div class="min-h-screen flex flex-col lg:flex-row p-3 sm:p-5 lg:p-6 gap-4 sm:gap-6">
 
     <!-- Mobile Drawer Overlay -->
     <div x-show="mobileNav" 
@@ -557,7 +557,7 @@
     </aside>
 
     <!-- 2. Main Content Area -->
-    <main class="flex-1 flex flex-col space-y-6 min-w-0">
+    <main class="flex-1 flex flex-col space-y-5 sm:space-y-6 min-w-0 w-full">
         
         <!-- Top Executive App Bar & User Profile Panel -->
         <header class="bg-white rounded-3xl px-5 sm:px-8 py-3.5 sm:py-4 border border-slate-200/90 shadow-[0_4px_30px_rgba(0,0,0,0.03)] flex items-center justify-between gap-4">

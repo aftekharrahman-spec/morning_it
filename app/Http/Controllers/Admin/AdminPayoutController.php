@@ -39,41 +39,71 @@ class AdminPayoutController extends Controller
 
         $payouts = $query->paginate(20)->withQueryString();
 
-        // Calculate student earnings breakdown for each payout to provide complete audit transparency
-        $payouts->getCollection()->transform(function ($payout) {
-            if ($payout->user) {
-                $uid = $payout->user->id;
-                $payout->referral_course_earnings = AffiliateCommission::where('affiliate_id', $uid)
+        // Calculate student earnings breakdown with high-performance batch queries (O(1) in-memory mapping)
+        $userIds = $payouts->getCollection()->pluck('user_id')->filter()->unique()->values();
+
+        $courseEarnings = [];
+        $leadEarnings = [];
+        $microjobEarnings = [];
+
+        if ($userIds->isNotEmpty()) {
+            try {
+                $courseEarnings = AffiliateCommission::whereIn('affiliate_id', $userIds)
                     ->where('source_type', 'course_admission')
                     ->where('status', 'approved')
-                    ->sum('commission_amount');
+                    ->select('affiliate_id', DB::raw('SUM(commission_amount) as total'))
+                    ->groupBy('affiliate_id')
+                    ->pluck('total', 'affiliate_id')
+                    ->all();
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning("Payout courseEarnings query fallback: " . $e->getMessage());
+            }
 
-                $payout->referral_lead_earnings = AffiliateCommission::where('affiliate_id', $uid)
+            try {
+                $leadEarnings = AffiliateCommission::whereIn('affiliate_id', $userIds)
                     ->where('source_type', 'client_project')
                     ->where('status', 'approved')
-                    ->sum('commission_amount');
-
-                $payout->microjob_earnings = JobSubmission::where('user_id', $uid)
-                    ->where('status', 'approved')
-                    ->sum('reward_amount');
-            } else {
-                $payout->referral_course_earnings = 0;
-                $payout->referral_lead_earnings = 0;
-                $payout->microjob_earnings = 0;
+                    ->select('affiliate_id', DB::raw('SUM(commission_amount) as total'))
+                    ->groupBy('affiliate_id')
+                    ->pluck('total', 'affiliate_id')
+                    ->all();
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning("Payout leadEarnings query fallback: " . $e->getMessage());
             }
+
+            try {
+                $microjobEarnings = JobSubmission::whereIn('job_submissions.user_id', $userIds)
+                    ->where('job_submissions.status', 'approved')
+                    ->join('micro_jobs', 'job_submissions.job_id', '=', 'micro_jobs.id')
+                    ->select('job_submissions.user_id', DB::raw('SUM(micro_jobs.reward_amount) as total'))
+                    ->groupBy('job_submissions.user_id')
+                    ->pluck('total', 'user_id')
+                    ->all();
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning("Payout microjobEarnings query fallback: " . $e->getMessage());
+            }
+        }
+
+        $payouts->getCollection()->transform(function ($payout) use ($courseEarnings, $leadEarnings, $microjobEarnings) {
+            $uid = $payout->user_id;
+            $payout->referral_course_earnings = (float)($courseEarnings[$uid] ?? 0);
+            $payout->referral_lead_earnings = (float)($leadEarnings[$uid] ?? 0);
+            $payout->microjob_earnings = (float)($microjobEarnings[$uid] ?? 0);
             return $payout;
         });
 
         $counts = [
+            'total' => PayoutRequest::count(),
             'pending' => PayoutRequest::where('status', 'pending')->count(),
             'approved' => PayoutRequest::where('status', 'approved')->count(),
             'rejected' => PayoutRequest::where('status', 'rejected')->count(),
         ];
 
-        $totalDisbursed = PayoutRequest::where('status', 'approved')->sum('amount');
-        $minPayoutAmount = (float)SiteSetting::get('minimum_payout_amount', 200.00);
+        $totalDisbursed = (float) PayoutRequest::where('status', 'approved')->sum('amount');
+        $pendingAmount = (float) PayoutRequest::where('status', 'pending')->sum('amount');
+        $minPayoutAmount = (float) SiteSetting::get('minimum_payout_amount', 200.00);
 
-        return view('admin.payouts.index', compact('payouts', 'status', 'counts', 'totalDisbursed', 'minPayoutAmount', 'search'));
+        return view('admin.payouts.index', compact('payouts', 'status', 'counts', 'totalDisbursed', 'pendingAmount', 'minPayoutAmount', 'search'));
     }
 
     public function approve(Request $request, int $id)
@@ -88,6 +118,10 @@ class AdminPayoutController extends Controller
 
             if ($payout->status !== 'pending') {
                 return back()->with('error', 'এই উইথড্র রিকোয়েস্টটি ইতোমধ্যেই প্রসেস করা হয়েছে।');
+            }
+
+            if (!$payout->user) {
+                return back()->with('error', 'ত্রুটি: সংশ্লিষ্ট শিক্ষার্থী অ্যাকাউন্ট খুঁজে পাওয়া যায়নি।');
             }
 
             $wallet = $payout->user->getOrCreateWallet();
@@ -133,6 +167,10 @@ class AdminPayoutController extends Controller
 
             if ($payout->status !== 'pending') {
                 return back()->with('error', 'এই উইথড্র রিকোয়েস্টটি ইতোমধ্যেই প্রসেস করা হয়েছে।');
+            }
+
+            if (!$payout->user) {
+                return back()->with('error', 'ত্রুটি: সংশ্লিষ্ট শিক্ষার্থী অ্যাকাউন্ট খুঁজে পাওয়া যায়নি।');
             }
 
             // Refund the debited amount back to user's wallet balance
