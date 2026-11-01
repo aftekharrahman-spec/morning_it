@@ -19,19 +19,20 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
+        [x-cloak] { display: none !important; }
         body { font-family: 'Hind Siliguri', 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif; -webkit-font-smoothing: antialiased; }
         h1, h2, h3, h4, h5, h6, .font-heading { font-family: 'Outfit', 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
 <body class="h-full antialiased text-slate-800" x-data="{ sidebarOpen: false, submitModalOpen: false, selectedJobId: null, selectedJobTitle: '' }">
 
-<div class="min-h-screen flex p-3 sm:p-5 gap-5">
+<div class="min-h-screen flex flex-col lg:flex-row p-3 sm:p-5 gap-4 sm:gap-5">
 
     <!-- 1. Left Sidebar Navigation (Matching Admin Portal Navy & Hot Pink Brand Aesthetic) -->
     @include('student.partials.sidebar')
 
     <!-- 2. Main Content Area -->
-    <main class="flex-1 flex flex-col space-y-6 min-w-0">
+    <main class="flex-1 flex flex-col space-y-5 sm:space-y-6 min-w-0 w-full">
         
         <!-- Top App Bar & Profile Panel -->
         @include('student.partials.topbar', ['pageTitle' => 'Overview Dashboard'])

@@ -23,9 +23,9 @@
         h1, h2, h3, h4, h5, h6, .font-heading { font-family: 'Outfit', 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
-<body class="h-full antialiased text-slate-800">
+<body class="h-full antialiased text-slate-800" x-data="{ sidebarOpen: false }">
 
-<div class="min-h-screen flex p-3 sm:p-5 gap-5">
+<div class="min-h-screen flex flex-col lg:flex-row p-3 sm:p-5 gap-4 sm:gap-5">
 
     <!-- 1. Left Sidebar Navigation -->
     @include('student.partials.sidebar')

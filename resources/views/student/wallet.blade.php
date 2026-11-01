@@ -18,25 +18,26 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
+        [x-cloak] { display: none !important; }
         body { font-family: 'Hind Siliguri', 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif; -webkit-font-smoothing: antialiased; }
         h1, h2, h3, h4, h5, h6, .font-heading { font-family: 'Outfit', 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
-<body class="h-full antialiased text-slate-800">
+<body class="h-full antialiased text-slate-800" x-data="{ sidebarOpen: false }">
 
-<div class="min-h-screen flex p-3 sm:p-5 gap-5">
+<div class="min-h-screen flex flex-col lg:flex-row p-3 sm:p-5 gap-4 sm:gap-5">
 
     <!-- Left Sidebar -->
     @include('student.partials.sidebar')
 
     <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col space-y-6 min-w-0">
+    <main class="flex-1 flex flex-col space-y-5 sm:space-y-6 min-w-0 w-full">
         
         <!-- Top App Bar & Profile Panel -->
         @include('student.partials.topbar', ['pageTitle' => 'Wallet & Earnings'])
 
         <!-- Header -->
-        <header class="bg-white rounded-3xl px-6 py-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <header class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
                 <div class="flex items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-pink-100 text-pink-800">Finance & Payouts</span>
@@ -48,7 +49,7 @@
             </div>
 
             <div class="flex items-center gap-3">
-                <span class="px-4 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-xs">
+                <span class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-xs">
                     সব লেনদেন বাংলাদেশী টাকায় (BDT ৳)
                 </span>
             </div>
@@ -69,9 +70,9 @@
         @endif
 
         <!-- 1. Balance Summary Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
             <!-- Available Balance -->
-            <div class="p-6 rounded-3xl bg-gradient-to-br from-slate-900 via-[#141E38] to-slate-950 text-white shadow-xl space-y-3 relative overflow-hidden border border-pink-500/20">
+            <div class="p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-900 via-[#141E38] to-slate-950 text-white shadow-xl space-y-3 relative overflow-hidden border border-pink-500/20">
                 <div class="space-y-1">
                     <span class="text-[10px] font-black uppercase tracking-wider text-pink-400">AVAILABLE BALANCE</span>
                     <h3 class="font-heading font-black text-3xl sm:text-4xl text-white font-mono">
@@ -87,7 +88,7 @@
             </div>
 
             <!-- Total Withdrawn -->
-            <div class="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-2 flex flex-col justify-between">
+            <div class="p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-slate-200 shadow-sm space-y-2 flex flex-col justify-between">
                 <div>
                     <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">TOTAL WITHDRAWN</span>
                     <h3 class="font-heading font-black text-2xl text-slate-900 font-mono mt-1">
@@ -104,7 +105,7 @@
             </div>
 
             <!-- Total Approved Submissions -->
-            <div class="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-2 flex flex-col justify-between">
+            <div class="p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-slate-200 shadow-sm space-y-2 flex flex-col justify-between">
                 <div>
                     <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">COMPLETED TASKS</span>
                     <h3 class="font-heading font-black text-2xl text-slate-900 font-mono mt-1">
@@ -121,7 +122,7 @@
         </div>
 
         <!-- 2. Withdrawal Request Box -->
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6" x-data="{ amount: {{ $minPayoutBDT }}, method: 'bkash', isSubmitting: false }">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-sm space-y-6" x-data="{ amount: {{ $minPayoutBDT }}, method: 'bkash', isSubmitting: false }">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
                 <div>
                     <h3 class="font-heading font-black text-lg text-slate-950">টাকা উত্তোলনের আবেদন (Withdrawal Request)</h3>
@@ -129,7 +130,7 @@
                 </div>
             </div>
 
-            <form action="{{ route('student.payout.request') }}" method="POST" @submit="isSubmitting = true" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <form action="{{ route('student.payout.request') }}" method="POST" @submit="isSubmitting = true" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 @csrf
 
                 <!-- Method Selection -->
@@ -210,7 +211,7 @@
         </div>
 
         <!-- 3. Transactions Ledger (ওয়ালেট লেনদেন স্টেটমেন্ট) -->
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                     <h3 class="font-heading font-black text-lg text-slate-950">ওয়ালেট লেনদেন বিবরণী (Wallet Statement)</h3>
@@ -221,8 +222,8 @@
                 </span>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+            <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+                <table class="w-full min-w-[560px] text-left border-collapse">
                     <thead>
                         <tr class="border-b border-slate-100 text-[11px] font-black text-slate-400 uppercase tracking-wider bg-slate-50/50">
                             <th class="py-3.5 px-4">তারিখ ও সময়</th>
@@ -279,11 +280,11 @@
         </div>
 
         <!-- 4. Payout Requests History -->
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-slate-200 shadow-sm space-y-4">
             <h3 class="font-heading font-black text-lg text-slate-950">উইথড্র রিকোয়েস্ট হিস্ট্রি (Payout History)</h3>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+            <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+                <table class="w-full min-w-[560px] text-left border-collapse">
                     <thead>
                         <tr class="border-b border-slate-100 text-[11px] font-black text-slate-400 uppercase tracking-wider">
                             <th class="py-3 px-4">তারিখ</th>

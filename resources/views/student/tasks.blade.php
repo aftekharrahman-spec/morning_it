@@ -23,6 +23,7 @@
     </style>
 </head>
 <body class="h-full antialiased text-slate-800" x-data="{ 
+    sidebarOpen: false,
     modalOpen: false, 
     activeTask: null, 
     previewUrl: null,
@@ -53,13 +54,13 @@
     }
 }">
 
-<div class="min-h-screen flex p-3 sm:p-5 gap-5">
+<div class="min-h-screen flex flex-col lg:flex-row p-3 sm:p-5 gap-4 sm:gap-5">
 
     <!-- 1. Left Sidebar Navigation -->
     @include('student.partials.sidebar')
 
     <!-- 2. Main Content Area -->
-    <main class="flex-1 flex flex-col space-y-6 min-w-0">
+    <main class="flex-1 flex flex-col space-y-5 sm:space-y-6 min-w-0 w-full">
         
         <!-- Top App Bar & Profile Panel -->
         @include('student.partials.topbar', ['pageTitle' => 'Micro Job Panel'])

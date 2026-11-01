@@ -24,6 +24,7 @@
     </style>
 </head>
 <body class="h-full antialiased text-slate-800" x-data="{ 
+    sidebarOpen: false,
     activeTab: 'profile',
     avatarPreview: '{{ $user->avatar ? (str_starts_with($user->avatar, 'http') ? $user->avatar : asset($user->avatar)) : '' }}',
     selectedPreset: '',
@@ -33,7 +34,7 @@
     }
 }">
 
-<div class="min-h-screen flex p-3 sm:p-5 gap-5">
+<div class="min-h-screen flex flex-col lg:flex-row p-3 sm:p-5 gap-4 sm:gap-5">
     <!-- 1. Left Sidebar Navigation -->
     @include('student.partials.sidebar')
 

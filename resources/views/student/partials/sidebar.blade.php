@@ -16,10 +16,10 @@
      x-transition:leave-end="opacity-0"
      @click="sidebarOpen = false" 
      class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 lg:hidden"
-     style="display: none;"></div>
+     style="display: none;" x-cloak></div>
 
-<aside :class="sidebarOpen ? 'fixed inset-y-0 left-0 z-50 flex shadow-2xl w-72 m-3' : 'hidden lg:flex w-64 shrink-0'" 
-       class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-[0_4px_30px_rgba(0,0,0,0.03)] flex flex-col justify-between overflow-y-auto">
+<aside :class="sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0'" 
+       class="fixed lg:static inset-y-0 left-0 z-50 w-72 lg:w-64 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-[0_4px_30px_rgba(0,0,0,0.03)] flex flex-col justify-between shrink-0 transition-transform duration-300 ease-in-out overflow-y-auto m-2 sm:m-3 lg:m-0">
     
     <div class="space-y-8">
         <!-- Top Logo & Mobile Close -->
