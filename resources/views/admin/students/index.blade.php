@@ -178,178 +178,148 @@
 
         </div>
 
-        <!-- Table Content (Clean Single-Line Layout) -->
+                <!-- Table Content (Clean, Modern & Zero-Scroll Layout) -->
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs whitespace-nowrap">
+            <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50/90 border-b border-slate-200/80 text-slate-500 font-extrabold uppercase tracking-wider text-[11px]">
                     <tr>
-                        <th class="py-4 px-5">Student Information</th>
-                        <th class="py-4 px-5">Contact Details</th>
-                        <th class="py-4 px-5">Wallet Balance</th>
-                        <th class="py-4 px-5">Joined Date</th>
-                        <th class="py-4 px-5">Status</th>
-                        <th class="py-4 px-5 text-right">Quick Access & Actions</th>
+                        <th class="py-3.5 px-4">Student</th>
+                        <th class="py-3.5 px-4">Contact</th>
+                        <th class="py-3.5 px-4">Balance & Joined</th>
+                        <th class="py-3.5 px-4">Status</th>
+                        <th class="py-3.5 px-4 text-right">Quick Access & Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 font-medium">
                     @forelse($students as $student)
-                    <tr class="hover:bg-pink-50/40 transition-colors group">
+                    <tr class="hover:bg-pink-50/30 transition-colors group">
                         
-                        <!-- Student Info (Single Line: Avatar + Name + ID) -->
-                        <td class="py-4 px-5 whitespace-nowrap">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#F37021] to-[#FFAA33] text-white flex items-center justify-center font-heading font-extrabold text-sm shadow-sm shrink-0">
+                        <!-- 1. Student Info (Avatar + Name + ID + Email) -->
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#F37021] to-[#FFAA33] text-white flex items-center justify-center font-heading font-black text-xs shadow-sm shrink-0">
                                     {{ substr($student->name, 0, 1) }}
                                 </div>
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-sm text-slate-900 group-hover:text-pink-600 transition-colors">{{ $student->name }}</span>
-                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-extrabold">#{{ $student->id }}</span>
-                                    @if($student->is_nid_verified || $student->nid_number)
-                                    <button type="button" 
-                                            @click="openNidModal({{ $student->id }})"
-                                            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100/90 text-emerald-800 border border-emerald-300 hover:border-emerald-400 text-[10.5px] font-black transition-all shadow-xs cursor-pointer group/nid" 
-                                            title="স্মার্ট এনআইডি যাচাইকৃত — বিস্তারিত ও কার্ড দেখতে ক্লিক করুন">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                        <span class="text-emerald-600 font-bold">✓ NID:</span>
-                                        <span class="font-mono font-black text-slate-900 group-hover/nid:text-emerald-900 tracking-tight">{{ $student->nid_number ?: 'Verified' }}</span>
-                                    </button>
-                                    @else
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-black" title="অ্যাডমিন প্যানেল থেকে NID ছাড়া সরাসরি তৈরি ও অনুমোদিত">
-                                        <span>⚡ অ্যাডমিন ক্রিয়েটেড</span>
-                                    </span>
-                                    @endif
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-pink-600 transition-colors truncate max-w-[160px] sm:max-w-[200px]" title="{{ $student->name }}">
+                                            {{ $student->name }}
+                                        </span>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-extrabold shrink-0">#{{ $student->id }}</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 truncate max-w-[170px] sm:max-w-[210px]" title="{{ $student->email }}">
+                                        {{ $student->email }}
+                                    </div>
                                 </div>
                             </div>
                         </td>
 
-                        <!-- Contact Details (Single Line: Email • Phone • WA) -->
-                        <td class="py-4 px-5 whitespace-nowrap text-slate-600">
-                            <div class="flex items-center gap-2.5">
-                                <span class="text-slate-800 font-semibold text-xs flex items-center gap-1">
-                                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                                    {{ $student->email }}
-                                </span>
-                                <span class="text-slate-300">•</span>
-                                <span class="text-slate-700 text-xs font-semibold flex items-center gap-1">
-                                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                        <!-- 2. Contact Details (Phone + WhatsApp + NID Tag) -->
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-semibold text-slate-700">
                                     {{ $student->whatsapp ?: ($student->phone ?? 'N/A') }}
                                 </span>
                                 @if($student->clean_whatsapp)
-                                <a href="{{ $student->whatsapp_link }}" target="_blank" title="WhatsApp এ মেসেজ পাঠান"
+                                <a href="{{ $student->whatsapp_link }}" target="_blank" title="WhatsApp মেসেজ পাঠান"
                                    class="px-1.5 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-extrabold flex items-center gap-0.5 transition-colors">
                                     <span>WA</span>
                                 </a>
                                 @endif
                             </div>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                @if($student->is_nid_verified || $student->nid_number)
+                                <button type="button" 
+                                        @click="openNidModal({{ $student->id }})"
+                                        class="text-[10px] font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 transition-colors cursor-pointer" 
+                                        title="এনআইডি কার্ড ও ভেরিফিকেশন দেখতে ক্লিক করুন">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span>NID: {{ Str::limit($student->nid_number ?: 'Verified', 12) }}</span>
+                                </button>
+                                @else
+                                <span class="text-[10px] font-semibold text-indigo-600">⚡ Direct Created</span>
+                                @endif
+                            </div>
                         </td>
 
-                        <!-- Wallet Balance (Single Line) -->
-                        <td class="py-4 px-5 whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200/80">
-                                <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        <!-- 3. Wallet Balance & Joined Date -->
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200/80">
                                 <span class="font-heading font-black text-emerald-700 text-xs">
                                     ৳ {{ number_format($student->wallet->balance ?? 0, 2) }}
                                 </span>
                             </div>
+                            <div class="text-[10.5px] text-slate-400 mt-0.5 font-medium">
+                                {{ $student->created_at->format('M d, Y') }}
+                            </div>
                         </td>
 
-                        <!-- Registered On (Single Line: Date • Time) -->
-                        <td class="py-4 px-5 whitespace-nowrap text-slate-600 text-xs">
-                            <span class="font-bold text-slate-800">{{ $student->created_at->format('M d, Y') }}</span>
-                            <span class="text-slate-400 text-[11px] ml-1">({{ $student->created_at->format('h:i A') }})</span>
-                        </td>
-
-                        <!-- Status (Single Line Badge) -->
-                        <td class="py-4 px-5 whitespace-nowrap">
+                        <!-- 4. Status -->
+                        <td class="py-3.5 px-4 whitespace-nowrap">
                             @if(!$student->is_active)
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
                                     <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                                     <span>Suspended</span>
                                 </span>
                             @elseif(!$student->is_approved)
-                                <div class="inline-flex flex-col gap-1 items-start">
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-50 text-amber-900 border border-amber-300 shadow-xs">
-                                        <span class="relative flex h-2 w-2">
-                                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                                            <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-                                        </span>
-                                        <span>Pending Approval</span>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-amber-50 text-amber-900 border border-amber-300 shadow-xs" title="অনুমোদন বাকি">
+                                    <span class="relative flex h-2 w-2">
+                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                        <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
                                     </span>
-                                    <span class="text-[10px] font-bold {{ $student->is_nid_verified ? 'text-emerald-700' : 'text-slate-500' }} flex items-center gap-1 pl-1">
-                                        @if($student->is_nid_verified)
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                            <span>NID ভেরিফাইড • অনুমোদন বাকি</span>
-                                        @else
-                                            <span>ম্যানুয়াল অনুমোদন বাকি</span>
-                                        @endif
-                                    </span>
-                                </div>
+                                    <span>Pending</span>
+                                </span>
                             @else
-                                <div class="inline-flex flex-col gap-1 items-start">
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                        <span>Approved & Active</span>
-                                    </span>
-                                    <span class="text-[10px] text-slate-500 font-semibold pl-1">
-                                        ✓ ম্যানুয়ালি অনুমোদিত
-                                    </span>
-                                </div>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    <span>Active</span>
+                                </span>
                             @endif
                         </td>
 
-                        <!-- Quick Access & Action Buttons (Single Line Flex) -->
-                        <td class="py-4 px-5 whitespace-nowrap text-right">
-                            <div class="inline-flex items-center justify-end gap-2">
+                        <!-- 5. Quick Access & Actions (Prominent Approve & Login, Zero Scroll) -->
+                        <td class="py-3.5 px-4 whitespace-nowrap text-right">
+                            <div class="inline-flex items-center justify-end gap-1.5">
                                 
-                                <!-- 1-Click Login As Student Button -->
-                                <a href="{{ route('admin.students.login-as', $student->id) }}" 
-                                   class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#E11D74] to-[#C51162] hover:from-[#C51162] hover:to-[#A00D50] text-white font-extrabold text-xs shadow-sm transition-all flex items-center gap-1.5 shrink-0" 
-                                   title="Instantly login to this student's account">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-                                    <span>Login as Student</span>
-                                </a>
-
-                                <!-- Reset / Set Password Modal Trigger -->
-                                <button type="button" 
-                                        @click="resetStudentId = {{ $student->id }}; resetStudentName = '{{ addslashes($student->name) }}'; resetStudentEmail = '{{ addslashes($student->email) }}'; actionUrl = '{{ route('admin.students.password', $student->id) }}'; passModal = true"
-                                        class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:border-pink-500 hover:text-pink-600 bg-white text-slate-700 text-xs font-bold transition-all flex items-center gap-1 shrink-0" 
-                                        title="পাসওয়ার্ড পরিবর্তন বা রিসেট করুন">
-                                    <svg class="w-3.5 h-3.5 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
-                                    <span>Reset Pass</span>
-                                </button>
-
-                                <!-- NID Card Superpower Button -->
-                                @if($student->is_nid_verified || $student->nid_number || $student->nid_front_path)
-                                <button type="button" 
-                                        @click="openNidModal({{ $student->id }})"
-                                        class="px-2.5 py-1.5 rounded-xl border border-emerald-300 hover:border-emerald-500 hover:bg-emerald-50 bg-emerald-50/70 text-emerald-800 text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 shadow-xs" 
-                                        title="শিক্ষার্থীর এনআইডি কার্ড ও ভেরিফিকেশন তথ্য দেখুন (Admin Superpower)">
-                                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/></svg>
-                                    <span>NID Card</span>
-                                </button>
-                                @endif
-
-                                <!-- Manual Approve Button (For Pending Students) -->
+                                <!-- APPROVE BUTTON: Placed first for Pending Students for instant 1-click access -->
                                 @if(!$student->is_approved && $student->is_active)
                                 <form action="{{ route('admin.students.approve', $student->id) }}" method="POST" class="inline">
                                     @csrf
                                     <button type="submit" 
-                                            class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20 transition-all flex items-center gap-1.5 shrink-0"
-                                            title="Click to manually approve this student account and unlock features">
+                                            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm hover:shadow transition-all flex items-center gap-1 shrink-0"
+                                            title="শিক্ষার্থী অ্যাকাউন্ট অবিলম্বে অনুমোদন (Approve) করুন">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                         <span>Approve</span>
                                     </button>
                                 </form>
                                 @endif
 
-                                <!-- Suspend / Reactivate Action -->
+                                <!-- 1-CLICK LOGIN AS STUDENT -->
+                                <a href="{{ route('admin.students.login-as', $student->id) }}" 
+                                   class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#E11D74] to-[#C51162] hover:from-[#C51162] hover:to-[#A00D50] text-white font-extrabold text-xs shadow-sm transition-all flex items-center gap-1 shrink-0" 
+                                   title="Instantly login to this student account">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                                    <span>Login as Student</span>
+                                </a>
+
+                                <!-- DENY / SUSPEND BUTTON -->
                                 @if($student->is_active)
-                                    @if($student->is_approved)
-                                    <form action="{{ route('admin.students.toggle-active', $student->id) }}" method="POST" class="inline" onsubmit="return confirm('আপনি কি নিশ্চিত যে শিক্ষার্থী {{ $student->name }}-এর একাউন্ট সাময়িকভাবে স্থগিত (Suspend) করতে চান?');">
+                                    @if(!$student->is_approved)
+                                    <form action="{{ route('admin.students.toggle-active', $student->id) }}" method="POST" class="inline" onsubmit="return confirm('আপনি কি শিক্ষার্থী {{ $student->name }}-এর আবেদনটি বাতিল / স্থগিত (Deny/Suspend) করতে চান?');">
                                         @csrf
                                         <button type="submit" 
-                                                class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 text-slate-700 text-xs font-bold transition-all shrink-0"
-                                                title="Suspend student account">
+                                                class="px-2.5 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 hover:border-rose-300 font-bold text-xs transition-all flex items-center gap-1 shrink-0"
+                                                title="আবেদন বাতিল বা স্থগিত (Deny) করুন">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                            <span>Deny</span>
+                                        </button>
+                                    </form>
+                                    @else
+                                    <form action="{{ route('admin.students.toggle-active', $student->id) }}" method="POST" class="inline" onsubmit="return confirm('আপনি কি শিক্ষার্থী {{ $student->name }}-এর একাউন্ট সাময়িকভাবে স্থগিত করতে চান?');">
+                                        @csrf
+                                        <button type="submit" 
+                                                class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 text-slate-600 text-xs font-bold transition-all shrink-0"
+                                                title="অ্যাকাউন্ট স্থগিত (Suspend) করুন">
                                             <span>Suspend</span>
                                         </button>
                                     </form>
@@ -358,18 +328,34 @@
                                 <form action="{{ route('admin.students.toggle-active', $student->id) }}" method="POST" class="inline">
                                     @csrf
                                     <button type="submit" 
-                                            class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shrink-0"
-                                            title="Reactivate suspended account">
+                                            class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shrink-0"
+                                            title="অ্যাকাউন্ট পুনরায় সক্রিয় (Reactivate) করুন">
                                         <span>Reactivate</span>
                                     </button>
                                 </form>
                                 @endif
 
-                                <!-- Delete -->
-                                <form action="{{ route('admin.students.destroy', $student->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to remove student {{ $student->name }}?');" class="inline">
+                                <!-- COMPACT ACTION ICONS (NID, Password Reset, Delete) -->
+                                @if($student->is_nid_verified || $student->nid_number || $student->nid_front_path)
+                                <button type="button" 
+                                        @click="openNidModal({{ $student->id }})"
+                                        class="p-1.5 rounded-xl border border-emerald-200 hover:border-emerald-400 bg-emerald-50 text-emerald-800 text-xs transition-colors shrink-0" 
+                                        title="স্মার্ট এনআইডি কার্ড ও ভেরিফিকেশন তথ্য দেখুন">
+                                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/></svg>
+                                </button>
+                                @endif
+
+                                <button type="button" 
+                                        @click="resetStudentId = {{ $student->id }}; resetStudentName = '{{ addslashes($student->name) }}'; resetStudentEmail = '{{ addslashes($student->email) }}'; actionUrl = '{{ route('admin.students.password', $student->id) }}'; passModal = true"
+                                        class="p-1.5 rounded-xl border border-slate-200 hover:border-pink-500 hover:text-pink-600 bg-white text-slate-500 text-xs transition-colors shrink-0" 
+                                        title="পাসওয়ার্ড পরিবর্তন বা রিসেট করুন">
+                                    <svg class="w-4 h-4 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                                </button>
+
+                                <form action="{{ route('admin.students.destroy', $student->id) }}" method="POST" onsubmit="return confirm('আপনি কি নিশ্চিত যে শিক্ষার্থী {{ $student->name }}-কে মুছে ফেলতে চান?');" class="inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="p-1.5 rounded-xl text-rose-500 hover:bg-rose-50 hover:text-rose-700 text-xs font-bold transition-colors" title="Delete Student">
+                                    <button type="submit" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0" title="Delete Student">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                     </button>
                                 </form>
@@ -380,7 +366,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="py-12 text-center">
+                        <td colspan="5" class="py-12 text-center">
                             <div class="max-w-xs mx-auto space-y-2">
                                 <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
                                     <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
