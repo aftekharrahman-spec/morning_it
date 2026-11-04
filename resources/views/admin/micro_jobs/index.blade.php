@@ -11,8 +11,9 @@
     categoryName: 'গ্রাফিক্স ডিজাইন',
     formats: 'png,jpg,svg,ai,psd,zip',
     maxMb: 25,
+    readingTimerSeconds: 300,
     proofDetails: 'ভিজ্যুয়াল প্রিভিউ ইমেজ (PNG/JPG) ও মূল সোর্স ফাইল (ZIP/AI/PSD)',
-    setCategoryPreset(catKey, catLabel, type, defaultFormats, defaultMb, proof, details) {
+    setCategoryPreset(catKey, catLabel, type, defaultFormats, defaultMb, proof, details, minimumSeconds = 300) {
         this.selectedCategory = catKey;
         this.categoryName = catLabel;
         this.jobType = type;
@@ -20,6 +21,7 @@
         this.maxMb = defaultMb;
         this.selectedProofType = proof;
         this.proofDetails = details;
+        this.readingTimerSeconds = minimumSeconds;
     }
 }">
     
@@ -174,6 +176,42 @@
                             <strong class="text-slate-900 font-bold">প্রয়োজনীয় প্রুফ:</strong> {{ $job->proof_required ?? 'কাজের সঠিক প্রমাণ জমা দিন' }}
                         </span>
                     </div>
+
+                    @if($job->isBlogReading())
+                    <details class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                        <summary class="cursor-pointer text-xs font-black text-amber-900">
+                            Blog reading security configuration
+                            @if(!$job->blog_post_id || !$job->blogPost || !$job->blogPost->is_published || count($job->reading_questions ?? []) !== 3 || $job->timer_seconds < 30)
+                                <span class="ml-1 text-rose-700">— অসম্পূর্ণ, শিক্ষার্থীদের জন্য বন্ধ</span>
+                            @endif
+                        </summary>
+                        <form method="POST" action="{{ route('admin.micro-jobs.blog-reading.configure', $job->id) }}" class="mt-3 space-y-3">
+                            @csrf
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-bold text-slate-700">Published article</label>
+                                <select name="blog_post_id" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">
+                                    <option value="">Article নির্বাচন করুন</option>
+                                    @foreach($blogPosts as $blogPost)
+                                        <option value="{{ $blogPost->id }}" @selected((int) $job->blog_post_id === (int) $blogPost->id)>
+                                            {{ $blogPost->title }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-bold text-slate-700">Minimum active reading time (seconds)</label>
+                                <input type="number" name="timer_seconds" min="30" max="7200" required value="{{ $job->timer_seconds >= 30 ? $job->timer_seconds : 300 }}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">
+                            </div>
+                            @foreach(range(0, 2) as $questionIndex)
+                                <div class="space-y-1">
+                                    <label class="text-[11px] font-bold text-slate-700">Comprehension question {{ $questionIndex + 1 }}</label>
+                                    <textarea name="reading_questions[{{ $questionIndex }}]" rows="2" minlength="10" maxlength="500" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">{{ $job->reading_questions[$questionIndex] ?? '' }}</textarea>
+                                </div>
+                            @endforeach
+                            <button type="submit" class="rounded-lg bg-amber-700 px-4 py-2 text-xs font-black text-white hover:bg-amber-800">Save reading configuration</button>
+                        </form>
+                    </details>
+                    @endif
                 </div>
 
                 <!-- Middle: Reward & Slot Progress -->
@@ -352,7 +390,7 @@
 
                             <!-- Preset 6: Blog Read Timer -->
                             <button type="button" 
-                                    @click="setCategoryPreset('blog_read', 'ব্লগ রিডিং ও টাইমার', 'micro_action', 'jpg,png,webp', 10, 'both', 'আর্টিকেল রিডিং টাইমার ও রিভিয়েন্ট কোড')"
+                                    @click="setCategoryPreset('blog_read', 'ব্লগ রিডিং ও টাইমার', 'micro_action', 'jpg,png,webp', 10, 'both', 'নির্ধারিত article পড়ুন, ন্যূনতম সক্রিয় সময় পূরণ করুন এবং comprehension প্রশ্নের উত্তর দিন', 300)"
                                     class="p-2.5 rounded-xl border text-left transition-all text-xs flex items-center gap-2"
                                     :class="selectedCategory === 'blog_read' ? 'bg-amber-600 text-white font-extrabold shadow-sm border-amber-600' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'">
                                 <span class="text-base">📖</span>
@@ -500,6 +538,35 @@
                         <label class="text-xs font-bold text-slate-700">কী প্রুফ / ডেলিভারেবল জমা দিতে হবে? (Proof Details) <span class="text-pink-600">*</span></label>
                         <input type="text" name="proof_required" x-model="proofDetails" required 
                                class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
+                    </div>
+
+                    <div x-show="selectedCategory === 'blog_read'" x-cloak class="space-y-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                        <div>
+                            <h3 class="text-xs font-black text-amber-950">Blog reading verification</h3>
+                            <p class="mt-1 text-[11px] leading-relaxed text-amber-900">শুধু Morning-IT-তে প্রকাশিত article ব্যবহার হবে। Tab/page focus হারালে server timer pause হবে; এটি browser/app lock নয় এবং focus telemetry জাল করা অসম্ভব—এমন নিশ্চয়তা দেয় না।</p>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-bold text-slate-700">Published article <span class="text-rose-600">*</span></label>
+                            <select name="blog_post_id" :required="selectedCategory === 'blog_read'" :disabled="selectedCategory !== 'blog_read'" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
+                                <option value="">Article নির্বাচন করুন</option>
+                                @foreach($blogPosts as $blogPost)
+                                    <option value="{{ $blogPost->id }}">{{ $blogPost->title }}</option>
+                                @endforeach
+                            </select>
+                            @if($blogPosts->isEmpty())
+                                <p class="text-[11px] font-bold text-rose-700">কোনো published article নেই; আগে একটি article publish করুন।</p>
+                            @endif
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-bold text-slate-700">Minimum active reading time (seconds)</label>
+                            <input type="number" name="timer_seconds" min="30" max="7200" x-model.number="readingTimerSeconds" :required="selectedCategory === 'blog_read'" :disabled="selectedCategory !== 'blog_read'" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
+                        </div>
+                        @foreach(range(0, 2) as $questionIndex)
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-bold text-slate-700">Comprehension question {{ $questionIndex + 1 }}</label>
+                                <textarea name="reading_questions[{{ $questionIndex }}]" rows="2" minlength="10" maxlength="500" :required="selectedCategory === 'blog_read'" :disabled="selectedCategory !== 'blog_read'" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs"></textarea>
+                            </div>
+                        @endforeach
                     </div>
 
                     <!-- Instructions -->

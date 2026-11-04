@@ -30,6 +30,16 @@ class BlogPost extends Model
         'views_count' => 'integer',
     ];
 
+    public function microJobs()
+    {
+        return $this->hasMany(MicroJob::class);
+    }
+
+    public function blogReadingSessions()
+    {
+        return $this->hasMany(BlogReadingSession::class);
+    }
+
     protected function casts(): array
     {
         return [

@@ -172,6 +172,17 @@ Route::middleware(['auth'])->prefix('client')->name('client.')->group(function (
 Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\StudentDashboardController::class, 'index'])->name('dashboard');
     Route::get('/tasks', [\App\Http\Controllers\StudentDashboardController::class, 'tasks'])->name('tasks');
+    Route::post('/micro-jobs/{jobId}/blog-reading/start', [\App\Http\Controllers\Student\BlogReadingController::class, 'start'])
+        ->middleware('throttle:10,1')
+        ->name('blog-reading.start');
+    Route::get('/blog-reading/{sessionId}', [\App\Http\Controllers\Student\BlogReadingController::class, 'show'])
+        ->name('blog-reading.show');
+    Route::post('/blog-reading/{sessionId}/heartbeat', [\App\Http\Controllers\Student\BlogReadingController::class, 'heartbeat'])
+        ->middleware('throttle:30,1')
+        ->name('blog-reading.heartbeat');
+    Route::post('/blog-reading/{sessionId}/submit', [\App\Http\Controllers\Student\BlogReadingController::class, 'submit'])
+        ->middleware('throttle:5,1')
+        ->name('blog-reading.submit');
     Route::get('/live-classes', [\App\Http\Controllers\StudentDashboardController::class, 'liveClasses'])->name('live-classes');
     Route::get('/wallet', [StudentWalletController::class, 'index'])->name('wallet');
     Route::post('/payout-request', [StudentWalletController::class, 'requestPayout'])->name('payout.request');
@@ -364,6 +375,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/micro-jobs', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'index'])->name('micro-jobs.index');
     Route::post('/micro-jobs', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'store'])->name('micro-jobs.store');
     Route::put('/micro-jobs/{id}', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'update'])->name('micro-jobs.update');
+    Route::post('/micro-jobs/{id}/blog-reading-configuration', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'configureBlogReading'])->name('micro-jobs.blog-reading.configure');
     Route::post('/micro-jobs/{id}/toggle', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'toggle'])->name('micro-jobs.toggle');
     Route::delete('/micro-jobs/{id}', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'destroy'])->name('micro-jobs.destroy');
     Route::post('/micro-jobs/test-cloudinary', [\App\Http\Controllers\Admin\AdminMicroJobController::class, 'testCloudinary'])->name('micro-jobs.test-cloudinary');
@@ -495,4 +507,3 @@ Route::get('/storage/{path}', function ($path) {
 
     abort(404);
 })->where('path', '.*')->name('storage.fallback');
-

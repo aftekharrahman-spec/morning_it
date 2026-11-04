@@ -24,7 +24,7 @@
 ### 2. Module 2: Student Micro-Job Portal & Payout Engine
 - **Task Types:** SMM (Like/Follow/Share), Active Tab Blog Reading Timers (30s-60s), Do-Follow / No-Follow Backlinks, and Guest Posting.
 - **Proof Verification:** Text and screenshot proof upload with automated MIME/size validation.
-- **Anti-Fraud Protections:** Duplicate submission prevention (`UNIQUE(job_id, user_id)`), active tab duration tracking for blog tasks.
+- **Anti-Fraud Protections:** Duplicate submission prevention (`UNIQUE(job_id, user_id)`), first-party blog-reading sessions with server-counted active time, progress telemetry, and comprehension answers.
 - **Student Wallet:** Real-time balances (*Available Balance*, *Pending Under Review*, *Total Withdrawn*) and transaction ledger.
 - **Payout Engine:** 1-Click withdrawal requests for **bKash**, **Nagad**, **Rocket**, and **Bank Transfer** (Min: ৳ 100).
 - **Admin Review Center:**
@@ -33,6 +33,12 @@
   - **Reject with Feedback:** Required rejection reason with automatic balance rollback.
   - **Payout Disbursements:** Admin logs Transaction ID (`TrxID`) to approve payments.
   - **Dynamic Meet Links & Live Switcher:** 1-Click "Go Live" toggle and instant meeting URL updater.
+
+### Blog Reading Session Controls
+- Admins must bind each `blog_read` task to a published, non-empty article, set a 30–7,200 second minimum active reading time, and provide three comprehension questions. Existing unconfigured blog tasks are hidden from students and cannot use the generic proof-submission route.
+- The server accrues time only across heartbeats no more than 25 seconds apart. Losing page/window focus pauses the session; a pause longer than five minutes, the third focus loss, or a session older than three hours invalidates that attempt. Submission requires the configured active time, at least 90% reported article progress, and answers to all three questions.
+- Browser focus and scroll values are client telemetry, not tamper-proof proof. A normal web app cannot lock the user's browser, other tabs, or other applications. Submissions remain pending until an administrator reviews them; reading completion never credits a wallet automatically.
+- Run the focused regression suite with `php artisan test --filter=BlogReadingSecurityTest`.
 
 ---
 

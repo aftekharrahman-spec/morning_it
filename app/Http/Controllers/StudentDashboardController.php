@@ -79,7 +79,17 @@ class StudentDashboardController extends Controller
             return redirect()->route('student.dashboard')->with('warning', 'আপনার অ্যাকাউন্টটি বর্তমানে অ্যাডমিন অনুমোদনের অপেক্ষায় রয়েছে। অ্যাডমিন অনুমোদন (Approve) করার পর মাইক্রো জব ও টাস্ক উন্মুক্ত হবে।');
         }
 
-        $query = MicroJob::where('status', 'active');
+        $query = MicroJob::where('status', 'active')
+            ->where(function ($query) {
+                $query->where('category', '!=', 'blog_read')
+                    ->orWhere(function ($blogQuery) {
+                        $blogQuery->where('category', 'blog_read')
+                            ->whereNotNull('blog_post_id')
+                            ->whereNotNull('reading_questions')
+                            ->where('timer_seconds', '>=', 30)
+                            ->whereHas('blogPost', fn ($postQuery) => $postQuery->where('is_published', true));
+                    });
+            });
 
         // Category filter
         if ($request->filled('category') && $request->category !== 'all') {

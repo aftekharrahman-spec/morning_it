@@ -12,6 +12,8 @@ class MicroJob extends Model
     protected $fillable = [
         'title',
         'category',
+        'blog_post_id',
+        'reading_questions',
         'job_type',
         'reward_amount',
         'currency',
@@ -40,6 +42,7 @@ class MicroJob extends Model
         'estimated_minutes' => 'integer',
         'max_file_size_mb' => 'integer',
         'step_instructions' => 'array',
+        'reading_questions' => 'array',
     ];
 
     public function submissions()
@@ -50,6 +53,21 @@ class MicroJob extends Model
     public function jobSubmissions()
     {
         return $this->hasMany(JobSubmission::class, 'job_id');
+    }
+
+    public function blogPost()
+    {
+        return $this->belongsTo(BlogPost::class);
+    }
+
+    public function blogReadingSessions()
+    {
+        return $this->hasMany(BlogReadingSession::class, 'job_id');
+    }
+
+    public function isBlogReading(): bool
+    {
+        return $this->category === 'blog_read';
     }
 
     public function getCategoryLabelAttribute(): string

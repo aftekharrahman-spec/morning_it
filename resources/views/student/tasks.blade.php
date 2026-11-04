@@ -177,6 +177,8 @@
                     'job_type' => $task->job_type,
                     'is_creative' => $task->isCreative(),
                     'is_video' => $task->isVideo(),
+                    'is_blog_read' => $task->isBlogReading(),
+                    'minimum_reading_seconds' => $task->timer_seconds,
                     'deliverable_format' => $task->deliverable_format,
                     'max_file_size_mb' => $task->max_file_size_mb ?? 25,
                     'reference_assets_url' => $task->reference_assets_url,
@@ -189,6 +191,7 @@
                     'remaining_slots' => $task->remaining_slots,
                     'total_slots' => $task->total_slots,
                     'submit_url' => route('micro-jobs.submit', $task->id),
+                    'reading_start_url' => route('student.blog-reading.start', $task->id),
                 ]);
             @endphp
             <div class="bg-white rounded-3xl p-5 border border-slate-200 hover:border-pink-300 hover:shadow-lg transition-all flex flex-col justify-between space-y-4 group">
@@ -341,7 +344,7 @@
             </div>
 
             <!-- Target Action Button (If any target link is provided) -->
-            <template x-if="activeTask && activeTask.target_url && activeTask.target_url.length > 5">
+            <template x-if="activeTask && !activeTask.is_blog_read && activeTask.target_url && activeTask.target_url.length > 5">
                 <a :href="activeTask.target_url" target="_blank" 
                    class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-pink-50 hover:text-pink-600 text-slate-800 font-extrabold text-xs text-center flex items-center justify-center gap-2 border border-slate-200 transition-colors">
                     <svg class="w-4 h-4 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
@@ -364,8 +367,22 @@
             </div>
         </div>
 
+        <template x-if="activeTask && activeTask.is_blog_read">
+            <div class="space-y-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                <div class="space-y-1">
+                    <strong class="block text-xs font-black text-amber-950">Verified first-party reading session</strong>
+                    <p class="text-xs leading-relaxed text-amber-900">Article এই সাইটেই পড়ুন। Page/tab focus হারালে active timer pause হবে। Browser অন্য app বা tab খোলা সম্পূর্ণভাবে আটকাতে পারে না; activity signal best-effort এবং Admin আপনার উত্তর review করবেন।</p>
+                    <p class="text-[11px] font-bold text-amber-900">Minimum active reading time: <span x-text="Math.ceil(activeTask.minimum_reading_seconds / 60)"></span> minute(s), সঙ্গে article-এর 90% scroll progress এবং 3টি উত্তর।</p>
+                </div>
+                <form method="POST" :action="activeTask.reading_start_url">
+                    @csrf
+                    <button type="submit" class="w-full rounded-xl bg-amber-700 py-3 text-xs font-black text-white hover:bg-amber-800">Start secure reading session →</button>
+                </form>
+            </div>
+        </template>
+
         <!-- Submission Form (Direct S3 Cloud Upload) -->
-        <template x-if="activeTask">
+        <template x-if="activeTask && !activeTask.is_blog_read">
             <form :action="activeTask.submit_url" method="POST" enctype="multipart/form-data" class="space-y-4 pt-2 border-t border-slate-100">
                 @csrf
 

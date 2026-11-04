@@ -65,6 +65,7 @@ venv/
 .venv/
 nid_env/
 .pytest_cache/
+.phpunit.cache/
 
 # 7. Scratch Directory (Temporary test scripts, images & build artifacts)
 /scratch/
@@ -92,5 +93,4 @@ scratch/install_mingit.ps1
 scratch/install_gh.ps1
 composer.phar
 composer.bat
-
 

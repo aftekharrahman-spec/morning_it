@@ -168,6 +168,11 @@ class User extends Authenticatable
         return $this->hasMany(JobSubmission::class, 'user_id');
     }
 
+    public function blogReadingSessions()
+    {
+        return $this->hasMany(BlogReadingSession::class);
+    }
+
     public function payoutRequests()
     {
         return $this->hasMany(PayoutRequest::class, 'user_id');

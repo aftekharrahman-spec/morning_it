@@ -15,7 +15,18 @@ class MicroJobController extends Controller
     {
         $category = $request->get('category', 'all');
 
-        $query = MicroJob::where('status', 'active')->orderBy('id', 'desc');
+        $query = MicroJob::where('status', 'active')
+            ->where(function ($query) {
+                $query->where('category', '!=', 'blog_read')
+                    ->orWhere(function ($blogQuery) {
+                        $blogQuery->where('category', 'blog_read')
+                            ->whereNotNull('blog_post_id')
+                            ->whereNotNull('reading_questions')
+                            ->where('timer_seconds', '>=', 30)
+                            ->whereHas('blogPost', fn ($postQuery) => $postQuery->where('is_published', true));
+                    });
+            })
+            ->orderBy('id', 'desc');
 
         if ($category !== 'all') {
             $query->where('category', $category);
@@ -50,6 +61,11 @@ class MicroJobController extends Controller
     public function show(int $id)
     {
         $job = MicroJob::findOrFail($id);
+        if ($job->isBlogReading()) {
+            return redirect()->route(Auth::check() && Auth::user()->isStudent() ? 'student.tasks' : 'login')
+                ->with('info', 'Blog reading task শুরু করতে student task portal ব্যবহার করুন।');
+        }
+
         $userSubmission = null;
 
         if (Auth::check()) {
@@ -68,6 +84,11 @@ class MicroJobController extends Controller
 
         if (!$user) {
             return redirect()->route('login')->with('info', 'কাজের প্রুফ জমা দেওয়ার জন্য আগে লগইন করুন।');
+        }
+
+        if ($job->isBlogReading()) {
+            return redirect()->route('student.tasks')
+                ->with('error', 'Blog reading submission কেবল verified reading session থেকে গ্রহণ করা হয়।');
         }
 
         if ($user->isStudent() && !$user->hasApprovedAdmission()) {
