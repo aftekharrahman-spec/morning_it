@@ -362,6 +362,54 @@
                                 </div>
                             </button>
 
+                            <!-- Preset 7: Instagram Account Service -->
+                            <button type="button"
+                                    @click="setCategoryPreset('instagram', 'ইনস্টাগ্রাম অ্যাকাউন্ট সার্ভিস', 'micro_action', 'jpg,png,webp', 10, 'screenshot', 'ইনস্টাগ্রাম প্রোফাইল লিংক বা ইউজারনেম এবং কাজ সম্পন্ন হওয়ার স্ক্রিনশট')"
+                                    class="p-2.5 rounded-xl border text-left transition-all text-xs flex items-center gap-2"
+                                    :class="selectedCategory === 'instagram' ? 'bg-fuchsia-600 text-white font-extrabold shadow-sm border-fuchsia-600' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'">
+                                <span class="text-base">📸</span>
+                                <div>
+                                    <div class="font-bold leading-tight">ইনস্টাগ্রাম সার্ভিস</div>
+                                    <div class="text-[9px] opacity-80">Profile, Follow, Engage</div>
+                                </div>
+                            </button>
+
+                            <!-- Preset 8: LinkedIn Account Service -->
+                            <button type="button"
+                                    @click="setCategoryPreset('linkedin', 'লিংকডইন অ্যাকাউন্ট সার্ভিস', 'micro_action', 'jpg,png,webp', 10, 'screenshot', 'লিংকডইন প্রোফাইল লিংক বা ইউজারনেম এবং কাজ সম্পন্ন হওয়ার স্ক্রিনশট')"
+                                    class="p-2.5 rounded-xl border text-left transition-all text-xs flex items-center gap-2"
+                                    :class="selectedCategory === 'linkedin' ? 'bg-sky-600 text-white font-extrabold shadow-sm border-sky-600' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'">
+                                <span class="text-base">💼</span>
+                                <div>
+                                    <div class="font-bold leading-tight">লিংকডইন সার্ভিস</div>
+                                    <div class="text-[9px] opacity-80">Profile, Connect, Engage</div>
+                                </div>
+                            </button>
+
+                            <!-- Preset 9: Account Sign-in Service -->
+                            <button type="button"
+                                    @click="setCategoryPreset('account_signin', 'অ্যাকাউন্ট সাইন-ইন সার্ভিস', 'micro_action', 'jpg,png,webp', 10, 'both', 'সাইন-ইন সম্পন্ন হওয়ার স্ক্রিনশট ও সার্ভিসের নাম; পাসওয়ার্ড বা OTP দেবেন না')"
+                                    class="p-2.5 rounded-xl border text-left transition-all text-xs flex items-center gap-2"
+                                    :class="selectedCategory === 'account_signin' ? 'bg-violet-600 text-white font-extrabold shadow-sm border-violet-600' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'">
+                                <span class="text-base">🔐</span>
+                                <div>
+                                    <div class="font-bold leading-tight">অ্যাকাউন্ট সাইন-ইন</div>
+                                    <div class="text-[9px] opacity-80">Sign-in verification</div>
+                                </div>
+                            </button>
+
+                            <!-- Preset 10: App Install Service -->
+                            <button type="button"
+                                    @click="setCategoryPreset('app_install', 'অ্যাপ ইনস্টল সার্ভিস', 'micro_action', 'jpg,png,webp', 10, 'screenshot', 'অ্যাপ ইনস্টল সম্পন্ন হওয়ার স্ক্রিনশট ও অ্যাপের নাম')"
+                                    class="p-2.5 rounded-xl border text-left transition-all text-xs flex items-center gap-2"
+                                    :class="selectedCategory === 'app_install' ? 'bg-teal-600 text-white font-extrabold shadow-sm border-teal-600' : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'">
+                                <span class="text-base">📲</span>
+                                <div>
+                                    <div class="font-bold leading-tight">অ্যাপ ইনস্টল সার্ভিস</div>
+                                    <div class="text-[9px] opacity-80">Install & Verify</div>
+                                </div>
+                            </button>
+
                         </div>
                     </div>
 
