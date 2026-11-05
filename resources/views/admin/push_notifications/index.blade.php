@@ -48,6 +48,17 @@
                 <p class="mt-1 text-xs leading-relaxed text-slate-500">VAPID identifies this site to browser push services. The private key is encrypted at rest and never shown again.</p>
             </div>
 
+            <div class="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950">
+                <h3 class="font-extrabold">সহজ নির্দেশনা</h3>
+                <ol class="mt-2 list-inside list-decimal space-y-1.5 text-xs leading-relaxed">
+                    <li>প্রথমবার <strong>Generate / rotate VAPID key pair</strong> চাপুন। তৈরি হওয়া key স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে—আবার key তৈরি করবেন না, এতে কিছু শিক্ষার্থীকে নতুন করে notification চালু করতে হতে পারে।</li>
+                    <li><strong>Enable browser push delivery</strong> চালু রাখুন, যে বিষয়গুলোর খবর দিতে চান সেগুলো নির্বাচন করুন, তারপর <strong>Save settings</strong> চাপুন।</li>
+                    <li>শিক্ষার্থীদের Student Portal-এ <strong>Enable notifications</strong> চাপতে এবং browser-এর অনুমতি দিতে হবে। অনুমতি দেওয়া browser-গুলোতেই notification পৌঁছাবে।</li>
+                    <li>সবার জন্য বার্তা দিতে পাশের <strong>Create a campaign</strong> অংশে শিরোনাম ও বার্তা লিখে পাঠান বা সময় ঠিক করুন। তালিকা থেকে পাঠানোর অবস্থা দেখুন।</li>
+                </ol>
+                <p class="mt-2 border-t border-sky-200 pt-2 text-[11px] leading-relaxed text-sky-800">নির্ধারিত সময়ে notification পাঠাতে সার্ভারের queue worker চালু থাকতে হবে।</p>
+            </div>
+
             <form method="POST" action="{{ route('admin.push-notifications.settings') }}" class="space-y-4">
                 @csrf
                 <label class="flex items-start gap-3 rounded-2xl bg-slate-50 p-4">

@@ -29,6 +29,8 @@ class PushNotificationTest extends TestCase
             ->get(route('admin.push-notifications.index'))
             ->assertOk()
             ->assertSee('Delivery settings')
+            ->assertSee('সহজ নির্দেশনা')
+            ->assertSee('শিক্ষার্থীদের Student Portal-এ')
             ->assertSee('Create a campaign')
             ->assertSee('Subscribed browsers');
 
