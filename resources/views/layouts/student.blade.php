@@ -48,6 +48,9 @@
         }
     </script>
     <link rel="stylesheet" href="{{ asset('css/morning-theme.css') }}">
+    @if(Auth::user()->isStudent())
+        <script src="{{ asset('js/push-notifications.js') }}?v=1" defer></script>
+    @endif
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="{{ asset('js/morning-app.js') }}"></script>
 </head>
@@ -94,7 +97,7 @@
                 </div>
 
                 <!-- Navigation Tabs -->
-                <div class="flex items-center gap-2 overflow-x-auto">
+                <div class="flex flex-wrap items-center gap-2 overflow-x-auto">
                     <a href="{{ route('student.wallet') }}" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 {{ request()->routeIs('student.wallet') ? 'bg-orange-500 text-white shadow-md' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
                         <span>My Wallet & Payouts</span>
@@ -107,6 +110,17 @@
                         <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                         <span>Find Micro-Jobs</span>
                     </a>
+                    @if(Auth::user()->isStudent())
+                    <div x-data="pushNotificationControl()" x-init="initialize()" class="flex items-center gap-2">
+                        <button type="button" @click="toggle()" :disabled="!supported || busy || !available"
+                                :aria-pressed="subscribed.toString()"
+                                class="rounded-xl border px-3 py-2 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-50"
+                                :class="subscribed ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-orange-200 bg-orange-50 text-orange-800'">
+                            <span x-text="busy ? 'Please wait…' : (subscribed ? '🔔 Push enabled' : '🔔 Enable notifications')"></span>
+                        </button>
+                        <span x-show="message" x-text="message" role="status" class="max-w-48 text-[10px] text-slate-500"></span>
+                    </div>
+                    @endif
                 </div>
             </div>
 

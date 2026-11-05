@@ -34,7 +34,7 @@ class AdminLiveClassController extends Controller
 
         $endAt = $request->end_at ?: \Carbon\Carbon::parse($request->start_at)->addHours(2);
 
-        LiveClass::create([
+        $liveClass = LiveClass::create([
             'title' => $request->title,
             'category' => $request->category,
             'instructor_name' => $request->instructor_name,
@@ -47,6 +47,15 @@ class AdminLiveClassController extends Controller
             'is_live' => $request->boolean('is_live'),
             'recording_url' => $request->recording_url,
         ]);
+
+        if ($liveClass->is_live) {
+            app(\App\Services\PushNotificationService::class)->notifyStudents(
+                'live_class_updates',
+                'লাইভ ক্লাস শুরু হয়েছে',
+                $liveClass->title . ' এখন লাইভ।',
+                route('student.live-classes'),
+            );
+        }
 
         return back()->with('success', 'ফ্রি সেমিনার সফলভাবে শিডিউল করা হয়েছে!');
     }
@@ -70,6 +79,15 @@ class AdminLiveClassController extends Controller
         $liveClass = LiveClass::findOrFail($id);
         $liveClass->is_live = !$liveClass->is_live;
         $liveClass->save();
+
+        if ($liveClass->is_live) {
+            app(\App\Services\PushNotificationService::class)->notifyStudents(
+                'live_class_updates',
+                'লাইভ ক্লাস শুরু হয়েছে',
+                $liveClass->title . ' এখন লাইভ।',
+                route('student.live-classes'),
+            );
+        }
 
         $statusText = $liveClass->is_live ? 'is now LIVE!' : 'is now offline.';
         return back()->with('success', 'Class "' . $liveClass->title . '" ' . $statusText);

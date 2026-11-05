@@ -62,6 +62,16 @@ class AdminEnrollmentController extends Controller
         // Process Affiliate Referral Commission if student was referred
         \App\Services\AffiliateService::processCourseEnrollmentCommission($enrollment);
 
+        if ($user) {
+            app(\App\Services\PushNotificationService::class)->notifyStudent(
+                $user->id,
+                'admission_updates',
+                'ভর্তি অনুমোদিত',
+                'আপনার কোর্সে ভর্তি অনুমোদিত হয়েছে। এখন Student Portal ব্যবহার করতে পারবেন।',
+                route('student.dashboard'),
+            );
+        }
+
         return back()->with('success', "কোর্স ভর্তি সফলভাবে অনুমোদিত হয়েছে! শিক্ষার্থীর ফুল সাইট এক্সেস আনলক করা হয়েছে এবং ইনভয়েস ({$invoice->invoice_no}) প্রস্তুত করা হয়েছে।");
     }
 
@@ -71,6 +81,19 @@ class AdminEnrollmentController extends Controller
         $enrollment->status = 'rejected';
         $enrollment->notes = $request->input('notes', 'Payment verification failed or was rejected by admin.');
         $enrollment->save();
+
+        $user = $enrollment->user ?? \App\Models\User::where('email', $enrollment->email)
+            ->orWhere('phone', $enrollment->phone)
+            ->first();
+        if ($user) {
+            app(\App\Services\PushNotificationService::class)->notifyStudent(
+                $user->id,
+                'admission_updates',
+                'ভর্তি আবেদন update',
+                'আপনার কোর্সে ভর্তি আবেদনটি অনুমোদিত হয়নি। বিস্তারিত জানতে Morning-IT-এর সাথে যোগাযোগ করুন।',
+                route('student.dashboard'),
+            );
+        }
 
         return back()->with('info', "ভর্তির আবেদনটি বাতিল (Rejected) করা হয়েছে।");
     }

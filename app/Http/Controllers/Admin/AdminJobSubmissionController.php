@@ -91,6 +91,14 @@ class AdminJobSubmissionController extends Controller
             ]);
         });
 
+        app(\App\Services\PushNotificationService::class)->notifyStudent(
+            $submission->user_id,
+            'submission_updates',
+            'টাস্ক submission অনুমোদিত',
+            'আপনার "' . $submission->job->title . '" কাজের প্রুফ অনুমোদিত হয়েছে এবং reward wallet-এ জমা হয়েছে।',
+            route('student.submissions'),
+        );
+
         return back()->with('success', 'সাবমিশন #' . $submission->id . ' অনুমোদিত হয়েছে! ৳ ' . number_format($submission->job->reward_amount, 2) . ' শিক্ষার্থীর ওয়ালেটে জমা করা হয়েছে।');
     }
 
@@ -126,7 +134,7 @@ class AdminJobSubmissionController extends Controller
                     'Reward for task #' . $job->id . ': ' . $job->title,
                     'TASK-' . $job->id . '-SUB-' . $submission->id
                 );
-
+                $job->increment('completed_slots');
                 $job->increment('completed_slots');
 
                 $submission->update([
@@ -136,6 +144,14 @@ class AdminJobSubmissionController extends Controller
                     'reviewed_at' => now(),
                 ]);
             });
+
+            app(\App\Services\PushNotificationService::class)->notifyStudent(
+                $submission->user_id,
+                'submission_updates',
+                'টাস্ক submission অনুমোদিত',
+                'আপনার "' . $submission->job->title . '" কাজের প্রুফ অনুমোদিত হয়েছে এবং reward wallet-এ জমা হয়েছে।',
+                route('student.submissions'),
+            );
             $approvedCount++;
         }
 
@@ -159,12 +175,23 @@ class AdminJobSubmissionController extends Controller
             return back()->with('error', 'অনুমোদিত সাবমিশন বাতিল করা যাবে না।');
         }
 
+        $wasPending = $submission->status === 'pending';
         $submission->update([
             'status' => 'rejected',
             'admin_feedback' => $request->admin_feedback,
             'reviewed_by' => Auth::id(),
             'reviewed_at' => now(),
         ]);
+
+        if ($wasPending) {
+            app(\App\Services\PushNotificationService::class)->notifyStudent(
+                $submission->user_id,
+                'submission_updates',
+                'টাস্ক submission-এ update',
+                'আপনার "' . ($submission->job?->title ?? 'মাইক্রো জব') . '" কাজের submission-এ admin feedback দেওয়া হয়েছে।',
+                route('student.submissions'),
+            );
+        }
 
         return back()->with('success', 'সাবমিশন #' . $submission->id . ' বাতিল করা হয়েছে এবং ফিডব্যাক সংরক্ষণ করা হয়েছে।');
     }

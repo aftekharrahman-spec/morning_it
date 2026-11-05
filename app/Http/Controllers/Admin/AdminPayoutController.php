@@ -113,7 +113,8 @@ class AdminPayoutController extends Controller
             'admin_note' => 'nullable|string|max:500',
         ]);
 
-        return DB::transaction(function () use ($request, $id) {
+        $studentId = null;
+        $response = DB::transaction(function () use ($request, $id, &$studentId) {
             $payout = PayoutRequest::with('user.wallet')->lockForUpdate()->findOrFail($id);
 
             if ($payout->status !== 'pending') {
@@ -133,6 +134,7 @@ class AdminPayoutController extends Controller
                 'admin_note' => $request->admin_note ?: 'টাকা সফলভাবে প্রদান করা হয়েছে।',
                 'processed_at' => now(),
             ]);
+            $studentId = $payout->user_id;
 
             // Update matching debit ledger transaction with approval TrxID
             $tx = WalletTransaction::where('wallet_id', $wallet->id)
@@ -154,6 +156,18 @@ class AdminPayoutController extends Controller
 
             return back()->with('success', 'উইথড্র রিকোয়েস্ট #' . $payout->id . ' (৳ ' . number_format($payout->amount, 2) . ') সফলভাবে পরিশোধ করা হয়েছে! TrxID: ' . $request->trx_id);
         });
+
+        if ($studentId) {
+            app(\App\Services\PushNotificationService::class)->notifyStudent(
+                $studentId,
+                'payout_updates',
+                'Payout approved',
+                'আপনার payout request অনুমোদিত ও পরিশোধ করা হয়েছে।',
+                route('student.wallet'),
+            );
+        }
+
+        return $response;
     }
 
     public function reject(Request $request, int $id)
@@ -162,7 +176,8 @@ class AdminPayoutController extends Controller
             'admin_note' => 'required|string|max:500',
         ]);
 
-        return DB::transaction(function () use ($request, $id) {
+        $studentId = null;
+        $response = DB::transaction(function () use ($request, $id, &$studentId) {
             $payout = PayoutRequest::with('user.wallet')->lockForUpdate()->findOrFail($id);
 
             if ($payout->status !== 'pending') {
@@ -192,9 +207,22 @@ class AdminPayoutController extends Controller
                 'admin_note' => $request->admin_note,
                 'processed_at' => now(),
             ]);
+            $studentId = $payout->user_id;
 
             return back()->with('success', 'উইথড্র রিকোয়েস্ট #' . $payout->id . ' বাতিল করা হয়েছে এবং ৳ ' . number_format($payout->amount, 2) . ' ব্যালেন্স শিক্ষার্থীর ওয়ালেটে ফেরত দেওয়া হয়েছে।');
         });
+
+        if ($studentId) {
+            app(\App\Services\PushNotificationService::class)->notifyStudent(
+                $studentId,
+                'payout_updates',
+                'Payout request update',
+                'আপনার payout request বাতিল করা হয়েছে এবং ব্যালেন্স ফেরত দেওয়া হয়েছে।',
+                route('student.wallet'),
+            );
+        }
+
+        return $response;
     }
 
     public function updateSettings(Request $request)

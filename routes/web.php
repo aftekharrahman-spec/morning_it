@@ -189,6 +189,13 @@ Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->gro
     Route::post('/wallet/withdraw', [StudentWalletController::class, 'requestPayout'])->name('wallet.withdraw');
     Route::get('/submissions', [StudentWalletController::class, 'submissions'])->name('submissions');
     Route::get('/submissions/{id}/download', [StudentWalletController::class, 'downloadSubmissionDeliverable'])->name('submissions.download');
+    Route::get('/push-subscriptions/public-key', [\App\Http\Controllers\Student\PushSubscriptionController::class, 'publicKey'])->name('push-subscriptions.public-key');
+    Route::post('/push-subscriptions', [\App\Http\Controllers\Student\PushSubscriptionController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('push-subscriptions.store');
+    Route::delete('/push-subscriptions', [\App\Http\Controllers\Student\PushSubscriptionController::class, 'destroy'])
+        ->middleware('throttle:10,1')
+        ->name('push-subscriptions.destroy');
 
     // Profile Settings & Avatar Creation
     Route::get('/settings', [\App\Http\Controllers\StudentSettingsController::class, 'index'])->name('settings');
@@ -223,6 +230,17 @@ Route::middleware(['auth', 'instructor'])->prefix('instructor')->name('instructo
 // Authenticated Admin & Moderator Management Center
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\Admin\AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // Browser push delivery settings, campaigns, subscription management, and delivery logs.
+    Route::get('/push-notifications', [\App\Http\Controllers\Admin\AdminPushNotificationController::class, 'index'])->name('push-notifications.index');
+    Route::post('/push-notifications/settings', [\App\Http\Controllers\Admin\AdminPushNotificationController::class, 'updateSettings'])->name('push-notifications.settings');
+    Route::post('/push-notifications/generate-keys', [\App\Http\Controllers\Admin\AdminPushNotificationController::class, 'generateVapidKeys'])->name('push-notifications.generate-keys');
+    Route::post('/push-notifications/campaigns', [\App\Http\Controllers\Admin\AdminPushNotificationController::class, 'storeCampaign'])
+        ->middleware('throttle:5,1')
+        ->name('push-notifications.campaigns.store');
+    Route::get('/push-notifications/campaigns/{id}', [\App\Http\Controllers\Admin\AdminPushNotificationController::class, 'showCampaign'])->name('push-notifications.campaigns.show');
+    Route::post('/push-notifications/campaigns/{id}/cancel', [\App\Http\Controllers\Admin\AdminPushNotificationController::class, 'cancelCampaign'])->name('push-notifications.campaigns.cancel');
+    Route::delete('/push-notifications/subscriptions/{id}', [\App\Http\Controllers\Admin\AdminPushNotificationController::class, 'deleteSubscription'])->name('push-notifications.subscriptions.destroy');
 
     // Support Ticket Helpdesk
     Route::get('/tickets', [\App\Http\Controllers\Admin\AdminSupportTicketController::class, 'index'])->name('tickets.index');

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\MicroJob;
 use App\Models\BlogPost;
 use App\Models\SiteSetting;
+use App\Services\PushNotificationService;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -88,7 +89,7 @@ class AdminMicroJobController extends Controller
             ]);
         }
 
-        MicroJob::create([
+        $job = MicroJob::create([
             'title' => $data['title'],
             'category' => $category,
             'blog_post_id' => $blogPost?->id,
@@ -112,6 +113,13 @@ class AdminMicroJobController extends Controller
             'badge' => $data['badge'] ?? null,
             'status' => 'active',
         ]);
+
+        app(PushNotificationService::class)->notifyStudents(
+            'new_micro_jobs',
+            'নতুন মাইক্রো জব',
+            $job->title . ' — নতুন কাজটি এখন শিক্ষার্থী পোর্টালে পাওয়া যাচ্ছে।',
+            route('student.tasks'),
+        );
 
         return back()->with('success', 'নতুন মাইক্রো জব সফলভাবে তৈরি ও শিক্ষার্থীদের জন্য প্রকাশ করা হয়েছে!');
     }
