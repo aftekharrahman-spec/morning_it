@@ -106,7 +106,9 @@ class AdminMicroJobController extends Controller
             'target_url' => $blogPost ? route('blog.show', $blogPost->slug) : ($data['target_url'] ?? ''),
             'reference_assets_url' => $data['reference_assets_url'] ?? null,
             'timer_seconds' => $category === 'blog_read' ? $data['timer_seconds'] : ($data['timer_seconds'] ?? 0),
-            'estimated_minutes' => $category === 'blog_read' ? (int) ceil($data['timer_seconds'] / 60) : null,
+            'estimated_minutes' => $category === 'blog_read'
+                ? (int) ceil($data['timer_seconds'] / 60)
+                : 2,
             'badge' => $data['badge'] ?? null,
             'status' => 'active',
         ]);
@@ -185,7 +187,7 @@ class AdminMicroJobController extends Controller
                 'timer_seconds' => $data['timer_seconds'] ?? 0,
                 'estimated_minutes' => $data['category'] === 'blog_read'
                     ? (int) ceil($data['timer_seconds'] / 60)
-                    : $job->estimated_minutes,
+                    : ($job->estimated_minutes ?: 2),
                 'badge' => $data['badge'] ?? null,
                 'status' => $data['status'],
             ]);

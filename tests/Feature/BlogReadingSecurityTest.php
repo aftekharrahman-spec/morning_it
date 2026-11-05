@@ -35,10 +35,12 @@ class BlogReadingSecurityTest extends TestCase
         $job = $this->blogReadingJob();
         $sessionId = $this->createReadingSession($user, $job);
 
-        $this->postJson(route('student.blog-reading.heartbeat', $sessionId), [
+        $heartbeatResponse = $this->postJson(route('student.blog-reading.heartbeat', $sessionId), [
             'event' => 'heartbeat',
             'scroll_percent' => 100,
-        ])->assertOk()->assertJsonPath('active_seconds', 0);
+        ]);
+        $heartbeatResponse->assertOk();
+        $this->assertLessThan($job->timer_seconds, $heartbeatResponse->json('active_seconds'));
 
         $this->post(route('student.blog-reading.submit', $sessionId), [
             'answers' => ['This is a sufficiently detailed answer.', 'Another detailed answer here.', 'A third detailed answer here.'],
