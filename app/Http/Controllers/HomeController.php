@@ -10,6 +10,7 @@ use App\Models\Testimonial;
 use App\Models\User;
 use App\Models\Notice;
 use App\Models\BlogPost;
+use App\Models\AgencyService;
 
 class HomeController extends Controller
 {
@@ -45,6 +46,11 @@ class HomeController extends Controller
             ->take(3)
             ->get();
 
+        $agencyServices = AgencyService::where('is_active', true)
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->get();
+
         // Institutional Key Metrics
         $stats = [
             'total_students' => '2,850+',
@@ -61,7 +67,8 @@ class HomeController extends Controller
             'testimonials',
             'instructors',
             'stats',
-            'latestBlogPosts'
+            'latestBlogPosts',
+            'agencyServices'
         ));
     }
 }

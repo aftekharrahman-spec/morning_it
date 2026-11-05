@@ -262,124 +262,163 @@
 </section>
 @endif
 
-<!-- 3. "Explore All-In-One Skills" Section (Dynamic Skill Modules) -->
-@php 
-    $catEnabled = \App\Models\SiteSetting::get('section_categories_enabled', '1') !== '0'; 
-    $coreSkillsBadge = \App\Models\SiteSetting::get('core_skills_badge', '৬-ইন-১ ফ্ল্যাগশিপ প্রোগ্রাম');
-    $coreSkillsTitle = \App\Models\SiteSetting::get('core_skills_title', 'যে ৬টি স্কিল আপনি শিখবেন');
-    $coreSkillsDesc = \App\Models\SiteSetting::get('core_skills_desc', 'ফ্রিল্যান্সিং মার্কেটপ্লেসে সফল ক্যারিয়ার গড়তে প্রয়োজনীয় সব মেজর স্কিল একটি পরিপূর্ণ কোর্সে সাজানো হয়েছে।');
-    $coreSkillsBtnText = \App\Models\SiteSetting::get('core_skills_btn_text', 'সিলেবাস ও বিস্তারিত দেখুন →');
-    $coreSkillsBtnUrl = \App\Models\SiteSetting::get('core_skills_btn_url', route('courses.show', 'all-in-one-freelancing-course'));
+<!-- 3. Agency Services Promotion -->
+@php
+    $agencyServicesEnabled = \App\Models\SiteSetting::get('section_categories_enabled', '1') !== '0';
+    $agencyServiceSlides = $agencyServices->map(fn ($service) => [
+        'image' => $service->getDisplayImage(),
+        'title' => $service->title,
+        'category' => $service->getCategoryLabel(),
+        'tagline' => $service->tagline ?: ($service->english_title ?: 'Professional digital solutions for your business.'),
+        'price' => $service->starting_price ?: 'প্রজেক্ট অনুযায়ী',
+        'url' => route('services.order', ['service' => $service->title]),
+    ])->all();
 
-    $skillsJson = \App\Models\SiteSetting::get('core_skills_list');
-    $skillsList = $skillsJson ? json_decode($skillsJson, true) : null;
-    if (empty($skillsList) || !is_array($skillsList)) {
-        $skillsList = [
-            ['title' => 'লোগো ডিজাইন', 'subtitle' => 'Illustrator, Vector Logo', 'icon' => 'logo', 'color' => 'pink', 'url' => route('courses.show', 'all-in-one-freelancing-course')],
-            ['title' => 'গ্রাফিক ও UI ডিজাইন', 'subtitle' => 'Photoshop, Figma UI', 'icon' => 'design', 'color' => 'blue', 'url' => route('courses.show', 'all-in-one-freelancing-course')],
-            ['title' => 'ডিজিটাল মার্কেটিং', 'subtitle' => 'SEO, Meta & Google Ads', 'icon' => 'marketing', 'color' => 'emerald', 'url' => route('courses.show', 'all-in-one-freelancing-course')],
-            ['title' => 'ভিডিও এডিটিং', 'subtitle' => 'Premiere Pro, After Effects', 'icon' => 'video', 'color' => 'purple', 'url' => route('courses.show', 'all-in-one-freelancing-course')],
-            ['title' => 'ভয়েস ওভার ও অডিও', 'subtitle' => 'Audition, Script Dubbing', 'icon' => 'audio', 'color' => 'amber', 'url' => route('courses.show', 'all-in-one-freelancing-course')],
-            ['title' => 'বেসিক ও স্পোকেন ইংলিশ', 'subtitle' => 'Client Communication', 'icon' => 'english', 'color' => 'green', 'url' => route('courses.show', 'all-in-one-freelancing-course')],
+    if (empty($agencyServiceSlides)) {
+        $agencyServiceSlides = [
+            ['image' => asset('images/gigs/gig-logo-design.jpg'), 'title' => 'লোগো ও ব্র্যান্ড আইডেন্টিটি', 'category' => 'Logo & Branding', 'tagline' => 'আপনার ব্র্যান্ডের জন্য স্বতন্ত্র পরিচিতি ও প্রিমিয়াম ডিজাইন।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
+            ['image' => asset('images/gigs/gig-uiux-design.jpg'), 'title' => 'গ্রাফিক ও UI/UX ডিজাইন', 'category' => 'Graphic & UI/UX', 'tagline' => 'আকর্ষণীয় ভিজ্যুয়াল ও ব্যবহারবান্ধব ডিজিটাল অভিজ্ঞতা।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
+            ['image' => asset('images/gigs/gig-web-development.jpg'), 'title' => 'ওয়েবসাইট ও সফটওয়্যার', 'category' => 'Web & Software', 'tagline' => 'আপনার ব্যবসার জন্য আধুনিক ওয়েব ও সফটওয়্যার সমাধান।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
+            ['image' => asset('images/gigs/gig-digital-marketing.jpg'), 'title' => 'ডিজিটাল মার্কেটিং', 'category' => 'Digital Marketing', 'tagline' => 'ডেটা-চালিত মার্কেটিংয়ের মাধ্যমে ব্যবসার প্রবৃদ্ধি।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
+            ['image' => asset('images/gigs/gig-video-editing.jpg'), 'title' => 'ভিডিও ও মোশন ডিজাইন', 'category' => 'Video & Motion', 'tagline' => 'আপনার গল্পকে প্রাণবন্ত করে তুলুন মানসম্মত ভিডিওতে।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
+            ['image' => asset('images/gigs/gig-voice-over.jpg'), 'title' => 'ভয়েস ও অডিও প্রোডাকশন', 'category' => 'Audio & Voice', 'tagline' => 'প্রফেশনাল ভয়েস ওভার এবং অডিও কনটেন্ট সলিউশন।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
         ];
     }
-
-    $colorStyles = [
-        'pink' => ['card' => 'bg-[#FFF1F2] border-pink-100 hover:border-pink-300', 'icon_bg' => 'bg-gradient-to-tr from-pink-500 to-rose-600 shadow-pink-500/30', 'text_hover' => 'group-hover:text-pink-600'],
-        'blue' => ['card' => 'bg-[#EFF6FF] border-blue-100 hover:border-blue-300', 'icon_bg' => 'bg-gradient-to-tr from-blue-500 to-indigo-600 shadow-blue-500/30', 'text_hover' => 'group-hover:text-blue-600'],
-        'emerald' => ['card' => 'bg-[#ECFDF5] border-emerald-100 hover:border-emerald-300', 'icon_bg' => 'bg-gradient-to-tr from-emerald-500 to-teal-600 shadow-emerald-500/30', 'text_hover' => 'group-hover:text-emerald-600'],
-        'purple' => ['card' => 'bg-[#FAF5FF] border-purple-100 hover:border-purple-300', 'icon_bg' => 'bg-gradient-to-tr from-purple-500 to-violet-600 shadow-purple-500/30', 'text_hover' => 'group-hover:text-purple-600'],
-        'amber' => ['card' => 'bg-[#FFF7ED] border-amber-100 hover:border-amber-300', 'icon_bg' => 'bg-gradient-to-tr from-amber-500 to-orange-600 shadow-amber-500/30', 'text_hover' => 'group-hover:text-amber-600'],
-        'green' => ['card' => 'bg-[#F0FDF4] border-green-100 hover:border-green-300', 'icon_bg' => 'bg-gradient-to-tr from-teal-500 to-emerald-600 shadow-teal-500/30', 'text_hover' => 'group-hover:text-green-600'],
-        'indigo' => ['card' => 'bg-[#EEF2FF] border-indigo-100 hover:border-indigo-300', 'icon_bg' => 'bg-gradient-to-tr from-indigo-500 to-blue-600 shadow-indigo-500/30', 'text_hover' => 'group-hover:text-indigo-600'],
-        'rose' => ['card' => 'bg-[#FFF1F2] border-rose-100 hover:border-rose-300', 'icon_bg' => 'bg-gradient-to-tr from-rose-500 to-pink-600 shadow-rose-500/30', 'text_hover' => 'group-hover:text-rose-600'],
-        'cyan' => ['card' => 'bg-[#ECFEFF] border-cyan-100 hover:border-cyan-300', 'icon_bg' => 'bg-gradient-to-tr from-cyan-500 to-teal-600 shadow-cyan-500/30', 'text_hover' => 'group-hover:text-cyan-600'],
-        'orange' => ['card' => 'bg-[#FFF7ED] border-orange-100 hover:border-orange-300', 'icon_bg' => 'bg-gradient-to-tr from-orange-500 to-red-600 shadow-orange-500/30', 'text_hover' => 'group-hover:text-orange-600'],
-    ];
 @endphp
-@if($catEnabled || $isBuilderAdmin)
-<section data-section-id="categories" data-section-name="3. 6 Core Skill Tracks" data-section-key="section_categories_enabled" class="py-20 bg-white {{ !$catEnabled ? 'cms-hidden' : '' }}">
+@if($agencyServicesEnabled || $isBuilderAdmin)
+<section data-section-id="agency_services" data-section-name="3. Agency Services Showcase" data-section-key="section_categories_enabled" class="py-14 sm:py-20 bg-[#FAFAFC] border-y border-slate-100 {{ !$agencyServicesEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            
-            <!-- Left Info & Button (4 Cols) -->
-            <div class="lg:col-span-4 space-y-4 text-left">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-pink-50 text-pink-700 text-xs font-bold border border-pink-200"
-                     data-cms-text="core_skills_badge">
-                    <span>{{ $coreSkillsBadge }}</span>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+            <div class="relative overflow-hidden rounded-[2rem] bg-[#0A1128] p-7 sm:p-9 lg:col-span-4 flex flex-col justify-between min-h-[360px]">
+                <div class="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-pink-500/20 blur-3xl" aria-hidden="true"></div>
+                <div class="absolute -bottom-24 -left-20 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl" aria-hidden="true"></div>
+                <div class="relative space-y-5">
+                    <span class="inline-flex items-center gap-2 rounded-full border border-pink-300/25 bg-pink-400/10 px-3.5 py-1.5 text-[10px] font-black uppercase tracking-wider text-pink-200">
+                        <span class="h-1.5 w-1.5 rounded-full bg-pink-400"></span>
+                        Morning-IT Digital Agency
+                    </span>
+                    <div class="space-y-3">
+                        <h2 class="font-heading text-3xl sm:text-4xl font-black leading-tight text-white">
+                            আপনার ব্যবসার জন্য
+                            <span class="block bg-gradient-to-r from-pink-300 to-amber-200 bg-clip-text text-transparent">স্মার্ট ডিজিটাল সলিউশন</span>
+                        </h2>
+                        <p class="max-w-md text-sm leading-relaxed text-slate-300">
+                            ব্র্যান্ড ডিজাইন থেকে ওয়েব ডেভেলপমেন্ট ও ডিজিটাল মার্কেটিং—আপনার পরের প্রজেক্টে পাশে আছে আমাদের অভিজ্ঞ এজেন্সি টিম।
+                        </p>
+                    </div>
                 </div>
-                <h2 class="font-heading font-extrabold text-3xl sm:text-4xl text-slate-900 leading-tight"
-                    data-cms-text="core_skills_title">
-                    {{ $coreSkillsTitle }}
-                </h2>
-                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed"
-                   data-cms-text="core_skills_desc">
-                    {{ $coreSkillsDesc }}
-                </p>
+                <div class="relative mt-8 space-y-5">
+                    <div class="flex flex-wrap gap-2 text-[10px] font-bold text-slate-200">
+                        <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">ডিজাইন</span>
+                        <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">ডেভেলপমেন্ট</span>
+                        <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">ডিজিটাল গ্রোথ</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3">
+                        <a href="{{ route('services') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#E11D74] to-[#C51162] px-5 py-3 text-xs font-extrabold text-white shadow-lg shadow-pink-950/30 transition hover:-translate-y-0.5">
+                            সব সার্ভিস দেখুন
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6l6 6-6 6"/></svg>
+                        </a>
+                        <a href="{{ route('services.order') }}" class="inline-flex items-center justify-center rounded-full border border-white/20 px-5 py-3 text-xs font-extrabold text-white transition hover:bg-white/10">
+                            প্রজেক্ট নিয়ে কথা বলুন
+                        </a>
+                    </div>
+                </div>
+            </div>
 
-                <div class="pt-2">
-                    <a href="{{ $coreSkillsBtnUrl }}" 
-                       class="inline-block px-8 py-3.5 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-xs shadow-lg shadow-pink-500/25 transition-all transform hover:scale-105"
-                       data-cms-text="core_skills_btn_text">
-                        {{ $coreSkillsBtnText }}
+            <div class="lg:col-span-8">
+                <div class="mb-5 flex items-end justify-between gap-4">
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-[0.18em] text-pink-600">Built for your next big idea</p>
+                        <h3 class="mt-1 font-heading text-xl sm:text-2xl font-extrabold text-slate-900">আমাদের এজেন্সি সার্ভিসসমূহ</h3>
+                    </div>
+                    <a href="{{ route('services') }}" class="inline-flex items-center gap-1 text-xs font-extrabold text-pink-600 transition hover:text-pink-700">
+                        সবগুলো দেখুন <span aria-hidden="true">→</span>
                     </a>
                 </div>
-            </div>
 
-            <!-- Right Skill Tiles Grid (8 Cols) -->
-            <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
-                
-                @foreach($skillsList as $idx => $skill)
-                @php
-                    $colorKey = $skill['color'] ?? 'pink';
-                    $style = $colorStyles[$colorKey] ?? $colorStyles['pink'];
-                    $iconKey = $skill['icon'] ?? 'logo';
-                    $targetUrl = !empty($skill['url']) ? $skill['url'] : route('courses.show', 'all-in-one-freelancing-course');
-                @endphp
-                <a href="{{ $targetUrl }}" 
-                   class="p-6 rounded-3xl {{ $style['card'] }} border hover:shadow-xl transition-all flex flex-col justify-between space-y-3 group">
-                    <div class="w-12 h-12 rounded-2xl {{ $style['icon_bg'] }} text-white flex items-center justify-center group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300">
-                        @if($iconKey === 'logo')
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
-                        @elseif($iconKey === 'design')
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        @elseif($iconKey === 'marketing')
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                        @elseif($iconKey === 'video')
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                        @elseif($iconKey === 'audio')
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
-                        @elseif($iconKey === 'english')
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-                        @elseif($iconKey === 'code')
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-                        @elseif($iconKey === 'laptop')
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                        @elseif($iconKey === 'mobile')
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                        @elseif($iconKey === 'ai')
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                        @elseif($iconKey === 'cyber')
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                        @else
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <div
+                    x-data="{
+                        active: 0,
+                        total: {{ count($agencyServiceSlides) }},
+                        timer: null,
+                        touchStartX: 0,
+                        touchEndX: 0,
+                        startAutoplay() {
+                            this.stopAutoplay();
+                            if (this.total > 1) this.timer = setInterval(() => this.next(), 4500);
+                        },
+                        stopAutoplay() {
+                            if (this.timer) {
+                                clearInterval(this.timer);
+                                this.timer = null;
+                            }
+                        },
+                        next() { this.active = (this.active + 1) % this.total; },
+                        prev() { this.active = (this.active - 1 + this.total) % this.total; },
+                        handleTouchStart(event) { this.touchStartX = event.changedTouches[0].screenX; },
+                        handleTouchEnd(event) {
+                            this.touchEndX = event.changedTouches[0].screenX;
+                            if (this.touchStartX - this.touchEndX > 50) this.next();
+                            if (this.touchEndX - this.touchStartX > 50) this.prev();
+                        }
+                    }"
+                    x-init="startAutoplay()"
+                    @mouseenter="stopAutoplay()"
+                    @mouseleave="startAutoplay()"
+                    @focusin="stopAutoplay()"
+                    @focusout="startAutoplay()"
+                    class="group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-slate-950 shadow-xl shadow-slate-900/10"
+                    aria-label="Agency services slideshow"
+                    aria-roledescription="carousel">
+                    <div class="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[1.75/1] overflow-hidden"
+                         @touchstart="handleTouchStart($event)" @touchend="handleTouchEnd($event)">
+                        <div class="flex h-full transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] will-change-transform" :style="`transform: translateX(-${active * 100}%);`">
+                            @foreach($agencyServiceSlides as $index => $slide)
+                            <div class="relative h-full w-full shrink-0 overflow-hidden" role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} of {{ count($agencyServiceSlides) }}">
+                                <img src="{{ $slide['image'] }}" alt="{{ $slide['title'] }}" class="absolute inset-0 h-full w-full object-cover object-center transition duration-700 group-hover:scale-[1.02]" {{ $index === 0 ? 'fetchpriority=high' : 'loading=lazy' }}>
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-slate-950/5"></div>
+                                <div class="absolute left-5 top-5 sm:left-7 sm:top-7">
+                                    <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/45 px-3 py-1.5 text-[10px] font-extrabold text-white shadow-lg backdrop-blur-md">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>{{ $slide['category'] }}
+                                    </span>
+                                </div>
+                                <div class="absolute inset-x-5 bottom-5 sm:inset-x-7 sm:bottom-7 text-white">
+                                    <div class="max-w-xl">
+                                        <p class="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-pink-200">Morning-IT Digital Agency</p>
+                                        <h4 class="font-heading text-xl font-black leading-tight sm:text-3xl">{{ $slide['title'] }}</h4>
+                                        <p class="mt-2 line-clamp-2 max-w-lg text-xs leading-relaxed text-slate-200 sm:text-sm">{{ $slide['tagline'] }}</p>
+                                        <div class="mt-4 flex flex-wrap items-center gap-3">
+                                            <a href="{{ $slide['url'] }}" class="inline-flex items-center gap-2 rounded-full bg-[#E11D74] px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-pink-950/30 transition hover:bg-[#C51162]">
+                                                এই সার্ভিসটি নিন <span aria-hidden="true">→</span>
+                                            </a>
+                                            <span class="rounded-full border border-white/20 bg-black/25 px-3 py-2 text-[11px] font-bold text-white backdrop-blur-sm">শুরু {{ $slide['price'] }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+
+                        @if(count($agencyServiceSlides) > 1)
+                        <button type="button" @click="prev()" aria-label="Previous service" class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/45 text-white shadow-lg backdrop-blur transition hover:bg-slate-950/75 sm:left-5">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <button type="button" @click="next()" aria-label="Next service" class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/45 text-white shadow-lg backdrop-blur transition hover:bg-slate-950/75 sm:right-5">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                        <div class="absolute bottom-3 right-5 flex items-center gap-1.5 sm:bottom-5 sm:right-7" aria-label="Choose a service slide">
+                            @foreach($agencyServiceSlides as $index => $slide)
+                            <button type="button" @click="active = {{ $index }}" :aria-current="active === {{ $index }} ? 'true' : 'false'" aria-label="Show {{ $slide['title'] }}" :class="active === {{ $index }} ? 'w-6 bg-white' : 'w-2 bg-white/55 hover:bg-white/80'" class="h-2 rounded-full transition-all duration-300"></button>
+                            @endforeach
+                        </div>
                         @endif
                     </div>
-                    <div>
-                        <h3 class="font-heading font-black text-sm sm:text-base text-slate-900 {{ $style['text_hover'] }} transition-colors">{{ $skill['title'] ?? 'Skill Title' }}</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">{{ $skill['subtitle'] ?? '' }}</p>
-                    </div>
-                </a>
-                @endforeach
-
+                </div>
             </div>
-
         </div>
     </div>
 </section>
 @endif
-
 <!-- 4. "Student Feedback" Section (4 Video Preview Cards) -->
 @php $feedbackEnabled = \App\Models\SiteSetting::get('section_feedback_enabled', '0') === '1'; @endphp
 @if($feedbackEnabled)
