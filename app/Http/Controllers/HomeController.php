@@ -43,7 +43,6 @@ class HomeController extends Controller
         $latestBlogPosts = BlogPost::where('is_published', true)
             ->orderBy('created_at', 'desc')
             ->orderBy('id', 'desc')
-            ->take(3)
             ->get();
 
         $agencyServices = AgencyService::where('is_active', true)

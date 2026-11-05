@@ -1012,10 +1012,10 @@
 <!-- 9. "Blog" Tech Articles Section -->
 @php $blogEnabled = \App\Models\SiteSetting::get('section_blog_enabled', '1') !== '0'; @endphp
 @if($blogEnabled || $isBuilderAdmin)
-<section data-section-id="blog" data-section-name="9. Blog Articles" data-section-key="section_blog_enabled" class="py-16 bg-white {{ !$blogEnabled ? 'cms-hidden' : '' }}">
+<section data-section-id="blog" data-section-name="9. Blog Articles" data-section-key="section_blog_enabled" x-data="{ scroll(direction) { const track = this.$refs.track; track.scrollBy({ left: direction * track.clientWidth * 0.85, behavior: 'smooth' }); } }" class="py-16 bg-white {{ !$blogEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-4">
             <div>
                 <h2 data-cms-text="sec_blog_title" class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-900">
                     {{ \App\Models\SiteSetting::get('sec_blog_title', 'Blog & Knowledge Base') }}
@@ -1024,21 +1024,22 @@
                     {{ \App\Models\SiteSetting::get('sec_blog_desc', 'অল-ইন-ওয়ান ফ্রিল্যান্সিং কোর্সের স্কিল গাইডলাইন, মার্কেটপ্লেস স্ট্র্যাটেজি ও টিউটোরিয়াল') }}
                 </p>
             </div>
-
-            <a href="{{ route('blog.index') }}" class="px-5 py-2 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-bold text-xs transition-colors shadow-sm">
-                View All Articles →
-            </a>
+            <div class="flex shrink-0 items-center gap-2">
+                <a href="{{ route('blog.index') }}" class="hidden rounded-full bg-[#E11D74] px-5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#C51162] sm:inline-flex">
+                    View All Articles →
+                </a>
+                <button type="button" @click="scroll(-1)" aria-label="Scroll to previous articles" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-pink-300 hover:text-pink-600">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button type="button" @click="scroll(1)" aria-label="Scroll to more articles" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-pink-300 hover:text-pink-600">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
         </div>
 
-        <!-- 3 Dynamic Blog Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            @php
-                $postsToDisplay = isset($latestBlogPosts) && $latestBlogPosts->count() > 0 
-                    ? $latestBlogPosts 
-                    : \App\Models\BlogPost::where('is_published', true)->orderBy('created_at', 'desc')->orderBy('id', 'desc')->take(3)->get();
-            @endphp
-
-            @forelse($postsToDisplay as $post)
+        <!-- Published blog posts are loaded dynamically and can be browsed horizontally. -->
+        <div x-ref="track" tabindex="0" aria-label="Latest blog articles" class="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-4">
+            @forelse($latestBlogPosts as $post)
             @php
                 $catColor = match(trim($post->category)) {
                     'লোগো ও ব্র্যান্ডিং' => 'bg-pink-50 text-pink-700',
@@ -1049,10 +1050,10 @@
                     default => 'bg-pink-50 text-pink-700'
                 };
             @endphp
-            <a href="{{ route('blog.show', $post->slug) }}" class="bg-white rounded-3xl border-2 border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:border-pink-400 transition-all flex flex-col justify-between group p-5 space-y-4">
+            <a href="{{ route('blog.show', $post->slug) }}" class="w-[85%] shrink-0 snap-start rounded-3xl border-2 border-slate-200/90 bg-white p-5 shadow-sm transition-all group hover:border-pink-400 hover:shadow-xl sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] flex flex-col justify-between space-y-4">
                 <div class="space-y-3">
                     <div class="h-48 rounded-2xl overflow-hidden bg-slate-950">
-                        <img src="{{ $post->thumbnail_url }}" alt="{{ $post->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <img src="{{ $post->thumbnail_url }}" alt="{{ $post->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                     </div>
                     <span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase {{ $catColor }}">
                         {{ $post->category }}
@@ -1070,11 +1071,14 @@
                 </div>
             </a>
             @empty
-            <div class="col-span-3 text-center py-12 bg-white rounded-3xl border border-slate-200 text-slate-400">
+            <div class="w-full shrink-0 rounded-3xl border border-slate-200 bg-white py-12 text-center text-slate-400">
                 <p class="text-sm font-semibold">কোনো ব্লগ পোস্ট পাওয়া যায়নি।</p>
             </div>
             @endforelse
         </div>
+        <a href="{{ route('blog.index') }}" class="mt-2 inline-flex rounded-full bg-[#E11D74] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#C51162] sm:hidden">
+            View All Articles →
+        </a>
 
     </div>
 </section>
