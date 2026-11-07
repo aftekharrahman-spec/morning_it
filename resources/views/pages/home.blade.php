@@ -1007,7 +1007,60 @@
 <!-- 9. "Blog" Tech Articles Section -->
 @php $blogEnabled = \App\Models\SiteSetting::get('section_blog_enabled', '1') !== '0'; @endphp
 @if($blogEnabled || $isBuilderAdmin)
-<section data-section-id="blog" data-section-name="9. Blog Articles" data-section-key="section_blog_enabled" x-data="{ scroll(direction) { const track = this.$refs.track; track.scrollBy({ left: direction * track.clientWidth * 0.85, behavior: 'smooth' }); } }" class="py-16 bg-white {{ !$blogEnabled ? 'cms-hidden' : '' }}">
+<section data-section-id="blog" data-section-name="9. Blog Articles" data-section-key="section_blog_enabled" 
+    x-data="{ 
+        timer: null,
+        isPaused: false,
+        scrollProgress: 0,
+        init() {
+            this.startAutoplay();
+            this.$nextTick(() => this.updateProgress());
+        },
+        startAutoplay() {
+            this.stopAutoplay();
+            this.timer = setInterval(() => {
+                if (!this.isPaused) {
+                    this.autoAdvance();
+                }
+            }, 3800);
+        },
+        stopAutoplay() {
+            if (this.timer) {
+                clearInterval(this.timer);
+                this.timer = null;
+            }
+        },
+        pause() {
+            this.isPaused = true;
+        },
+        resume() {
+            this.isPaused = false;
+        },
+        autoAdvance() {
+            const track = this.$refs.track;
+            if (!track) return;
+            const maxScroll = track.scrollWidth - track.clientWidth;
+            if (track.scrollLeft >= maxScroll - 20) {
+                track.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                this.scroll(1);
+            }
+            this.updateProgress();
+        },
+        scroll(direction) { 
+            const track = this.$refs.track; 
+            if (!track) return;
+            track.scrollBy({ left: direction * track.clientWidth * 0.85, behavior: 'smooth' }); 
+            setTimeout(() => this.updateProgress(), 400);
+        },
+        updateProgress() {
+            const track = this.$refs.track;
+            if (!track) return;
+            const max = track.scrollWidth - track.clientWidth;
+            this.scrollProgress = max > 0 ? Math.min(100, Math.max(0, (track.scrollLeft / max) * 100)) : 0;
+        }
+    }" 
+    class="py-16 md:py-20 bg-white {{ !$blogEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
         <div class="flex items-center justify-between gap-4">
@@ -1023,17 +1076,25 @@
                 <a href="{{ route('blog.index') }}" class="hidden rounded-full bg-[#E11D74] px-5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#C51162] sm:inline-flex">
                     View All Articles →
                 </a>
-                <button type="button" @click="scroll(-1)" aria-label="Scroll to previous articles" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-pink-300 hover:text-pink-600">
+                <button type="button" @click="scroll(-1); startAutoplay()" aria-label="Scroll to previous articles" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-pink-300 hover:text-pink-600 active:scale-95 cursor-pointer">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 </button>
-                <button type="button" @click="scroll(1)" aria-label="Scroll to more articles" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-pink-300 hover:text-pink-600">
+                <button type="button" @click="scroll(1); startAutoplay()" aria-label="Scroll to more articles" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-pink-300 hover:text-pink-600 active:scale-95 cursor-pointer">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
             </div>
         </div>
 
-        <!-- Published blog posts are loaded dynamically and can be browsed horizontally. -->
-        <div x-ref="track" tabindex="0" aria-label="Latest blog articles" class="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-4">
+        <!-- Published blog posts are loaded dynamically and can be browsed horizontally with smooth auto-scroll. -->
+        <div x-ref="track" 
+             tabindex="0" 
+             aria-label="Latest blog articles" 
+             @scroll.passive="updateProgress()"
+             @mouseenter="pause()" 
+             @mouseleave="resume()" 
+             @touchstart.passive="pause()" 
+             @touchend.passive="setTimeout(() => resume(), 2000)"
+             class="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             @forelse($latestBlogPosts as $post)
             @php
                 $catColor = match(trim($post->category)) {
@@ -1045,10 +1106,10 @@
                     default => 'bg-pink-50 text-pink-700'
                 };
             @endphp
-            <a href="{{ route('blog.show', $post->slug) }}" class="w-[85%] shrink-0 snap-start rounded-3xl border-2 border-slate-200/90 bg-white p-5 shadow-sm transition-all group hover:border-pink-400 hover:shadow-xl sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] flex flex-col justify-between space-y-4">
+            <a href="{{ route('blog.show', $post->slug) }}" class="w-[85%] shrink-0 snap-start rounded-3xl border-2 border-slate-200/90 bg-white p-5 shadow-sm transition-all duration-500 group hover:border-pink-400 hover:shadow-xl hover:-translate-y-1.5 sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] flex flex-col justify-between space-y-4 cursor-pointer">
                 <div class="space-y-3">
-                    <div class="h-48 rounded-2xl overflow-hidden bg-slate-950">
-                        <img src="{{ $post->thumbnail_url }}" alt="{{ $post->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="h-48 rounded-2xl overflow-hidden bg-slate-950 relative">
+                        <img src="{{ $post->thumbnail_url }}" alt="{{ $post->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
                     </div>
                     <span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase {{ $catColor }}">
                         {{ $post->category }}
@@ -1062,7 +1123,7 @@
                 </div>
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
                     <span>{{ $post->read_time }}</span>
-                    <span class="font-bold text-pink-600 group-hover:translate-x-1 transition-transform">পড়ুন →</span>
+                    <span class="font-bold text-pink-600 group-hover:translate-x-1.5 transition-transform duration-300">পড়ুন →</span>
                 </div>
             </a>
             @empty
@@ -1071,9 +1132,17 @@
             </div>
             @endforelse
         </div>
-        <a href="{{ route('blog.index') }}" class="mt-2 inline-flex rounded-full bg-[#E11D74] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#C51162] sm:hidden">
-            View All Articles →
-        </a>
+
+        <!-- Sleek Auto-Scroll Progress Bar -->
+        <div class="pt-1 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="w-full max-w-xs h-1.5 bg-slate-100 rounded-full overflow-hidden shadow-inner">
+                <div class="h-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 rounded-full transition-all duration-300 ease-out"
+                     :style="`width: ${Math.max(15, scrollProgress)}%`"></div>
+            </div>
+            <a href="{{ route('blog.index') }}" class="inline-flex rounded-full bg-[#E11D74] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#C51162] sm:hidden">
+                View All Articles →
+            </a>
+        </div>
 
     </div>
 </section>
