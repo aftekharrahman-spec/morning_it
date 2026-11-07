@@ -1012,17 +1012,18 @@
         timer: null,
         isPaused: false,
         scrollProgress: 0,
+        intervalMs: 1500,
         init() {
             this.startAutoplay();
             this.$nextTick(() => this.updateProgress());
         },
-        startAutoplay() {
+        startAutoplay(delay = 1500) {
             this.stopAutoplay();
             this.timer = setInterval(() => {
                 if (!this.isPaused) {
                     this.autoAdvance();
                 }
-            }, 3800);
+            }, delay);
         },
         stopAutoplay() {
             if (this.timer) {
@@ -1030,28 +1031,75 @@
                 this.timer = null;
             }
         },
+        restartAutoplay(delay = 1500) {
+            this.stopAutoplay();
+            this.startAutoplay(delay);
+        },
         pause() {
             this.isPaused = true;
         },
         resume() {
             this.isPaused = false;
+            this.restartAutoplay(this.intervalMs);
+        },
+        getNextCardPosition(direction = 1) {
+            const track = this.$refs.track;
+            if (!track) return 0;
+            const cards = Array.from(track.children).filter(el => el.tagName === 'A');
+            if (!cards.length) return 0;
+            
+            const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+            if (maxScroll <= 0) return 0;
+
+            const current = track.scrollLeft;
+
+            if (direction > 0) {
+                // If at or near the end, loop smoothly back to first card
+                if (current >= maxScroll - 12) {
+                    return 0;
+                }
+                const nextCard = cards.find(card => card.offsetLeft > current + 12);
+                if (nextCard && nextCard.offsetLeft <= maxScroll) {
+                    return nextCard.offsetLeft;
+                }
+                return maxScroll;
+            } else {
+                // If at or near the start, go to the end
+                if (current <= 12) {
+                    return maxScroll;
+                }
+                const prevCard = [...cards].reverse().find(card => card.offsetLeft < current - 12);
+                if (prevCard) {
+                    return prevCard.offsetLeft;
+                }
+                return 0;
+            }
         },
         autoAdvance() {
             const track = this.$refs.track;
             if (!track) return;
-            const maxScroll = track.scrollWidth - track.clientWidth;
-            if (track.scrollLeft >= maxScroll - 20) {
-                track.scrollTo({ left: 0, behavior: 'smooth' });
-            } else {
-                this.scroll(1);
+            const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+            if (maxScroll <= 0) return;
+
+            const target = this.getNextCardPosition(1);
+            track.scrollTo({ left: target, behavior: 'smooth' });
+            setTimeout(() => this.updateProgress(), 350);
+
+            // If we just looped back to the first card, give a slightly longer display breather
+            if (target === 0) {
+                this.restartAutoplay(this.intervalMs + 500);
             }
-            this.updateProgress();
         },
-        scroll(direction) { 
+        scroll(direction, mode = 'card') { 
             const track = this.$refs.track; 
             if (!track) return;
-            track.scrollBy({ left: direction * track.clientWidth * 0.85, behavior: 'smooth' }); 
-            setTimeout(() => this.updateProgress(), 400);
+            if (mode === 'page') {
+                track.scrollBy({ left: direction * track.clientWidth * 0.85, behavior: 'smooth' }); 
+            } else {
+                const target = this.getNextCardPosition(direction);
+                track.scrollTo({ left: target, behavior: 'smooth' });
+            }
+            setTimeout(() => this.updateProgress(), 350);
         },
         updateProgress() {
             const track = this.$refs.track;
@@ -1076,10 +1124,10 @@
                 <a href="{{ route('blog.index') }}" class="hidden rounded-full bg-[#E11D74] px-5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#C51162] sm:inline-flex">
                     View All Articles →
                 </a>
-                <button type="button" @click="scroll(-1); startAutoplay()" aria-label="Scroll to previous articles" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-pink-300 hover:text-pink-600 active:scale-95 cursor-pointer">
+                <button type="button" @click="scroll(-1); restartAutoplay(2500)" aria-label="Scroll to previous articles" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-pink-300 hover:text-pink-600 active:scale-95 cursor-pointer">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 </button>
-                <button type="button" @click="scroll(1); startAutoplay()" aria-label="Scroll to more articles" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-pink-300 hover:text-pink-600 active:scale-95 cursor-pointer">
+                <button type="button" @click="scroll(1); restartAutoplay(2500)" aria-label="Scroll to more articles" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-pink-300 hover:text-pink-600 active:scale-95 cursor-pointer">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
             </div>
