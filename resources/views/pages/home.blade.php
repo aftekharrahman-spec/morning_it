@@ -1333,36 +1333,44 @@
     $scholarshipMediaType = \App\Models\SiteSetting::get('scholarship_media_type', 'video');
     $scholarshipVideo = \App\Models\SiteSetting::get('scholarship_media_video', '/videos/sample-course-motion.mp4');
     $scholarshipImage = \App\Models\SiteSetting::get('scholarship_media_image', '/images/course-motion-graphics-sample.jpg');
-    $scholarshipRibbon = \App\Models\SiteSetting::get('scholarship_badge_ribbon', 'SPECIAL ADMISSION');
-    $scholarshipOpenBadge = \App\Models\SiteSetting::get('scholarship_badge_open', 'ADMISSION OPEN');
-    $scholarshipProgTag = \App\Models\SiteSetting::get('scholarship_program_tag', 'Flagship Master Program');
-    $scholarshipProgTitle = \App\Models\SiteSetting::get('scholarship_program_title', 'All In One Freelancing Course (৬-ইন-১)');
-    $scholarshipFee = \App\Models\SiteSetting::get('scholarship_fee', '৳ ২১,০০০');
-    $scholarshipFeePeriod = \App\Models\SiteSetting::get('scholarship_fee_period', '/ ১ বছর সম্পূর্ণ কোর্স');
-    $scholarshipHighlight = \App\Models\SiteSetting::get('scholarship_highlight_text', 'ল্যাব + অনলাইন লাইভ + মেন্টরশিপ');
-    $scholarshipHighlightBadge = \App\Models\SiteSetting::get('scholarship_highlight_badge', 'ভর্তি চলছে');
-    $scholarshipHeadingTag = \App\Models\SiteSetting::get('scholarship_heading_tag', 'মর্নিং-আইটি ফ্ল্যাগশিপ ক্যারিয়ার প্রোগ্রাম');
-    $scholarshipHeadingTitle = \App\Models\SiteSetting::get('scholarship_heading_title', 'একটি কমপ্লিট কোর্সেই শিখুন ফ্রিল্যান্সিংয়ের টপ ৬টি স্কিল');
-    $scholarshipHeadingDesc = \App\Models\SiteSetting::get('scholarship_heading_desc', 'লোগো ডিজাইন, গ্রাফিক্স ডিজাইন, ডিজিটাল মার্কেটিং, ভিডিও এডিটিং, ভয়েস ওভার এবং ক্লায়েন্ট কমিউনিকেশনের জন্য বেসিক ইংলিশের সম্পূর্ণ প্র্যাকটিক্যাল কোর্স।');
-    $scholarshipCheck1 = \App\Models\SiteSetting::get('scholarship_check_1', '১০০% প্র্যাকটিক্যাল লাইভ প্রজেক্ট');
-    $scholarshipCheck2 = \App\Models\SiteSetting::get('scholarship_check_2', 'দৈনিক ল্যাব স্টেশন ও ওয়াইফাই এক্সেস');
-    $scholarshipCheck3 = \App\Models\SiteSetting::get('scholarship_check_3', '১-টু-১ ডিরেক্ট মেন্টর সাপোর্ট');
-    $scholarshipCheck4 = \App\Models\SiteSetting::get('scholarship_check_4', 'ভেরিফাইড ইনস্টিটিউট সার্টিফিকেট');
-    $scholarshipBtnPriText = \App\Models\SiteSetting::get('scholarship_btn_primary_text', 'Pay Now (ভর্তি হন) →');
-    $scholarshipBtnPriUrl = \App\Models\SiteSetting::get('scholarship_btn_primary_url', route('courses.index') . '#enrollNow');
-    $scholarshipBtnSecText = \App\Models\SiteSetting::get('scholarship_btn_secondary_text', 'সিলেবাস ও বিস্তারিত দেখুন');
-    $scholarshipBtnSecUrl = \App\Models\SiteSetting::get('scholarship_btn_secondary_url', route('courses.index'));
+    $scholarshipRibbon = \App\Models\SiteSetting::get('scholarship_badge_ribbon', '');
+    $scholarshipOpenBadge = \App\Models\SiteSetting::get('scholarship_badge_open', 'NO ADMISSION FEE');
+    $scholarshipProgTag = \App\Models\SiteSetting::get('scholarship_program_tag', 'Student Micro Earning Hub');
+    $scholarshipProgTitle = \App\Models\SiteSetting::get('scholarship_program_title', 'Micro Jobs Program');
+    $scholarshipFee = \App\Models\SiteSetting::get('scholarship_fee', '');
+    $scholarshipFeePeriod = \App\Models\SiteSetting::get('scholarship_fee_period', '');
+    $scholarshipHighlight = \App\Models\SiteSetting::get('scholarship_highlight_text', 'জিরো অ্যাডমিশন ফি • ১০০% ফ্রি জয়েনিং');
+    $scholarshipHighlightBadge = \App\Models\SiteSetting::get('scholarship_highlight_badge', 'সবার জন্য উন্মুক্ত');
+    $scholarshipHeadingTag = \App\Models\SiteSetting::get('scholarship_heading_tag', 'মর্নিং-আইটি মাইক্রো জবস প্রোগ্রাম');
+    $scholarshipHeadingTitle = \App\Models\SiteSetting::get('scholarship_heading_title', 'Start your income journey by completing small tasks without any admission fee or admission.');
+    $scholarshipHeadingDesc = \App\Models\SiteSetting::get('scholarship_heading_desc', 'এখানে ডিজিটাল মার্কেটিং, সোশ্যাল প্রমোশন, ওয়েবসাইট বা সফটওয়্যার প্রমোশন, ই-কমার্স প্রডাক্ট সার্ভিস রিভিউ, গুগল ম্যাপ রিভিউ এর মত ছোট ছোট কাজগুলো করতে পারবেন, কোন প্রকার শর্ত ছাড়া। কোন শর্ত ছাড়া মাত্র একাউন্টে ১০০ টাকা হলেই টাকা নিজ বিকাশ/নগদ/রকেট বা ব্যাংক একাউন্টে ট্রান্সফার করে নিতে পারবেন।');
+    $scholarshipCheck1 = \App\Models\SiteSetting::get('scholarship_check_1', '১০০% পেমেন্ট গ্যারান্টি');
+    $scholarshipCheck2 = \App\Models\SiteSetting::get('scholarship_check_2', 'দৈনিক সর্বোচ্চ ২ বার টাকা তোলা যায়');
+    $scholarshipCheck3 = \App\Models\SiteSetting::get('scholarship_check_3', 'আবেদনের সর্বোচ্চ ৭ ঘণ্টার ভিতর ব্যালেন্স ট্রান্সফারের নিশ্চয়তা');
+    $scholarshipCheck4 = \App\Models\SiteSetting::get('scholarship_check_4', '');
+
+    // Button: Client specified "See Micro Jobs", linking directly to micro jobs panel
+    $rawPriText = \App\Models\SiteSetting::get('scholarship_btn_primary_text');
+    $scholarshipBtnPriText = (!empty($rawPriText) && !str_contains($rawPriText, 'Pay Now') && !str_contains($rawPriText, 'ভর্তি')) 
+        ? $rawPriText 
+        : 'See Micro Jobs';
+    $rawPriUrl = \App\Models\SiteSetting::get('scholarship_btn_primary_url');
+    $scholarshipBtnPriUrl = (!empty($rawPriUrl) && !str_contains($rawPriUrl, 'courses')) 
+        ? $rawPriUrl 
+        : route('micro-job-panel');
 @endphp
 @if($scholarshipEnabled || $isBuilderAdmin)
 <section data-section-id="scholarship" data-section-name="11. Scholarship Offer" data-section-key="section_scholarship_enabled" class="py-16 bg-[#FAFAFC] border-t border-slate-200/80 {{ !$scholarshipEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-xl relative overflow-hidden">
             
+            @if(!empty(trim($scholarshipRibbon)))
             <!-- Top Right Ribbon -->
             <div class="absolute -right-12 top-7 bg-gradient-to-r from-pink-600 to-rose-600 text-white font-extrabold text-[10px] uppercase tracking-widest py-1.5 px-14 rotate-45 shadow-md"
                  data-cms-text="scholarship_badge_ribbon">
                 {{ $scholarshipRibbon }}
             </div>
+            @endif
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 
@@ -1386,40 +1394,52 @@
                                 </div>
                             @else
                                 <img src="{{ asset($scholarshipImage) }}" 
-                                     alt="All In One Freelancing Course" 
+                                     alt="Micro Jobs Program" 
                                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                      data-cms-img="scholarship_media_image">
                             @endif
 
+                            @if(!empty(trim($scholarshipOpenBadge)))
                             <div class="absolute top-3 left-3 bg-pink-600 text-white font-extrabold text-[10px] uppercase px-3 py-1 rounded-full shadow-md"
                                  data-cms-text="scholarship_badge_open">
                                 {{ $scholarshipOpenBadge }}
                             </div>
+                            @endif
                         </div>
 
-                        <!-- Course Info & Coupon Box -->
+                        <!-- Course Info & Program Title Box -->
                         <div class="p-6 bg-white space-y-4 text-slate-800">
                             <div>
-                                <span class="text-[10px] font-bold text-pink-600 uppercase tracking-wider block"
+                                @if(!empty(trim($scholarshipProgTag)))
+                                <span class="text-[11px] font-bold text-pink-600 uppercase tracking-wider block mb-1.5"
                                       data-cms-text="scholarship_program_tag">{{ $scholarshipProgTag }}</span>
-                                <h4 class="font-heading font-extrabold text-base text-slate-900 leading-snug"
+                                @endif
+                                <h4 class="font-heading font-black text-2xl sm:text-3xl text-slate-950 leading-tight"
                                     data-cms-text="scholarship_program_title">{{ $scholarshipProgTitle }}</h4>
                             </div>
 
-                            <!-- Pricing -->
+                            <!-- Pricing (Only shown if fee configured) -->
+                            @if(!empty(trim($scholarshipFee)))
                             <div class="flex items-baseline gap-3">
                                 <span class="font-heading text-3xl font-black text-slate-950 tracking-tight"
                                       data-cms-text="scholarship_fee">{{ $scholarshipFee }}</span>
+                                @if(!empty(trim($scholarshipFeePeriod)))
                                 <span class="text-xs text-slate-500 font-bold"
                                       data-cms-text="scholarship_fee_period">{{ $scholarshipFeePeriod }}</span>
+                                @endif
                             </div>
+                            @endif
 
                             <!-- Highlights -->
-                            <div class="p-3 bg-slate-50 rounded-2xl border border-dashed border-pink-300 text-xs font-bold text-pink-700 flex items-center justify-between">
+                            @if(!empty(trim($scholarshipHighlight)))
+                            <div class="p-3 bg-pink-50/60 rounded-2xl border border-dashed border-pink-300 text-xs font-bold text-pink-700 flex items-center justify-between">
                                 <span data-cms-text="scholarship_highlight_text">{{ $scholarshipHighlight }}</span>
-                                <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md"
+                                @if(!empty(trim($scholarshipHighlightBadge)))
+                                <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-extrabold"
                                       data-cms-text="scholarship_highlight_badge">{{ $scholarshipHighlightBadge }}</span>
+                                @endif
                             </div>
+                            @endif
                         </div>
 
                     </div>
@@ -1427,61 +1447,64 @@
 
                 <!-- Right Offer Details & CTA (7 Cols) -->
                 <div class="lg:col-span-7 space-y-6 text-left">
-                    <div class="space-y-2">
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-pink-50 text-pink-700 text-xs font-bold uppercase tracking-wider">
+                    <div class="space-y-3">
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pink-50 text-pink-700 text-xs font-bold uppercase tracking-wider border border-pink-200/60 shadow-2xs">
                             <svg class="w-3.5 h-3.5 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
                             <span data-cms-text="scholarship_heading_tag">{{ $scholarshipHeadingTag }}</span>
                         </span>
-                        <h3 class="font-heading font-extrabold text-2xl sm:text-4xl text-slate-900 leading-tight"
+                        <h3 class="font-heading font-black text-2xl sm:text-3xl lg:text-[38px] text-slate-900 leading-[1.2] tracking-tight"
                             data-cms-text="scholarship_heading_title">
                             {{ $scholarshipHeadingTitle }}
                         </h3>
-                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed"
+                        <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed font-normal"
                            data-cms-text="scholarship_heading_desc">
                             {{ $scholarshipHeadingDesc }}
                         </p>
                     </div>
 
                     <!-- Checklist -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm text-slate-700 font-semibold">
+                        @if(!empty(trim($scholarshipCheck1)))
                         <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             </span>
                             <span data-cms-text="scholarship_check_1">{{ $scholarshipCheck1 }}</span>
                         </div>
+                        @endif
+                        @if(!empty(trim($scholarshipCheck2)))
                         <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             </span>
                             <span data-cms-text="scholarship_check_2">{{ $scholarshipCheck2 }}</span>
                         </div>
+                        @endif
+                        @if(!empty(trim($scholarshipCheck3)))
                         <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             </span>
                             <span data-cms-text="scholarship_check_3">{{ $scholarshipCheck3 }}</span>
                         </div>
+                        @endif
+                        @if(!empty(trim($scholarshipCheck4)))
                         <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             </span>
                             <span data-cms-text="scholarship_check_4">{{ $scholarshipCheck4 }}</span>
                         </div>
+                        @endif
                     </div>
 
-                    <!-- CTA Buttons -->
+                    <!-- CTA Button: Only "See Micro Jobs", secondary syllabus button removed per client specification -->
                     <div class="flex flex-wrap items-center gap-4 pt-2">
                         <a href="{{ $scholarshipBtnPriUrl }}" 
-                           class="px-8 py-3.5 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-bold text-xs shadow-lg shadow-pink-500/25 transition-all transform hover:scale-105"
+                           class="px-8 py-3.5 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-pink-500/25 transition-all transform hover:scale-105 inline-flex items-center gap-2.5 cursor-pointer"
                            data-cms-text="scholarship_btn_primary_text">
-                            {{ $scholarshipBtnPriText }}
-                        </a>
-
-                        <a href="{{ $scholarshipBtnSecUrl }}" 
-                           class="px-6 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors"
-                           data-cms-text="scholarship_btn_secondary_text">
-                            {{ $scholarshipBtnSecText }}
+                            <span>{{ $scholarshipBtnPriText }}</span>
+                            <span aria-hidden="true">→</span>
                         </a>
                     </div>
                 </div>
