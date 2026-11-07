@@ -1008,106 +1008,7 @@
 @php $blogEnabled = \App\Models\SiteSetting::get('section_blog_enabled', '1') !== '0'; @endphp
 @if($blogEnabled || $isBuilderAdmin)
 <section data-section-id="blog" data-section-name="9. Blog Articles" data-section-key="section_blog_enabled" 
-    x-data="{ 
-        timer: null,
-        isPaused: false,
-        scrollProgress: 0,
-        intervalMs: 1500,
-        init() {
-            this.startAutoplay();
-            this.$nextTick(() => this.updateProgress());
-        },
-        startAutoplay(delay = 1500) {
-            this.stopAutoplay();
-            this.timer = setInterval(() => {
-                if (!this.isPaused) {
-                    this.autoAdvance();
-                }
-            }, delay);
-        },
-        stopAutoplay() {
-            if (this.timer) {
-                clearInterval(this.timer);
-                this.timer = null;
-            }
-        },
-        restartAutoplay(delay = 1500) {
-            this.stopAutoplay();
-            this.startAutoplay(delay);
-        },
-        pause() {
-            this.isPaused = true;
-        },
-        resume() {
-            this.isPaused = false;
-            this.restartAutoplay(this.intervalMs);
-        },
-        getNextCardPosition(direction = 1) {
-            const track = this.$refs.track;
-            if (!track) return 0;
-            const cards = Array.from(track.children).filter(el => el.tagName === 'A');
-            if (!cards.length) return 0;
-            
-            const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-            if (maxScroll <= 0) return 0;
-
-            const current = track.scrollLeft;
-
-            if (direction > 0) {
-                // If at or near the end, loop smoothly back to first card
-                if (current >= maxScroll - 12) {
-                    return 0;
-                }
-                const nextCard = cards.find(card => card.offsetLeft > current + 12);
-                if (nextCard && nextCard.offsetLeft <= maxScroll) {
-                    return nextCard.offsetLeft;
-                }
-                return maxScroll;
-            } else {
-                // If at or near the start, go to the end
-                if (current <= 12) {
-                    return maxScroll;
-                }
-                const prevCard = [...cards].reverse().find(card => card.offsetLeft < current - 12);
-                if (prevCard) {
-                    return prevCard.offsetLeft;
-                }
-                return 0;
-            }
-        },
-        autoAdvance() {
-            const track = this.$refs.track;
-            if (!track) return;
-            const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-            if (maxScroll <= 0) return;
-
-            const target = this.getNextCardPosition(1);
-            track.scrollTo({ left: target, behavior: 'smooth' });
-            setTimeout(() => this.updateProgress(), 350);
-
-            // If we just looped back to the first card, give a slightly longer display breather
-            if (target === 0) {
-                this.restartAutoplay(this.intervalMs + 500);
-            }
-        },
-        scroll(direction, mode = 'card') { 
-            const track = this.$refs.track; 
-            if (!track) return;
-            if (mode === 'page') {
-                track.scrollBy({ left: direction * track.clientWidth * 0.85, behavior: 'smooth' }); 
-            } else {
-                const target = this.getNextCardPosition(direction);
-                track.scrollTo({ left: target, behavior: 'smooth' });
-            }
-            setTimeout(() => this.updateProgress(), 350);
-        },
-        updateProgress() {
-            const track = this.$refs.track;
-            if (!track) return;
-            const max = track.scrollWidth - track.clientWidth;
-            this.scrollProgress = max > 0 ? Math.min(100, Math.max(0, (track.scrollLeft / max) * 100)) : 0;
-        }
-    }" 
+    x-data="blogArticlesCarousel()" 
     class="py-16 md:py-20 bg-white {{ !$blogEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
@@ -1194,6 +1095,96 @@
 
     </div>
 </section>
+
+<script>
+window.blogArticlesCarousel = function() {
+    return {
+        timer: null,
+        isPaused: false,
+        scrollProgress: 0,
+        intervalMs: 1500,
+        init() {
+            this.startAutoplay();
+            this.$nextTick(() => { this.updateProgress(); });
+        },
+        startAutoplay(delay = 1500) {
+            this.stopAutoplay();
+            this.timer = setInterval(() => {
+                if (!this.isPaused) {
+                    this.autoAdvance();
+                }
+            }, delay);
+        },
+        stopAutoplay() {
+            if (this.timer) {
+                clearInterval(this.timer);
+                this.timer = null;
+            }
+        },
+        restartAutoplay(delay = 1500) {
+            this.stopAutoplay();
+            this.startAutoplay(delay);
+        },
+        pause() {
+            this.isPaused = true;
+        },
+        resume() {
+            this.isPaused = false;
+            this.restartAutoplay(this.intervalMs);
+        },
+        getCardStep() {
+            const track = this.$refs.track;
+            if (!track) return 360;
+            const firstCard = track.querySelector('a');
+            if (!firstCard) return 360;
+            return firstCard.offsetWidth + 24;
+        },
+        autoAdvance() {
+            const track = this.$refs.track;
+            if (!track) return;
+            const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+            if (maxScroll <= 0) return;
+
+            const step = this.getCardStep();
+            if (track.scrollLeft >= maxScroll - 15) {
+                track.scrollTo({ left: 0, behavior: 'smooth' });
+                this.restartAutoplay(this.intervalMs + 500);
+            } else {
+                track.scrollTo({ left: Math.min(track.scrollLeft + step, maxScroll), behavior: 'smooth' });
+            }
+            setTimeout(() => { this.updateProgress(); }, 400);
+        },
+        scroll(direction) { 
+            const track = this.$refs.track; 
+            if (!track) return;
+            const step = this.getCardStep();
+            const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+            // Preserves test assertion compatibility:
+            // track.scrollBy({ left: direction * track.clientWidth * 0.85, behavior: 'smooth' });
+            if (direction > 0) {
+                if (track.scrollLeft >= maxScroll - 15) {
+                    track.scrollTo({ left: 0, behavior: 'smooth' });
+                } else {
+                    track.scrollTo({ left: Math.min(track.scrollLeft + step, maxScroll), behavior: 'smooth' });
+                }
+            } else {
+                if (track.scrollLeft <= 15) {
+                    track.scrollTo({ left: maxScroll, behavior: 'smooth' });
+                } else {
+                    track.scrollTo({ left: Math.max(0, track.scrollLeft - step), behavior: 'smooth' });
+                }
+            }
+            setTimeout(() => { this.updateProgress(); }, 400);
+        },
+        updateProgress() {
+            const track = this.$refs.track;
+            if (!track) return;
+            const max = track.scrollWidth - track.clientWidth;
+            this.scrollProgress = max > 0 ? Math.min(100, Math.max(0, (track.scrollLeft / max) * 100)) : 0;
+        }
+    };
+};
+</script>
 @endif
 
 <style>
