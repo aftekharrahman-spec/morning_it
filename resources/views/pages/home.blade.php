@@ -1079,6 +1079,54 @@
 </section>
 @endif
 
+<style>
+@keyframes partnerScrollLeft {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+@keyframes partnerScrollRight {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
+}
+@keyframes partnerFloatA {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+}
+@keyframes partnerFloatB {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(5px); }
+}
+@keyframes partnerFloatC {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+}
+@keyframes partnerFloatD {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(6px); }
+}
+
+.partner-marquee-left {
+    display: flex;
+    width: max-content;
+    animation: partnerScrollLeft 28s linear infinite;
+    will-change: transform;
+}
+.partner-marquee-right {
+    display: flex;
+    width: max-content;
+    animation: partnerScrollRight 28s linear infinite;
+    will-change: transform;
+}
+.partner-marquee-container:hover .partner-marquee-left,
+.partner-marquee-container:hover .partner-marquee-right {
+    animation-play-state: paused;
+}
+.p-float-1 { animation: partnerFloatA 4.2s ease-in-out infinite; }
+.p-float-2 { animation: partnerFloatB 4.8s ease-in-out infinite 0.6s; }
+.p-float-3 { animation: partnerFloatC 5.2s ease-in-out infinite 1.2s; }
+.p-float-4 { animation: partnerFloatD 4.5s ease-in-out infinite 1.8s; }
+</style>
+
 <!-- 10. "Working With" / Corporate Partners & Global Marketplaces -->
 @php 
     $partnersEnabled = \App\Models\SiteSetting::get('section_partners_enabled', '1') !== '0'; 
@@ -1098,10 +1146,14 @@
             ['name' => 'YouTube', 'badge' => '', 'badge_color' => 'red', 'preset' => 'youtube', 'logo_url' => '', 'url' => 'https://www.youtube.com'],
         ];
     }
-    $partnerCount = count($partnersList);
+    $workRow1 = array_slice($partnersList, 0, 4);
+    $workRow2 = array_slice($partnersList, 4, 4);
+    if (empty($workRow2)) {
+        $workRow2 = $workRow1;
+    }
 @endphp
 @if($partnersEnabled || $isBuilderAdmin)
-<section data-section-id="partners" data-section-name="10. Partner Marketplaces" data-section-key="section_partners_enabled" class="py-14 md:py-18 bg-slate-50/70 border-t border-slate-200/80 {{ !$partnersEnabled ? 'cms-hidden' : '' }}" x-data="{ expanded: false }">
+<section data-section-id="partners" data-section-name="10. Partner Marketplaces" data-section-key="section_partners_enabled" class="py-14 md:py-20 bg-slate-50/70 border-t border-slate-200/80 {{ !$partnersEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
         <div class="space-y-2 max-w-2xl mx-auto">
             <h3 class="font-heading font-extrabold text-3xl sm:text-4xl text-slate-900" data-cms-text="partners_title">
@@ -1112,36 +1164,30 @@
             </p>
         </div>
 
-        <!-- 4 Logos Per Row Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-3.5 sm:gap-4 items-stretch max-w-6xl mx-auto">
-            @foreach($partnersList as $partner)
-                <div class="w-full"
-                     @if($loop->index >= 4)
-                         x-show="expanded"
-                         x-transition:enter="transition ease-out duration-300"
-                         x-transition:enter-start="opacity-0 transform -translate-y-2 scale-95"
-                         x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
-                         x-cloak
-                     @endif>
-                    @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $loop->index, 'gradientPrefix' => 'work'])
+        <!-- 2-Row Smooth Floating & Rotating Carousel Track (4 per row, 8 total) -->
+        <div class="space-y-4 sm:space-y-6 pt-2">
+            <!-- Row 1: 4 Cards Leftward Smooth Carousel -->
+            <div class="partner-marquee-container relative overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)]">
+                <div class="partner-marquee-left flex items-center gap-4 sm:gap-6">
+                    @foreach(array_merge($workRow1, $workRow1, $workRow1, $workRow1) as $idx => $partner)
+                    <div class="w-[240px] sm:w-[270px] md:w-[280px] shrink-0 p-float-{{ ($idx % 4) + 1 }}">
+                        @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx, 'gradientPrefix' => 'work1'])
+                    </div>
+                    @endforeach
                 </div>
-            @endforeach
-        </div>
+            </div>
 
-        @if($partnerCount > 4)
-        <div class="pt-2 flex justify-center">
-            <button type="button" 
-                    @click="expanded = !expanded"
-                    class="group inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white border border-slate-300 hover:border-pink-500 text-slate-700 hover:text-pink-600 font-bold text-xs shadow-xs hover:shadow-md transition-all cursor-pointer">
-                <span x-text="expanded ? 'সংক্ষেপ করুন (Show Less)' : 'আরও দেখুন (Load More)'"></span>
-                <svg class="w-3.5 h-3.5 transform transition-transform duration-200" 
-                     :class="expanded ? 'rotate-180 text-pink-600' : 'group-hover:translate-y-0.5'" 
-                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
-                </svg>
-            </button>
+            <!-- Row 2: 4 Cards Rightward Smooth Carousel -->
+            <div class="partner-marquee-container relative overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)]">
+                <div class="partner-marquee-right flex items-center gap-4 sm:gap-6">
+                    @foreach(array_merge($workRow2, $workRow2, $workRow2, $workRow2) as $idx => $partner)
+                    <div class="w-[240px] sm:w-[270px] md:w-[280px] shrink-0 p-float-{{ (($idx + 2) % 4) + 1 }}">
+                        @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx + 4, 'gradientPrefix' => 'work2'])
+                    </div>
+                    @endforeach
+                </div>
+            </div>
         </div>
-        @endif
     </div>
 </section>
 @endif
@@ -1165,10 +1211,14 @@
             ['name' => 'Behance', 'badge' => '', 'badge_color' => 'blue', 'preset' => 'behance', 'logo_url' => '', 'url' => 'https://www.behance.net'],
         ];
     }
-    $trainingCount = count($trainingPartnersList);
+    $trainRow1 = array_slice($trainingPartnersList, 0, 4);
+    $trainRow2 = array_slice($trainingPartnersList, 4, 4);
+    if (empty($trainRow2)) {
+        $trainRow2 = $trainRow1;
+    }
 @endphp
 @if($trainingPartnersEnabled || $isBuilderAdmin)
-<section data-section-id="training_partners" data-section-name="11. Training Marketplaces" data-section-key="section_training_partners_enabled" class="py-14 md:py-18 bg-white border-t border-slate-200/80 {{ !$trainingPartnersEnabled ? 'cms-hidden' : '' }}" x-data="{ expanded: false }">
+<section data-section-id="training_partners" data-section-name="11. Training Marketplaces" data-section-key="section_training_partners_enabled" class="py-14 md:py-20 bg-white border-t border-slate-200/80 {{ !$trainingPartnersEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
         <div class="space-y-2 max-w-2xl mx-auto">
             <h3 class="font-heading font-extrabold text-3xl sm:text-4xl text-slate-900" data-cms-text="training_partners_title">
@@ -1179,36 +1229,30 @@
             </p>
         </div>
 
-        <!-- 4 Logos Per Row Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-3.5 sm:gap-4 items-stretch max-w-6xl mx-auto">
-            @foreach($trainingPartnersList as $partner)
-                <div class="w-full"
-                     @if($loop->index >= 4)
-                         x-show="expanded"
-                         x-transition:enter="transition ease-out duration-300"
-                         x-transition:enter-start="opacity-0 transform -translate-y-2 scale-95"
-                         x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
-                         x-cloak
-                     @endif>
-                    @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $loop->index, 'gradientPrefix' => 'train'])
+        <!-- 2-Row Smooth Floating & Rotating Carousel Track (4 per row, 8 total) -->
+        <div class="space-y-4 sm:space-y-6 pt-2">
+            <!-- Row 1: 4 Cards Leftward Smooth Carousel -->
+            <div class="partner-marquee-container relative overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)]">
+                <div class="partner-marquee-left flex items-center gap-4 sm:gap-6">
+                    @foreach(array_merge($trainRow1, $trainRow1, $trainRow1, $trainRow1) as $idx => $partner)
+                    <div class="w-[240px] sm:w-[270px] md:w-[280px] shrink-0 p-float-{{ ($idx % 4) + 1 }}">
+                        @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx, 'gradientPrefix' => 'train1'])
+                    </div>
+                    @endforeach
                 </div>
-            @endforeach
-        </div>
+            </div>
 
-        @if($trainingCount > 4)
-        <div class="pt-2 flex justify-center">
-            <button type="button" 
-                    @click="expanded = !expanded"
-                    class="group inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-slate-50 hover:bg-white border border-slate-300 hover:border-indigo-500 text-slate-700 hover:text-indigo-600 font-bold text-xs shadow-xs hover:shadow-md transition-all cursor-pointer">
-                <span x-text="expanded ? 'সংক্ষেপ করুন (Show Less)' : 'আরও দেখুন (Load More)'"></span>
-                <svg class="w-3.5 h-3.5 transform transition-transform duration-200" 
-                     :class="expanded ? 'rotate-180 text-indigo-600' : 'group-hover:translate-y-0.5'" 
-                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
-                </svg>
-            </button>
+            <!-- Row 2: 4 Cards Rightward Smooth Carousel -->
+            <div class="partner-marquee-container relative overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)]">
+                <div class="partner-marquee-right flex items-center gap-4 sm:gap-6">
+                    @foreach(array_merge($trainRow2, $trainRow2, $trainRow2, $trainRow2) as $idx => $partner)
+                    <div class="w-[240px] sm:w-[270px] md:w-[280px] shrink-0 p-float-{{ (($idx + 2) % 4) + 1 }}">
+                        @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx + 4, 'gradientPrefix' => 'train2'])
+                    </div>
+                    @endforeach
+                </div>
+            </div>
         </div>
-        @endif
     </div>
 </section>
 @endif
