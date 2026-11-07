@@ -13,10 +13,6 @@
                     Home
                 </a>
 
-                <a href="{{ route('courses.index') }}" class="{{ request()->routeIs('courses.*') ? 'text-pink-600 font-bold' : 'hover:text-pink-600' }} transition-colors">
-                    Courses
-                </a>
-
                 <!-- Micro Job Panel (Requires Login -> Student Task Console) -->
                 <a href="{{ route('micro-job-panel') }}" class="{{ request()->routeIs('micro-job-panel') || request()->routeIs('student.tasks') || request()->routeIs('student.*') ? 'text-pink-600 font-bold' : 'hover:text-pink-600' }} transition-colors flex items-center gap-1.5" title="Student Micro-Job Console & Earning Portal">
                     <span>Micro Job Panel</span>
@@ -44,7 +40,7 @@
                 <!-- Interactive Search Button (Opens Search Bar Dropdown) -->
                 <button type="button" @click="searchOpen = !searchOpen; if(searchOpen) $nextTick(() => $refs.searchInput.focus())" 
                         class="w-10 h-10 rounded-full bg-slate-100 hover:bg-pink-50 hover:text-pink-600 text-slate-700 flex items-center justify-center transition-all shadow-sm" 
-                        title="Search Courses">
+                        title="Search">
                     <svg x-show="!searchOpen" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     <svg x-show="searchOpen" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
@@ -148,7 +144,6 @@
         </form>
 
         <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('home') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Home</a>
-        <a href="{{ route('courses.index') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('courses.*') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Courses</a>
         <a href="{{ route('micro-job-panel') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('micro-job-panel') || request()->routeIs('student.*') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Micro Job Panel</a>
         <a href="{{ route('seminars.index') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('seminars.*') || request()->routeIs('live-classes.*') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Seminars</a>
         <a href="{{ route('services') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('services') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Agency Services</a>
