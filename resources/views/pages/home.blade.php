@@ -370,45 +370,40 @@
                     class="group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-slate-950 shadow-xl shadow-slate-900/10"
                     aria-label="Agency services slideshow"
                     aria-roledescription="carousel">
-                    <div class="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[1.75/1] overflow-hidden"
+                    <div class="relative aspect-[4/3] overflow-hidden"
                          @touchstart="handleTouchStart($event)" @touchend="handleTouchEnd($event)">
                         <div class="flex h-full transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] will-change-transform" :style="`transform: translateX(-${active * 100}%);`">
                             @foreach($agencyServiceSlides as $index => $slide)
-                            <div class="relative h-full w-full shrink-0 overflow-hidden" role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} of {{ count($agencyServiceSlides) }}">
-                                <img src="{{ $slide['image'] }}" alt="{{ $slide['title'] }}" class="absolute inset-0 h-full w-full object-cover object-center transition duration-700 group-hover:scale-[1.02]" {{ $index === 0 ? 'fetchpriority=high' : 'loading=lazy' }}>
-                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-slate-950/5"></div>
-                                <div class="absolute left-5 top-5 sm:left-7 sm:top-7">
-                                    <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/45 px-3 py-1.5 text-[10px] font-extrabold text-white shadow-lg backdrop-blur-md">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>{{ $slide['category'] }}
-                                    </span>
+                            <a href="{{ $slide['url'] }}" 
+                               class="relative h-full w-full shrink-0 overflow-hidden block group/slide focus:outline-none" 
+                               role="group" 
+                               aria-roledescription="slide" 
+                               aria-label="{{ $index + 1 }} of {{ count($agencyServiceSlides) }}: {{ $slide['title'] }}"
+                               title="{{ $slide['title'] }}">
+                                <img src="{{ $slide['image'] }}" 
+                                     alt="{{ $slide['title'] }}" 
+                                     class="absolute inset-0 h-full w-full object-cover object-top transition duration-700 group-hover/slide:scale-[1.01]" 
+                                     {{ $index === 0 ? 'fetchpriority=high' : 'loading=lazy' }}>
+                                <div class="sr-only">
+                                    <h4>{{ $slide['title'] }}</h4>
+                                    <p>{{ $slide['tagline'] }}</p>
+                                    <span>{{ $slide['price'] }}</span>
+                                    <span>{{ $slide['category'] }}</span>
                                 </div>
-                                <div class="absolute inset-x-5 bottom-5 sm:inset-x-7 sm:bottom-7 text-white">
-                                    <div class="max-w-xl">
-                                        <p class="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-pink-200">Morning-IT Digital Agency</p>
-                                        <h4 class="font-heading text-xl font-black leading-tight sm:text-3xl">{{ $slide['title'] }}</h4>
-                                        <p class="mt-2 line-clamp-2 max-w-lg text-xs leading-relaxed text-slate-200 sm:text-sm">{{ $slide['tagline'] }}</p>
-                                        <div class="mt-4 flex flex-wrap items-center gap-3">
-                                            <a href="{{ $slide['url'] }}" class="inline-flex items-center gap-2 rounded-full bg-[#E11D74] px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-pink-950/30 transition hover:bg-[#C51162]">
-                                                এই সার্ভিসটি নিন <span aria-hidden="true">→</span>
-                                            </a>
-                                            <span class="rounded-full border border-white/20 bg-black/25 px-3 py-2 text-[11px] font-bold text-white backdrop-blur-sm">শুরু {{ $slide['price'] }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            </a>
                             @endforeach
                         </div>
 
                         @if(count($agencyServiceSlides) > 1)
-                        <button type="button" @click="prev()" aria-label="Previous service" class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/45 text-white shadow-lg backdrop-blur transition hover:bg-slate-950/75 sm:left-5">
+                        <button type="button" @click.stop="prev()" aria-label="Previous service" class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/60 hover:bg-[#E11D74] text-white shadow-lg backdrop-blur transition sm:left-5 z-20">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                         </button>
-                        <button type="button" @click="next()" aria-label="Next service" class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/45 text-white shadow-lg backdrop-blur transition hover:bg-slate-950/75 sm:right-5">
+                        <button type="button" @click.stop="next()" aria-label="Next service" class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/60 hover:bg-[#E11D74] text-white shadow-lg backdrop-blur transition sm:right-5 z-20">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                         </button>
-                        <div class="absolute bottom-3 right-5 flex items-center gap-1.5 sm:bottom-5 sm:right-7" aria-label="Choose a service slide">
+                        <div class="absolute bottom-3 right-5 flex items-center gap-1.5 sm:bottom-4 sm:right-6 z-20 bg-slate-950/50 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10" aria-label="Choose a service slide">
                             @foreach($agencyServiceSlides as $index => $slide)
-                            <button type="button" @click="active = {{ $index }}" :aria-current="active === {{ $index }} ? 'true' : 'false'" aria-label="Show {{ $slide['title'] }}" :class="active === {{ $index }} ? 'w-6 bg-white' : 'w-2 bg-white/55 hover:bg-white/80'" class="h-2 rounded-full transition-all duration-300"></button>
+                            <button type="button" @click.stop="active = {{ $index }}" :aria-current="active === {{ $index }} ? 'true' : 'false'" aria-label="Show {{ $slide['title'] }}" :class="active === {{ $index }} ? 'w-6 bg-[#E11D74]' : 'w-2 bg-white/60 hover:bg-white'" class="h-2 rounded-full transition-all duration-300"></button>
                             @endforeach
                         </div>
                         @endif
