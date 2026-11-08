@@ -45,4 +45,29 @@ class HomeBlogCarouselTest extends TestCase
             ])
             ->assertDontSee('Draft article not shown');
     }
+
+    public function test_home_partner_scrollers_render_bold_borderless_logos(): void
+    {
+        $response = $this->get(route('home'))->assertOk();
+
+        // Verify partner marquee tracks exist
+        $response->assertSee('partner-marquee-left', false)
+            ->assertSee('partner-marquee-right', false);
+
+        // Verify key bold brand logos are present
+        $response->assertSee('upwork', false)
+            ->assertSee('fiverr', false)
+            ->assertSee('freelancer', false)
+            ->assertSee('YouTube', false)
+            ->assertSee('Meta', false);
+
+        // Verify bold colorful styling is used
+        $response->assertSee('text-[#14A800]', false)
+            ->assertSee('text-[#1DBF73]', false)
+            ->assertSee('text-[#29B2FE]', false)
+            ->assertSee('text-[#FF0000]', false);
+
+        // Verify old white card box classes are NOT used on partner logo cards
+        $response->assertDontSee('rounded-2xl bg-white shadow-xs', false);
+    }
 }
