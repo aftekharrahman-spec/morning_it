@@ -1216,7 +1216,7 @@ window.blogArticlesCarousel = function() {
 .partner-marquee-left {
     display: flex;
     width: max-content;
-    animation: partnerScrollLeft 32s linear infinite;
+    animation: partnerScrollLeft 24s linear infinite;
     will-change: transform;
     backface-visibility: hidden;
     perspective: 1000px;
@@ -1224,7 +1224,7 @@ window.blogArticlesCarousel = function() {
 .partner-marquee-right {
     display: flex;
     width: max-content;
-    animation: partnerScrollRight 36s linear infinite;
+    animation: partnerScrollRight 26s linear infinite;
     will-change: transform;
     backface-visibility: hidden;
     perspective: 1000px;
