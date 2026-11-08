@@ -1189,50 +1189,54 @@ window.blogArticlesCarousel = function() {
 
 <style>
 @keyframes partnerScrollLeft {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
 }
 @keyframes partnerScrollRight {
-    0% { transform: translateX(-50%); }
-    100% { transform: translateX(0); }
+    0% { transform: translate3d(-50%, 0, 0); }
+    100% { transform: translate3d(0, 0, 0); }
 }
 @keyframes partnerFloatA {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-6px); }
+    0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
+    50% { transform: translate3d(0, -9px, 0) rotate(1.2deg); }
 }
 @keyframes partnerFloatB {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(5px); }
+    0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
+    50% { transform: translate3d(0, 8px, 0) rotate(-1.4deg); }
 }
 @keyframes partnerFloatC {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-4px); }
+    0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
+    50% { transform: translate3d(0, -8px, 0) rotate(0.9deg); }
 }
 @keyframes partnerFloatD {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(6px); }
+    0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
+    50% { transform: translate3d(0, 9px, 0) rotate(-1.1deg); }
 }
 
 .partner-marquee-left {
     display: flex;
     width: max-content;
-    animation: partnerScrollLeft 28s linear infinite;
+    animation: partnerScrollLeft 32s linear infinite;
     will-change: transform;
+    backface-visibility: hidden;
+    perspective: 1000px;
 }
 .partner-marquee-right {
     display: flex;
     width: max-content;
-    animation: partnerScrollRight 28s linear infinite;
+    animation: partnerScrollRight 36s linear infinite;
     will-change: transform;
+    backface-visibility: hidden;
+    perspective: 1000px;
 }
 .partner-marquee-container:hover .partner-marquee-left,
 .partner-marquee-container:hover .partner-marquee-right {
     animation-play-state: paused;
 }
-.p-float-1 { animation: partnerFloatA 4.2s ease-in-out infinite; }
-.p-float-2 { animation: partnerFloatB 4.8s ease-in-out infinite 0.6s; }
-.p-float-3 { animation: partnerFloatC 5.2s ease-in-out infinite 1.2s; }
-.p-float-4 { animation: partnerFloatD 4.5s ease-in-out infinite 1.8s; }
+.p-float-1 { animation: partnerFloatA 4.6s ease-in-out infinite; will-change: transform; }
+.p-float-2 { animation: partnerFloatB 5.2s ease-in-out infinite 0.7s; will-change: transform; }
+.p-float-3 { animation: partnerFloatC 5.8s ease-in-out infinite 1.3s; will-change: transform; }
+.p-float-4 { animation: partnerFloatD 5.0s ease-in-out infinite 1.9s; will-change: transform; }
 </style>
 
 <!-- 10. "Working With" / Corporate Partners & Global Marketplaces -->
@@ -1275,10 +1279,10 @@ window.blogArticlesCarousel = function() {
         <!-- 2-Row Smooth Floating & Rotating Carousel Track (4 per row, 8 total) -->
         <div class="space-y-6 sm:space-y-8 pt-2">
             <!-- Row 1: 4 Cards Leftward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)]">
-                <div class="partner-marquee-left flex items-center gap-6 sm:gap-8 md:gap-12">
+            <div class="partner-marquee-container relative overflow-hidden py-6 sm:py-8 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+                <div class="partner-marquee-left flex items-center gap-8 sm:gap-12 md:gap-16">
                     @foreach(array_merge($workRow1, $workRow1, $workRow1, $workRow1) as $idx => $partner)
-                    <div class="w-[240px] sm:w-[270px] md:w-[300px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
+                    <div class="w-[280px] sm:w-[320px] md:w-[360px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx, 'gradientPrefix' => 'work1'])
                     </div>
                     @endforeach
@@ -1286,10 +1290,10 @@ window.blogArticlesCarousel = function() {
             </div>
 
             <!-- Row 2: 4 Cards Rightward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)]">
-                <div class="partner-marquee-right flex items-center gap-6 sm:gap-8 md:gap-12">
+            <div class="partner-marquee-container relative overflow-hidden py-6 sm:py-8 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+                <div class="partner-marquee-right flex items-center gap-8 sm:gap-12 md:gap-16">
                     @foreach(array_merge($workRow2, $workRow2, $workRow2, $workRow2) as $idx => $partner)
-                    <div class="w-[240px] sm:w-[270px] md:w-[300px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
+                    <div class="w-[280px] sm:w-[320px] md:w-[360px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx + 4, 'gradientPrefix' => 'work2'])
                     </div>
                     @endforeach
@@ -1340,10 +1344,10 @@ window.blogArticlesCarousel = function() {
         <!-- 2-Row Smooth Floating & Rotating Carousel Track (4 per row, 8 total) -->
         <div class="space-y-6 sm:space-y-8 pt-2">
             <!-- Row 1: 4 Cards Leftward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)]">
-                <div class="partner-marquee-left flex items-center gap-6 sm:gap-8 md:gap-12">
+            <div class="partner-marquee-container relative overflow-hidden py-6 sm:py-8 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+                <div class="partner-marquee-left flex items-center gap-8 sm:gap-12 md:gap-16">
                     @foreach(array_merge($trainRow1, $trainRow1, $trainRow1, $trainRow1) as $idx => $partner)
-                    <div class="w-[240px] sm:w-[270px] md:w-[300px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
+                    <div class="w-[280px] sm:w-[320px] md:w-[360px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx, 'gradientPrefix' => 'train1'])
                     </div>
                     @endforeach
@@ -1351,10 +1355,10 @@ window.blogArticlesCarousel = function() {
             </div>
 
             <!-- Row 2: 4 Cards Rightward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)]">
-                <div class="partner-marquee-right flex items-center gap-6 sm:gap-8 md:gap-12">
+            <div class="partner-marquee-container relative overflow-hidden py-6 sm:py-8 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+                <div class="partner-marquee-right flex items-center gap-8 sm:gap-12 md:gap-16">
                     @foreach(array_merge($trainRow2, $trainRow2, $trainRow2, $trainRow2) as $idx => $partner)
-                    <div class="w-[240px] sm:w-[270px] md:w-[300px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
+                    <div class="w-[280px] sm:w-[320px] md:w-[360px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx + 4, 'gradientPrefix' => 'train2'])
                     </div>
                     @endforeach
