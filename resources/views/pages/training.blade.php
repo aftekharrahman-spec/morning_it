@@ -10,6 +10,9 @@
     $heroSubtitle = \App\Models\SiteSetting::get('training_hero_subtitle', 'চাঁপাইনবাবগঞ্জ সদর ল্যাবে অফলাইন সরাসরি ক্লাস অথবা ঘরে বসে দেশসেরা লাইভ অনলাইন ট্রেনিং। রিয়েল ক্লায়েন্ট প্রজেক্ট ও ১০০% প্র্যাকটিক্যাল মেন্টরশিপের মাধ্যমে গড়ে তুলুন আপনার আন্তর্জাতিক ফ্রিল্যান্সিং ভবিষ্যৎ।');
     
     $heroBanner = \App\Models\SiteSetting::get('training_hero_banner', '/images/bangladeshi-tech-lab.jpg');
+    if (empty($heroBanner) || ($heroBanner === '/images/bangladeshi-tech-lab.jpg' && !file_exists(public_path('images/bangladeshi-tech-lab.jpg')))) {
+        $heroBanner = '/images/tech-lab.jpg';
+    }
     $heroBannerSrc = (str_starts_with($heroBanner, 'http://') || str_starts_with($heroBanner, 'https://')) ? $heroBanner : asset(ltrim($heroBanner, '/'));
 
     $heroCta1Text = \App\Models\SiteSetting::get('training_hero_cta_1_text', 'ফ্ল্যাগশিপ মাস্টারকোর্স দেখুন ↓');
@@ -159,7 +162,7 @@
                         <div class="absolute -inset-1.5 bg-gradient-to-tr from-pink-500 via-rose-500 to-indigo-600 rounded-3xl blur-lg opacity-30 group-hover:opacity-60 transition duration-1000"></div>
 
                         <div class="relative bg-white rounded-3xl overflow-hidden shadow-2xl border-2 border-white/80">
-                            <img src="{{ $heroBannerSrc }}" alt="Morning-IT Training Lab & Students" class="w-full h-80 sm:h-96 object-cover transform hover:scale-102 transition duration-500">
+                            <img src="{{ $heroBannerSrc }}" alt="Morning-IT Training Lab & Students" class="w-full h-80 sm:h-96 object-cover transform hover:scale-102 transition duration-500" onerror="this.onerror=null; this.src='{{ asset('images/tech-lab.jpg') }}';">
 
                             <!-- Floating Bottom Glass Overlay -->
                             <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/90 via-slate-900/60 to-transparent p-6 text-white">
@@ -314,7 +317,7 @@
                     <!-- Right: Visual Showcase & Lab Video/Card -->
                     <div class="lg:col-span-5">
                         <div class="relative bg-slate-800/80 rounded-3xl p-4 border border-white/10 shadow-2xl overflow-hidden group">
-                            <img src="{{ $spotlightSrc }}" alt="{{ $flagshipCourse->title }}" class="w-full h-72 sm:h-80 object-cover rounded-2xl group-hover:scale-102 transition duration-500">
+                            <img src="{{ $spotlightSrc }}" alt="{{ $flagshipCourse->title }}" class="w-full h-72 sm:h-80 object-cover rounded-2xl group-hover:scale-102 transition duration-500" onerror="this.onerror=null; this.src='{{ asset('images/course-graphic-design-3d.jpg') }}';">
 
                             <!-- Corner Badge -->
                             <div class="absolute top-7 left-7 px-3 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md text-[11px] font-black text-amber-400 border border-amber-400/30 flex items-center gap-1.5">
@@ -516,7 +519,7 @@
                         <div>
                             <!-- Thumbnail & Badges -->
                             <div class="relative overflow-hidden bg-slate-100">
-                                <img src="{{ $crs->thumbnail_url }}" alt="{{ $crs->title }}" class="w-full h-48 object-cover group-hover:scale-105 transition duration-500">
+                                <img src="{{ $crs->thumbnail_url }}" alt="{{ $crs->title }}" class="w-full h-48 object-cover group-hover:scale-105 transition duration-500" onerror="this.onerror=null; this.src='{{ asset('images/course-basic-computer.jpg') }}';">
                                 
                                 <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
                                     @if($crs->badge)
@@ -596,7 +599,7 @@
                     <!-- Left: Real Lab Image -->
                     <div class="lg:col-span-5 relative">
                         <div class="relative rounded-3xl overflow-hidden shadow-xl border-2 border-slate-100 group">
-                            <img src="{{ $labSrc }}" alt="Morning-IT Lab in Chapainawabganj" class="w-full h-80 sm:h-96 object-cover group-hover:scale-102 transition duration-500">
+                            <img src="{{ $labSrc }}" alt="Morning-IT Lab in Chapainawabganj" class="w-full h-80 sm:h-96 object-cover group-hover:scale-102 transition duration-500" onerror="this.onerror=null; this.src='{{ asset('images/offline-class.jpg') }}';">
                             
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent flex items-end p-6">
                                 <div class="text-white">
