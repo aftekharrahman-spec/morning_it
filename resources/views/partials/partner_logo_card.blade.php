@@ -24,7 +24,7 @@
 @endphp
 
 <a href="{{ $pUrl }}" target="_blank" rel="noopener noreferrer" 
-   class="inline-flex items-center justify-center px-4 py-2 group transition-all duration-300 ease-out transform hover:scale-115 active:scale-95 select-none text-center cursor-pointer">
+   class="inline-flex items-center justify-center px-4 py-2 group transition-all duration-300 ease-out transform hover:scale-120 hover:-translate-y-2 active:scale-95 select-none text-center cursor-pointer logo-air-flutter">
 
     {{-- 1. Direct Image Logo --}}
     @if(!empty($pLogoUrl) && $pPreset === 'custom')

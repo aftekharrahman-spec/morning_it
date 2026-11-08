@@ -33,7 +33,7 @@
     $spotlightHeadline = \App\Models\SiteSetting::get('training_spotlight_headline', 'কমপ্লিট ১ বছর মেয়াদী ক্যারিয়ার ডেভেলপমেন্ট প্রোগ্রাম (৳ ২১,০০০)');
     $spotlightPitch = \App\Models\SiteSetting::get('training_spotlight_pitch', 'ডিজাইন, ডিজিটাল মার্কেটিং, ভিডিও এডিটিং, অডিও প্রোডাকশন, স্পোকেন ইংলিশ ও মার্কেটপ্লেস মাস্টারি — একটি কোর্সেই সবগুলো প্রয়োজনীয় ফ্রিল্যান্সিং স্কিল এবং মর্নিং-আইটি এজেন্সির লাইভ প্রজেক্টে পেইড ইন্টার্নশিপ।');
     
-    $spotlightImg = \App\Models\SiteSetting::get('training_spotlight_image', '/images/course-graphic-design-3d.jpg');
+    $spotlightImg = \App\Models\SiteSetting::get('training_spotlight_image', '/images/training-flagship-showcase.jpg');
     $spotlightSrc = (str_starts_with($spotlightImg, 'http://') || str_starts_with($spotlightImg, 'https://')) ? $spotlightImg : asset(ltrim($spotlightImg, '/'));
 
     $spotlightPerks = json_decode(\App\Models\SiteSetting::get('training_spotlight_perks', '[]'), true) ?: [
@@ -316,13 +316,26 @@
 
                     <!-- Right: Visual Showcase & Lab Video/Card -->
                     <div class="lg:col-span-5">
-                        <div class="relative bg-slate-800/80 rounded-3xl p-4 border border-white/10 shadow-2xl overflow-hidden group">
-                            <img src="{{ $spotlightSrc }}" alt="{{ $flagshipCourse->title }}" class="w-full h-72 sm:h-80 object-cover rounded-2xl group-hover:scale-102 transition duration-500" onerror="this.onerror=null; this.src='{{ asset('images/course-graphic-design-3d.jpg') }}';">
+                        <div class="relative bg-slate-800/80 rounded-3xl p-4 sm:p-5 border border-white/10 shadow-2xl overflow-hidden group">
+                            
+                            <!-- Top Card Status -->
+                            <div class="mb-3.5 px-0.5 flex items-center justify-between">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-400/10 text-amber-400 border border-amber-400/25 text-xs font-black">
+                                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                    <span>১ বছর কমপ্লিট গাইডলাইন</span>
+                                </span>
+                                <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    <span>ভর্তি চলছে • সীমিত আসন</span>
+                                </span>
+                            </div>
 
-                            <!-- Corner Badge -->
-                            <div class="absolute top-7 left-7 px-3 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md text-[11px] font-black text-amber-400 border border-amber-400/30 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                                <span>১ বছর কমপ্লিট গাইডলাইন</span>
+                            <!-- Showcase Image Container (Zero crop, full rectangular display) -->
+                            <div class="relative overflow-hidden rounded-2xl border border-white/15 bg-slate-950/60 shadow-xl">
+                                <img src="{{ $spotlightSrc }}" 
+                                     alt="{{ $flagshipCourse->title }}" 
+                                     class="w-full h-auto block rounded-2xl transform group-hover:scale-[1.02] transition-transform duration-500 select-none" 
+                                     onerror="this.onerror=null; this.src='{{ asset('images/training-flagship-showcase.jpg') }}';">
                             </div>
 
                             <!-- Bottom Card Info -->
@@ -332,8 +345,8 @@
                                     <span class="text-[11px] text-slate-400">মর্নিং-আইটি সিনিয়র মেন্টর বোর্ড</span>
                                 </div>
                                 <div class="text-right">
-                                    <span class="block font-bold text-emerald-400">ভর্তি চলছে</span>
-                                    <span class="text-[11px] text-slate-400">সীমিত আসন</span>
+                                    <span class="block font-bold text-emerald-400">প্র্যাকটিক্যাল ট্রেনিং</span>
+                                    <span class="text-[11px] text-slate-400">লাইভ ল্যাব + সাপোর্ট</span>
                                 </div>
                             </div>
                         </div>

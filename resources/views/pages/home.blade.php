@@ -1196,21 +1196,72 @@ window.blogArticlesCarousel = function() {
     0% { transform: translate3d(-50%, 0, 0); }
     100% { transform: translate3d(0, 0, 0); }
 }
-@keyframes partnerFloatA {
-    0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
-    50% { transform: translate3d(0, -9px, 0) rotate(1.2deg); }
+
+/* Aerodynamic Wind Float Trajectories (হাওয়ায় উড়ার সুন্দর মসৃণ অ্যানিমেশন) */
+@keyframes windDriftA {
+    0%, 100% {
+        transform: translate3d(0, 0px, 0) rotate(0deg) scale(1);
+    }
+    25% {
+        transform: translate3d(6px, -14px, 0) rotate(2.4deg) scale(1.03);
+    }
+    50% {
+        transform: translate3d(-4px, 6px, 0) rotate(-1.8deg) scale(0.97);
+    }
+    75% {
+        transform: translate3d(3px, -8px, 0) rotate(1.2deg) scale(1.02);
+    }
 }
-@keyframes partnerFloatB {
-    0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
-    50% { transform: translate3d(0, 8px, 0) rotate(-1.4deg); }
+
+@keyframes windDriftB {
+    0%, 100% {
+        transform: translate3d(0, 0px, 0) rotate(0deg) scale(1);
+    }
+    25% {
+        transform: translate3d(-5px, 12px, 0) rotate(-2.6deg) scale(0.97);
+    }
+    50% {
+        transform: translate3d(7px, -13px, 0) rotate(2.2deg) scale(1.04);
+    }
+    75% {
+        transform: translate3d(-3px, 7px, 0) rotate(-1.2deg) scale(0.98);
+    }
 }
-@keyframes partnerFloatC {
-    0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
-    50% { transform: translate3d(0, -8px, 0) rotate(0.9deg); }
+
+@keyframes windDriftC {
+    0%, 100% {
+        transform: translate3d(0, 0px, 0) rotate(0deg) scale(1);
+    }
+    25% {
+        transform: translate3d(5px, -16px, 0) rotate(-2.2deg) scale(1.04);
+    }
+    50% {
+        transform: translate3d(-6px, 10px, 0) rotate(2.8deg) scale(0.96);
+    }
+    75% {
+        transform: translate3d(4px, -7px, 0) rotate(-1deg) scale(1.02);
+    }
 }
-@keyframes partnerFloatD {
-    0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
-    50% { transform: translate3d(0, 9px, 0) rotate(-1.1deg); }
+
+@keyframes windDriftD {
+    0%, 100% {
+        transform: translate3d(0, 0px, 0) rotate(0deg) scale(1);
+    }
+    25% {
+        transform: translate3d(-6px, 14px, 0) rotate(2.5deg) scale(0.97);
+    }
+    50% {
+        transform: translate3d(5px, -14px, 0) rotate(-2.2deg) scale(1.03);
+    }
+    75% {
+        transform: translate3d(-3px, 5px, 0) rotate(1.5deg) scale(0.98);
+    }
+}
+
+/* Subtle continuous air-breeze flutter for logo glyphs */
+@keyframes airFlutter {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -4px, 0); }
 }
 
 .partner-marquee-left {
@@ -1233,10 +1284,11 @@ window.blogArticlesCarousel = function() {
 .partner-marquee-container:hover .partner-marquee-right {
     animation-play-state: paused;
 }
-.p-float-1 { animation: partnerFloatA 4.6s ease-in-out infinite; will-change: transform; }
-.p-float-2 { animation: partnerFloatB 5.2s ease-in-out infinite 0.7s; will-change: transform; }
-.p-float-3 { animation: partnerFloatC 5.8s ease-in-out infinite 1.3s; will-change: transform; }
-.p-float-4 { animation: partnerFloatD 5.0s ease-in-out infinite 1.9s; will-change: transform; }
+.p-float-1 { animation: windDriftA 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; will-change: transform; }
+.p-float-2 { animation: windDriftB 5.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite 0.8s; will-change: transform; }
+.p-float-3 { animation: windDriftC 6.0s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite 1.5s; will-change: transform; }
+.p-float-4 { animation: windDriftD 5.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite 2.2s; will-change: transform; }
+.logo-air-flutter { animation: airFlutter 3.4s ease-in-out infinite; }
 </style>
 
 <!-- 10. "Working With" / Corporate Partners & Global Marketplaces -->
@@ -1265,8 +1317,14 @@ window.blogArticlesCarousel = function() {
     }
 @endphp
 @if($partnersEnabled || $isBuilderAdmin)
-<section data-section-id="partners" data-section-name="10. Partner Marketplaces" data-section-key="section_partners_enabled" class="py-14 md:py-20 bg-slate-50/70 border-t border-slate-200/80 {{ !$partnersEnabled ? 'cms-hidden' : '' }}">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+<section data-section-id="partners" data-section-name="10. Partner Marketplaces" data-section-key="section_partners_enabled" class="relative py-16 md:py-24 bg-slate-50/70 border-t border-slate-200/80 overflow-hidden {{ !$partnersEnabled ? 'cms-hidden' : '' }}">
+    <!-- Atmospheric Ambient Wind Flow Glow -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden select-none">
+        <div class="absolute -top-32 left-1/4 w-[500px] h-[500px] bg-gradient-to-tr from-emerald-400/10 via-cyan-400/10 to-indigo-500/10 rounded-full blur-3xl animate-pulse" style="animation-duration: 8s;"></div>
+        <div class="absolute -bottom-32 right-1/4 w-[500px] h-[500px] bg-gradient-to-tr from-blue-400/10 via-purple-400/10 to-pink-500/10 rounded-full blur-3xl animate-pulse" style="animation-duration: 10s; animation-delay: 2s;"></div>
+    </div>
+
+    <div class="relative max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
         <div class="space-y-2 max-w-2xl mx-auto">
             <h3 class="font-heading font-extrabold text-3xl sm:text-4xl text-slate-900" data-cms-text="partners_title">
                 {{ $partnersTitle }}
@@ -1277,9 +1335,9 @@ window.blogArticlesCarousel = function() {
         </div>
 
         <!-- 2-Row Smooth Floating & Rotating Carousel Track (4 per row, 8 total) -->
-        <div class="space-y-6 sm:space-y-8 pt-2">
+        <div class="space-y-8 sm:space-y-10 pt-2">
             <!-- Row 1: 4 Cards Leftward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-6 sm:py-8 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-10 md:py-12 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
                 <div class="partner-marquee-left flex items-center gap-8 sm:gap-12 md:gap-16">
                     @foreach(array_merge($workRow1, $workRow1, $workRow1, $workRow1) as $idx => $partner)
                     <div class="w-[280px] sm:w-[320px] md:w-[360px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
@@ -1290,7 +1348,7 @@ window.blogArticlesCarousel = function() {
             </div>
 
             <!-- Row 2: 4 Cards Rightward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-6 sm:py-8 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-10 md:py-12 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
                 <div class="partner-marquee-right flex items-center gap-8 sm:gap-12 md:gap-16">
                     @foreach(array_merge($workRow2, $workRow2, $workRow2, $workRow2) as $idx => $partner)
                     <div class="w-[280px] sm:w-[320px] md:w-[360px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
@@ -1330,8 +1388,14 @@ window.blogArticlesCarousel = function() {
     }
 @endphp
 @if($trainingPartnersEnabled || $isBuilderAdmin)
-<section data-section-id="training_partners" data-section-name="11. Training Marketplaces" data-section-key="section_training_partners_enabled" class="py-14 md:py-20 bg-white border-t border-slate-200/80 {{ !$trainingPartnersEnabled ? 'cms-hidden' : '' }}">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+<section data-section-id="training_partners" data-section-name="11. Training Marketplaces" data-section-key="section_training_partners_enabled" class="relative py-16 md:py-24 bg-white border-t border-slate-200/80 overflow-hidden {{ !$trainingPartnersEnabled ? 'cms-hidden' : '' }}">
+    <!-- Atmospheric Ambient Wind Flow Glow -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden select-none">
+        <div class="absolute -top-32 right-1/4 w-[500px] h-[500px] bg-gradient-to-tr from-pink-400/10 via-rose-400/10 to-amber-500/10 rounded-full blur-3xl animate-pulse" style="animation-duration: 9s;"></div>
+        <div class="absolute -bottom-32 left-1/4 w-[500px] h-[500px] bg-gradient-to-tr from-cyan-400/10 via-indigo-400/10 to-emerald-500/10 rounded-full blur-3xl animate-pulse" style="animation-duration: 11s; animation-delay: 2s;"></div>
+    </div>
+
+    <div class="relative max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
         <div class="space-y-2 max-w-2xl mx-auto">
             <h3 class="font-heading font-extrabold text-3xl sm:text-4xl text-slate-900" data-cms-text="training_partners_title">
                 {{ $trainingPartnersTitle }}
@@ -1342,9 +1406,9 @@ window.blogArticlesCarousel = function() {
         </div>
 
         <!-- 2-Row Smooth Floating & Rotating Carousel Track (4 per row, 8 total) -->
-        <div class="space-y-6 sm:space-y-8 pt-2">
+        <div class="space-y-8 sm:space-y-10 pt-2">
             <!-- Row 1: 4 Cards Leftward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-6 sm:py-8 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-10 md:py-12 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
                 <div class="partner-marquee-left flex items-center gap-8 sm:gap-12 md:gap-16">
                     @foreach(array_merge($trainRow1, $trainRow1, $trainRow1, $trainRow1) as $idx => $partner)
                     <div class="w-[280px] sm:w-[320px] md:w-[360px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
@@ -1355,7 +1419,7 @@ window.blogArticlesCarousel = function() {
             </div>
 
             <!-- Row 2: 4 Cards Rightward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-6 sm:py-8 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-10 md:py-12 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
                 <div class="partner-marquee-right flex items-center gap-8 sm:gap-12 md:gap-16">
                     @foreach(array_merge($trainRow2, $trainRow2, $trainRow2, $trainRow2) as $idx => $partner)
                     <div class="w-[280px] sm:w-[320px] md:w-[360px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
