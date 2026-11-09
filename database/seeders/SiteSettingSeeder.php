@@ -177,6 +177,8 @@ class SiteSettingSeeder extends Seeder
                     'url' => 'https://www.meta.com'
                 ],
             ], JSON_UNESCAPED_UNICODE),
+            'training_hero_title' => 'শুধু কোর্স নয়, প্র্যাকটিক্যাল ল্যাব, লাইভ প্রজেক্ট ও রিয়েল ক্যারিয়ার ট্রেইনিং',
+            'training_hero_banner' => '/images/morning-it-training-lab-banner.jpg',
             'training_spotlight_image' => '/images/graphic-design-brand-identity-training.jpg',
             'training_partners_title' => 'Training With',
             'training_partners_subtitle' => 'Master international freelancing marketplaces & tech skills through hands-on practical training',

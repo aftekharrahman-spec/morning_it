@@ -6,11 +6,12 @@
 @section('content')
 @php
     $heroBadge = \App\Models\SiteSetting::get('training_hero_badge', '🎯 প্রাতিষ্ঠানিক ফ্রিল্যান্সিং ও আইটি ক্যারিয়ার ট্রেনিং ২০২৬-২৭');
-    $heroTitle = \App\Models\SiteSetting::get('training_hero_title', 'শুধু কোর্স নয় — প্র্যাকটিক্যাল ল্যাব, লাইভ প্রজেক্ট ও রিয়েল ক্যারিয়ার ট্রেইনিং');
+    $heroTitle = \App\Models\SiteSetting::get('training_hero_title', 'শুধু কোর্স নয়, প্র্যাকটিক্যাল ল্যাব, লাইভ প্রজেক্ট ও রিয়েল ক্যারিয়ার ট্রেইনিং');
+    $heroTitleClean = str_replace([' — ', ' - '], ', ', $heroTitle);
     $heroSubtitle = \App\Models\SiteSetting::get('training_hero_subtitle', 'চাঁপাইনবাবগঞ্জ সদর ল্যাবে অফলাইন সরাসরি ক্লাস অথবা ঘরে বসে দেশসেরা লাইভ অনলাইন ট্রেনিং। রিয়েল ক্লায়েন্ট প্রজেক্ট ও ১০০% প্র্যাকটিক্যাল মেন্টরশিপের মাধ্যমে গড়ে তুলুন আপনার আন্তর্জাতিক ফ্রিল্যান্সিং ভবিষ্যৎ।');
     
-    $heroBanner = \App\Models\SiteSetting::get('training_hero_banner', '/images/bangladeshi-tech-lab.jpg');
-    if (empty($heroBanner) || ($heroBanner === '/images/bangladeshi-tech-lab.jpg' && !file_exists(public_path('images/bangladeshi-tech-lab.jpg')))) {
+    $heroBanner = \App\Models\SiteSetting::get('training_hero_banner', '/images/morning-it-training-lab-banner.jpg');
+    if (empty($heroBanner) || ($heroBanner === '/images/morning-it-training-lab-banner.jpg' && !file_exists(public_path('images/morning-it-training-lab-banner.jpg')))) {
         $heroBanner = '/images/tech-lab.jpg';
     }
     $heroBannerSrc = (str_starts_with($heroBanner, 'http://') || str_starts_with($heroBanner, 'https://')) ? $heroBanner : asset(ltrim($heroBanner, '/'));
@@ -115,7 +116,7 @@
 
                     <!-- Main H1 Title -->
                     <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-[46px] font-black text-slate-900 tracking-tight leading-[1.2] font-heading">
-                        {{ $heroTitle }}
+                        {{ $heroTitleClean }}
                     </h1>
 
                     <!-- Subtitle -->
@@ -155,54 +156,18 @@
                     </div>
                 </div>
 
-                <!-- Right: Visual Hero Media Showcase -->
-                <div class="lg:col-span-5 relative">
-                    <div class="relative mx-auto max-w-lg lg:max-w-none">
-                        <!-- Decorative Backdrop Ring -->
-                        <div class="absolute -inset-1.5 bg-gradient-to-tr from-pink-500 via-rose-500 to-indigo-600 rounded-3xl blur-lg opacity-30 group-hover:opacity-60 transition duration-1000"></div>
+                <!-- Right: Visual Hero Media Showcase (Clean, Minimalist & Uncropped) -->
+                <div class="lg:col-span-5 relative flex items-center justify-center">
+                    <div class="relative w-full max-w-lg lg:max-w-none group">
+                        <!-- Subtle Ambient Glow -->
+                        <div class="absolute -inset-1.5 bg-gradient-to-tr from-pink-500/20 via-rose-500/15 to-indigo-500/20 rounded-3xl blur-xl opacity-50 group-hover:opacity-80 transition duration-700 pointer-events-none"></div>
 
-                        <div class="relative bg-white rounded-3xl overflow-hidden shadow-2xl border-2 border-white/80">
-                            <img src="{{ $heroBannerSrc }}" alt="Morning-IT Training Lab & Students" class="w-full h-80 sm:h-96 object-cover transform hover:scale-102 transition duration-500" onerror="this.onerror=null; this.src='{{ asset('images/tech-lab.jpg') }}';">
-
-                            <!-- Floating Bottom Glass Overlay -->
-                            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/90 via-slate-900/60 to-transparent p-6 text-white">
-                                <div class="flex items-center justify-between gap-3">
-                                    <div>
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-pink-500 text-white uppercase tracking-wider">
-                                            LIVE LAB ENVIRONMENT
-                                        </span>
-                                        <h3 class="text-base font-black mt-1 font-heading text-white">মর্নিং-আইটি সদর ক্যাম্পাস ও ডিজিটাল ল্যাব</h3>
-                                        <p class="text-xs text-slate-300">হ্যান্ডস-অন প্র্যাকটিস ও ১০০% সরাসরি গাইডলাইন</p>
-                                    </div>
-                                    <div class="shrink-0 text-right">
-                                        <div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 text-pink-400">
-                                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Floating Stat Badge 1 (Top Left) -->
-                        <div class="absolute -top-4 -left-4 sm:-top-6 sm:-left-6 bg-white/95 backdrop-blur-md p-3.5 rounded-2xl shadow-xl border border-slate-100 flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-500/25">
-                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                            </div>
-                            <div>
-                                <span class="text-xs font-black text-slate-800 block">৪.৯ ★ রেটিং</span>
-                                <span class="text-[10px] font-bold text-slate-500">২,৪০০+ রিভিউ</span>
-                            </div>
-                        </div>
-
-                        <!-- Floating Stat Badge 2 (Bottom Right) -->
-                        <div class="absolute -bottom-4 -right-4 sm:-bottom-6 sm:-right-6 bg-white/95 backdrop-blur-md p-3.5 rounded-2xl shadow-xl border border-slate-100 flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/25">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            </div>
-                            <div>
-                                <span class="text-xs font-black text-slate-800 block">ইন্টার্নশিপ সুবিধা</span>
-                                <span class="text-[10px] font-bold text-slate-500">মর্নিং-আইটি এজেন্সিতে</span>
-                            </div>
+                        <!-- Clean Frame with Natural Aspect Ratio (Zero Crop, No Clutter) -->
+                        <div class="relative bg-white rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-200/80 group-hover:border-pink-300 transition-all duration-500">
+                            <img src="{{ $heroBannerSrc }}" 
+                                 alt="Morning-IT Training Lab & Students" 
+                                 class="w-full h-auto block rounded-3xl select-none transform group-hover:scale-[1.015] transition-transform duration-700 ease-out" 
+                                 onerror="this.onerror=null; this.src='{{ asset('images/morning-it-training-lab-banner.jpg') }}';">
                         </div>
                     </div>
                 </div>

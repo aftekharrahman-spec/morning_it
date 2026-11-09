@@ -59,5 +59,34 @@ class TrainingFlagshipSpotlightTest extends TestCase
             '/images/graphic-design-brand-identity-training.jpg',
             SiteSetting::get('training_spotlight_image')
         );
+        $this->assertEquals(
+            '/images/morning-it-training-lab-banner.jpg',
+            SiteSetting::get('training_hero_banner')
+        );
+        $this->assertEquals(
+            'শুধু কোর্স নয়, প্র্যাকটিক্যাল ল্যাব, লাইভ প্রজেক্ট ও রিয়েল ক্যারিয়ার ট্রেইনিং',
+            SiteSetting::get('training_hero_title')
+        );
+    }
+
+    public function test_training_hero_title_removes_dash_and_banner_hides_sticky_notes(): void
+    {
+        SiteSetting::set('training_hero_title', 'শুধু কোর্স নয় — প্র্যাকটিক্যাল ল্যাব, লাইভ প্রজেক্ট ও রিয়েল ক্যারিয়ার ট্রেইনিং');
+        SiteSetting::set('training_hero_banner', '/images/morning-it-training-lab-banner.jpg');
+
+        $response = $this->get(route('training'));
+
+        $response->assertOk();
+        // Dash must not be present in headline
+        $response->assertDontSee('শুধু কোর্স নয় —', false);
+        $response->assertSee('শুধু কোর্স নয়, প্র্যাকটিক্যাল ল্যাব, লাইভ প্রজেক্ট ও রিয়েল ক্যারিয়ার ট্রেইনিং', false);
+
+        // Banner image must be present
+        $response->assertSee('/images/morning-it-training-lab-banner.jpg');
+
+        // Sticky notes must not be present
+        $response->assertDontSee('৪.৯ ★ রেটিং', false);
+        $response->assertDontSee('২,৪০০+ রিভিউ', false);
+        $response->assertDontSee('LIVE LAB ENVIRONMENT', false);
     }
 }

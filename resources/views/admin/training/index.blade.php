@@ -91,7 +91,7 @@
 
                     <div class="space-y-1.5 md:col-span-2">
                         <label class="block text-xs font-bold text-slate-700">প্রধান শিরোনাম (Hero Main Title)</label>
-                        <textarea name="training_hero_title" rows="2" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs font-bold focus:border-pink-500 focus:outline-none">{{ $settings['training_hero_title'] ?? 'শুধু কোর্স নয় — প্র্যাকটিক্যাল ল্যাব, লাইভ প্রজেক্ট ও রিয়েল ক্যারিয়ার ট্রেইনিং' }}</textarea>
+                        <textarea name="training_hero_title" rows="2" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs font-bold focus:border-pink-500 focus:outline-none">{{ $settings['training_hero_title'] ?? 'শুধু কোর্স নয়, প্র্যাকটিক্যাল ল্যাব, লাইভ প্রজেক্ট ও রিয়েল ক্যারিয়ার ট্রেইনিং' }}</textarea>
                     </div>
 
                     <div class="space-y-1.5 md:col-span-2">
@@ -135,7 +135,7 @@
                             
                             <div class="pt-2">
                                 <label class="block text-xs font-bold text-slate-700 mb-1">অথবা ব্যানার ছবির URL দিন:</label>
-                                <input type="text" name="training_hero_banner_url" value="{{ $settings['training_hero_banner'] ?? '/images/bangladeshi-tech-lab.jpg' }}" 
+                                <input type="text" name="training_hero_banner_url" value="{{ $settings['training_hero_banner'] ?? '/images/morning-it-training-lab-banner.jpg' }}" 
                                        placeholder="/images/hero-real-students.jpg বা https://..."
                                        class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:border-pink-500 focus:outline-none">
                             </div>

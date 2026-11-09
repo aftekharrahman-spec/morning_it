@@ -155,9 +155,9 @@ class AdminTrainingPageController extends Controller
 
         $defaults = [
             'training_hero_badge' => '🎯 প্রাতিষ্ঠানিক ফ্রিল্যান্সিং ও আইটি ক্যারিয়ার ট্রেনিং ২০২৬-২৭',
-            'training_hero_title' => 'শুধু কোর্স নয় — প্র্যাকটিক্যাল ল্যাব, লাইভ প্রজেক্ট ও রিয়েল ক্যারিয়ার ট্রেইনিং',
+            'training_hero_title' => 'শুধু কোর্স নয়, প্র্যাকটিক্যাল ল্যাব, লাইভ প্রজেক্ট ও রিয়েল ক্যারিয়ার ট্রেইনিং',
             'training_hero_subtitle' => 'চাঁপাইনবাবগঞ্জ সদর ল্যাবে অফলাইন সরাসরি ক্লাস অথবা ঘরে বসে দেশসেরা লাইভ অনলাইন ট্রেনিং। রিয়েল ক্লায়েন্ট প্রজেক্ট ও ১০০% প্র্যাকটিক্যাল মেন্টরশিপের মাধ্যমে গড়ে তুলুন আপনার আন্তর্জাতিক ফ্রিল্যান্সিং ভবিষ্যৎ।',
-            'training_hero_banner' => '/images/bangladeshi-tech-lab.jpg',
+            'training_hero_banner' => '/images/morning-it-training-lab-banner.jpg',
             'training_hero_video_url' => '',
             'training_hero_cta_1_text' => 'ফ্ল্যাগশিপ মাস্টারকোর্স দেখুন ↓',
             'training_hero_cta_1_url' => '#flagship_mastercourse',
