@@ -242,10 +242,10 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                             <div>
                                 <input type="file" name="training_spotlight_image_file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-pink-50 file:text-pink-700 hover:file:bg-pink-100">
-                                <input type="text" name="training_spotlight_image_url" value="{{ $settings['training_spotlight_image'] ?? '/images/course-graphic-design-3d.jpg' }}" placeholder="অথবা ইমেজ URL দিন" class="w-full mt-2 px-4 py-2 rounded-xl border border-slate-200 text-xs focus:border-pink-500 focus:outline-none">
+                                <input type="text" name="training_spotlight_image_url" value="{{ $settings['training_spotlight_image'] ?? '/images/graphic-design-brand-identity-training.jpg' }}" placeholder="অথবা ইমেজ URL দিন" class="w-full mt-2 px-4 py-2 rounded-xl border border-slate-200 text-xs focus:border-pink-500 focus:outline-none">
                             </div>
                             @php
-                                $spotlightImg = $settings['training_spotlight_image'] ?? '/images/course-graphic-design-3d.jpg';
+                                $spotlightImg = $settings['training_spotlight_image'] ?? '/images/graphic-design-brand-identity-training.jpg';
                                 $spotlightSrc = (str_starts_with($spotlightImg, 'http://') || str_starts_with($spotlightImg, 'https://')) ? $spotlightImg : asset(ltrim($spotlightImg, '/'));
                             @endphp
                             <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 flex items-center justify-center">

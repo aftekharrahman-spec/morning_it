@@ -177,6 +177,7 @@ class SiteSettingSeeder extends Seeder
                     'url' => 'https://www.meta.com'
                 ],
             ], JSON_UNESCAPED_UNICODE),
+            'training_spotlight_image' => '/images/graphic-design-brand-identity-training.jpg',
             'training_partners_title' => 'Training With',
             'training_partners_subtitle' => 'Master international freelancing marketplaces & tech skills through hands-on practical training',
             'training_partners_list' => json_encode([

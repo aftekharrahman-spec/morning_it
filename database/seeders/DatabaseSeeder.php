@@ -174,7 +174,7 @@ class DatabaseSeeder extends Seeder
                 'slug' => 'all-in-one-freelancing-course',
                 'category' => 'All In One Freelancing Mastercourse',
                 'instructor_id' => $leadMentor->id,
-                'thumbnail' => 'images/course-graphic-design-3d.jpg',
+                'thumbnail' => 'images/graphic-design-brand-identity-training.jpg',
                 'short_description' => 'লোগো ডিজাইন, গ্রাফিক ও UI ডিজাইন, ডিজিটাল মার্কেটিং, কমার্শিয়াল ভিডিও এডিটিং, প্রফেশনাল ভয়েস ওভার এবং বেসিক ও স্পোকেন ইংলিশ—সবকিছু একটি সম্পূর্ণ কমপ্লিট অল-ইন-ওয়ান মাস্টারকোর্সে।',
                 'full_curriculum' => $curriculum,
                 'duration_weeks' => 52,

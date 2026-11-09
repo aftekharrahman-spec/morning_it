@@ -176,7 +176,7 @@ class AdminTrainingPageController extends Controller
             'training_spotlight_headline' => 'কমপ্লিট ১ বছর মেয়াদী ক্যারিয়ার ডেভেলপমেন্ট প্রোগ্রাম (৳ ২১,০০০)',
             'training_spotlight_pitch' => 'ডিজাইন, ডিজিটাল মার্কেটিং, ভিডিও এডিটিং, অডিও প্রোডাকশন, স্পোকেন ইংলিশ ও মার্কেটপ্লেস মাস্টারি — একটি কোর্সেই সবগুলো প্রয়োজনীয় ফ্রিল্যান্সিং স্কিল এবং মর্নিং-আইটি এজেন্সির লাইভ প্রজেক্টে পেইড ইন্টার্নশিপ।',
             'training_spotlight_modules_enabled' => '1',
-            'training_spotlight_image' => '/images/course-graphic-design-3d.jpg',
+            'training_spotlight_image' => '/images/graphic-design-brand-identity-training.jpg',
             'training_spotlight_perks' => json_encode([
                 'সপ্তাহে ৩ দিন সরাসরি ল্যাবে ক্লাস + আনলিমিটেড প্র্যাকটিস টাইম',
                 'প্রত্যেক শিক্ষার্থীর জন্য ব্যক্তিগত হাই-কনফিগ পিসি সুবিধা',
