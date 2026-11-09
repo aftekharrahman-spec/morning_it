@@ -679,9 +679,9 @@
                      badge_admission: {{ json_encode($settings['flagship_badge_admission'] ?? 'সরাসরি ভর্তি চলছে') }},
                      badge_duration: {{ json_encode($settings['flagship_badge_duration'] ?? '১ বছর (১২ মাস)') }},
                      badge_rating: {{ json_encode($settings['flagship_badge_rating'] ?? '4.9 (২,৪০০+ সফল শিক্ষার্থী)') }},
-                     img_url: {{ json_encode($settings['flagship_image_url'] ?? '/images/course-graphic-design-3d.jpg') }},
+                     img_url: {{ json_encode($settings['flagship_image_url'] ?? '/images/digital-marketing-growth-training.jpg') }},
                      slides: {{ json_encode(\App\Models\SiteSetting::getJson('flagship_slides', [
-                         $settings['flagship_image_url'] ?? '/images/course-graphic-design-3d.jpg',
+                         $settings['flagship_image_url'] ?? '/images/digital-marketing-growth-training.jpg',
                          '/images/seminar-logo-design.jpg',
                          '/images/seminar-digital-marketing.jpg',
                          '/images/hero-real-students.jpg'

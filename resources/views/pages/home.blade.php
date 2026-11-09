@@ -673,7 +673,7 @@
                         }
                     }
                     if (empty($slidesList)) {
-                        $flagshipImg = \App\Models\SiteSetting::get('flagship_image_url', '/images/course-graphic-design-3d.jpg');
+                        $flagshipImg = \App\Models\SiteSetting::get('flagship_image_url', '/images/digital-marketing-growth-training.jpg');
                         $slidesList = [$flagshipImg];
                     }
                     $slideshowInterval = (int) \App\Models\SiteSetting::get('flagship_slideshow_interval', '4000');
@@ -708,36 +708,52 @@
                      @mouseenter="stop()"
                      @mouseleave="start()">
                     
-                    <div class="rounded-3xl overflow-hidden shadow-2xl border-2 border-white/20 bg-slate-950 group relative h-80 sm:h-96">
-                        @foreach($slidesList as $idx => $slideImg)
-                        @php
-                            $slideSrc = (str_starts_with($slideImg, 'http') || str_starts_with($slideImg, '/')) ? $slideImg : asset($slideImg);
-                        @endphp
-                        <div x-show="activeSlide === {{ $idx }}"
-                             x-transition:enter="transition ease-out duration-700"
-                             x-transition:enter-start="opacity-0 scale-105"
-                             x-transition:enter-end="opacity-100 scale-100"
-                             x-transition:leave="transition ease-in duration-500 absolute inset-0"
-                             x-transition:leave-start="opacity-100 scale-100"
-                             x-transition:leave-end="opacity-0 scale-95"
-                             class="w-full h-full absolute inset-0">
-                            <img src="{{ $slideSrc }}" alt="All In One Freelancing Course - Slide {{ $idx + 1 }}" data-cms-img="flagship_image_url" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                        </div>
-                        @endforeach
+                    <div class="rounded-3xl overflow-hidden shadow-2xl border-2 border-white/20 bg-slate-950 group relative aspect-[4/3] w-full">
+                        <a href="{{ route('courses.index') }}#enrollNow" class="block w-full h-full relative cursor-pointer focus:outline-none" title="Enroll in Flagship Freelancing & IT Training">
+                            @foreach($slidesList as $idx => $slideImg)
+                            @php
+                                $slideSrc = (str_starts_with($slideImg, 'http') || str_starts_with($slideImg, '/')) ? $slideImg : asset($slideImg);
+                            @endphp
+                            <div x-show="activeSlide === {{ $idx }}"
+                                 x-transition:enter="transition ease-out duration-700"
+                                 x-transition:enter-start="opacity-0 scale-105"
+                                 x-transition:enter-end="opacity-100 scale-100"
+                                 x-transition:leave="transition ease-in duration-500 absolute inset-0"
+                                 x-transition:leave-start="opacity-100 scale-100"
+                                 x-transition:leave-end="opacity-0 scale-95"
+                                 class="w-full h-full absolute inset-0">
+                                <img src="{{ $slideSrc }}" 
+                                     alt="Digital Marketing & Growth Training - Slide {{ $idx + 1 }}" 
+                                     data-cms-img="flagship_image_url" 
+                                     class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700 block select-none"
+                                     onerror="this.onerror=null; this.src='{{ asset('images/digital-marketing-growth-training.jpg') }}';">
+                            </div>
+                            @endforeach
+                        </a>
 
-                        <!-- Gradient Overlay & Texts -->
+                        @php
+                            $flagshipImgBadge = \App\Models\SiteSetting::get('flagship_image_badge', '');
+                            $flagshipImgTitle = \App\Models\SiteSetting::get('flagship_image_title', '');
+                            $flagshipImgDesc = \App\Models\SiteSetting::get('flagship_image_desc', '');
+                            $hasOverlay = (!empty($flagshipImgTitle) && $flagshipImgTitle !== 'none') || (!empty($flagshipImgBadge) && $flagshipImgBadge !== 'none');
+                        @endphp
+                        @if($hasOverlay)
+                        <!-- Gradient Overlay & Texts (shown only when configured in CMS) -->
                         <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex flex-col justify-end p-6 z-10 pointer-events-none">
                             <div class="flex items-center justify-between mb-1">
-                                <span class="text-xs font-black text-pink-400 uppercase tracking-wider pointer-events-auto" data-cms-text="flagship_image_badge">{{ \App\Models\SiteSetting::get('flagship_image_badge', 'CHAPAINAWABGANJ CAMPUS + ONLINE LIVE') }}</span>
+                                <span class="text-xs font-black text-pink-400 uppercase tracking-wider pointer-events-auto" data-cms-text="flagship_image_badge">{{ $flagshipImgBadge }}</span>
                                 @if(count($slidesList) > 1)
                                 <span class="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-mono font-bold text-white/90 border border-white/20">
                                     <span x-text="activeSlide + 1"></span> / {{ count($slidesList) }}
                                 </span>
                                 @endif
                             </div>
-                            <h4 class="font-heading font-black text-xl text-white pointer-events-auto" data-cms-text="flagship_image_title">{{ \App\Models\SiteSetting::get('flagship_image_title', 'মর্নিং-আইটি সদর ল্যাব ও লাইভ মেন্টরশিপ') }}</h4>
-                            <p class="text-xs text-slate-300 mt-1 pointer-events-auto" data-cms-text="flagship_image_desc">{{ \App\Models\SiteSetting::get('flagship_image_desc', 'ফ্রি কম্পিউটার স্টেশন, দ্রুতগতির ইন্টারনেট ও আজীবন সাপোর্ট।') }}</p>
+                            <h4 class="font-heading font-black text-xl text-white pointer-events-auto" data-cms-text="flagship_image_title">{{ $flagshipImgTitle }}</h4>
+                            @if(!empty($flagshipImgDesc))
+                            <p class="text-xs text-slate-300 mt-1 pointer-events-auto" data-cms-text="flagship_image_desc">{{ $flagshipImgDesc }}</p>
+                            @endif
                         </div>
+                        @endif
 
                         <!-- Left & Right Arrow Controls (Visible on hover if > 1 slide) -->
                         @if(count($slidesList) > 1)
