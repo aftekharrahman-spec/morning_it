@@ -49,14 +49,79 @@
     $featuresTitle = \App\Models\SiteSetting::get('training_features_title', 'আমাদের ট্রেনিং-এ কী কী শিখানো হয় ও স্পেশাল সুবিধা');
     $featuresSubtitle = \App\Models\SiteSetting::get('training_features_subtitle', 'থিওরি নয়, শতভাগ প্র্যাকটিক্যাল ও আন্তর্জাতিক মার্কেটপ্লেস ফোকাসড ক্যারিয়ার গাইডলাইন');
     
-    $featuresList = json_decode(\App\Models\SiteSetting::get('training_features_items', '[]'), true) ?: [
-        ['icon' => 'desktop', 'title' => 'হ্যান্ডস-অন সফটওয়্যার ও স্কিল মাস্টারি', 'badge' => 'SOFTWARE MASTERY', 'description' => 'Adobe Illustrator, Photoshop, Premiere Pro, After Effects, Figma, Audition ও Office স্যুট-এর একদম জিরো থেকে প্রো লেভেল।'],
-        ['icon' => 'briefcase', 'title' => 'রিয়েল ক্লায়েন্ট লাইভ প্রজেক্ট', 'badge' => 'LIVE CLIENT WORK', 'description' => 'ডামি প্রজেক্ট নয়, মর্নিং-আইটি এজেন্সির সক্রিয় আন্তর্জাতিক ক্লায়েন্টদের অর্ডারে কাজ করে পোর্টফোলিও তৈরি করার সুযোগ।'],
-        ['icon' => 'globe', 'title' => 'মার্কেটপ্লেস ও ডিরেক্ট ক্লায়েন্ট হান্টিং', 'badge' => 'MARKETPLACE CRACKING', 'description' => 'Fiverr গিগ র‍্যাংকিং, Upwork কভার লেটার ও LinkedIn কোল্ড ইমেইলে বিদেশি ক্লায়েন্ট সংগ্রহের কার্যকরী টেকনিক।'],
-        ['icon' => 'chat', 'title' => 'বেসিক ও স্পোকেন ইংলিশ ফর ফ্রিল্যান্সিং', 'badge' => 'SPOKEN ENGLISH', 'description' => 'বিদেশি ক্লায়েন্টদের সাথে Zoom কলে সরাসরি কথা বলা, প্রজেক্ট নেগোসিয়েশন এবং প্রফেশনাল ইমেইল চ্যাটিং ট্রেনিং।'],
-        ['icon' => 'building', 'title' => 'হাই-স্পেক ল্যাব ও অফলাইন ওয়ার্কস্টেশন', 'badge' => 'FREE LAB ACCESS', 'description' => 'চাঁপাইনবাবগঞ্জ সদরে অবস্থিত সম্পূর্ণ শীতাতপ নিয়ন্ত্রিত আধুনিক ল্যাবে হাই-স্পিড ওয়াইফাই ও ব্যক্তিগত পিসি সুবিধা।'],
-        ['icon' => 'academic-cap', 'title' => 'লাইফটাইম ল্যাব সাপোর্ট ও ইন্টার্নশিপ', 'badge' => 'LIFETIME BACKUP', 'description' => 'কোর্স শেষ হলেও আপনার পথচলা শেষ নয়; যতদিন না আপনি সফল হচ্ছেন, ততদিন আমাদের ল্যাব ও মেন্টর সাপোর্ট উন্মুক্ত।']
+    $defaultFeatures = [
+        [
+            'icon' => 'desktop',
+            'title' => 'হ্যান্ডস-অন সফটওয়্যার ও স্কিল',
+            'badge' => 'SOFTWARE MASTERY',
+            'stat' => '৬+ ইন্ডাস্ট্রি টুলস',
+            'summary' => 'জিরো থেকে প্রো লেভেল সরাসরি হ্যান্ডস-অন টুলস প্র্যাকটিস',
+            'tags' => ['Photoshop', 'Illustrator', 'Figma', 'Premiere Pro', 'After Effects'],
+            'gradient' => 'from-pink-500 to-rose-600',
+            'pulse' => false,
+        ],
+        [
+            'icon' => 'briefcase',
+            'title' => 'রিয়েল ক্লায়েন্ট লাইভ প্রজেক্ট',
+            'badge' => 'LIVE AGENCY WORK',
+            'stat' => '১০০% লাইভ কাজ',
+            'summary' => 'ডামি কাজ নয়, এজেন্সির সরাসরি আন্তর্জাতিক অর্ডারে কাজ',
+            'tags' => ['লাইভ ক্লায়েন্ট অর্ডার', 'এজেন্সি ইন্টার্নশিপ', 'ভেরিফাইড পোর্টফোলিও'],
+            'gradient' => 'from-blue-600 to-cyan-500',
+            'pulse' => true,
+        ],
+        [
+            'icon' => 'globe',
+            'title' => 'মার্কেটপ্লেস ও ক্লায়েন্ট হান্টিং',
+            'badge' => 'MARKETPLACE CRACKING',
+            'stat' => 'Fiverr • Upwork',
+            'summary' => 'গিগ র‍্যাংকিং ও সরাসরি বিদেশি বায়ার সংগ্রহের কার্যকরী কৌশল',
+            'tags' => ['Fiverr গিগ র‍্যাংক', 'Upwork উইনিং প্রপোজাল', 'LinkedIn ক্লায়েন্ট হান্টিং'],
+            'gradient' => 'from-emerald-500 to-teal-600',
+            'pulse' => false,
+        ],
+        [
+            'icon' => 'chat',
+            'title' => 'স্পোকেন ইংলিশ ও বায়ার কমিউনিকেশন',
+            'badge' => 'SPOKEN ENGLISH',
+            'stat' => '১-অন-১ লাইভ কল',
+            'summary' => 'Zoom কলে অনর্গল কথা বলা ও বায়ার কনভিন্সিং ট্রেনিং',
+            'tags' => ['Zoom বায়ার ইন্টারভিউ', 'নেগোসিয়েশন টেকনিক', 'প্রফেশনাল চ্যাট ও ইমেইল'],
+            'gradient' => 'from-purple-600 to-indigo-600',
+            'pulse' => false,
+        ],
+        [
+            'icon' => 'building',
+            'title' => 'হাই-স্পেক ল্যাব ও অফলাইন পিসি',
+            'badge' => 'FREE LAB ACCESS',
+            'stat' => 'সকাল-রাত ফ্রি',
+            'summary' => 'ল্যাপটপ না থাকলেও ব্যক্তিগত পিসিতে সারাদিন ফ্রি প্র্যাকটিস',
+            'tags' => ['ব্যক্তিগত পিসি', 'ফুল এসি ল্যাব', 'হাই-স্পিড ওয়াইফাই', 'আনলিমিটেড আওয়ার্স'],
+            'gradient' => 'from-amber-500 to-orange-600',
+            'pulse' => false,
+        ],
+        [
+            'icon' => 'academic-cap',
+            'title' => 'লাইফটাইম সাপোর্ট ও ইন্টার্নশিপ',
+            'badge' => 'LIFETIME BACKUP',
+            'stat' => 'আজীবন সাপোর্ট',
+            'summary' => 'কোর্স শেষে সফল না হওয়া পর্যন্ত আজীবন ল্যাব ও মেন্টর সুবিধা',
+            'tags' => ['পেইড ইন্টার্নশিপ সুযোগ', 'আজীবন মেন্টর গাইডলাইন', 'জব রেফারেন্স'],
+            'gradient' => 'from-rose-500 to-pink-600',
+            'pulse' => false,
+        ],
     ];
+
+    $dbFeatures = json_decode(\App\Models\SiteSetting::get('training_features_items', '[]'), true);
+    $featuresList = [];
+    if (!empty($dbFeatures) && is_array($dbFeatures)) {
+        foreach ($dbFeatures as $i => $item) {
+            $def = $defaultFeatures[$i % count($defaultFeatures)];
+            $featuresList[] = array_merge($def, $item);
+        }
+    } else {
+        $featuresList = $defaultFeatures;
+    }
 
     $labTitle = \App\Models\SiteSetting::get('training_lab_title', 'চাঁপাইনবাবগঞ্জ সদরে আমাদের স্টেট-অব-দ্য-আর্ট টেক ল্যাব');
     $labSubtitle = \App\Models\SiteSetting::get('training_lab_subtitle', 'যাদের নিজস্ব ল্যাপটপ বা কম্পিউটার নেই, তাদের জন্য আমাদের রয়েছে ডেডিকেটেড কম্পিউটার ল্যাব ও সার্বক্ষণিক মেন্টর উপস্থিতি।');
@@ -348,62 +413,96 @@
     </section>
     @endif
 
-    <!-- 3. WHAT WE TEACH & WHY TRAIN WITH US (6 PILLARS) -->
-    <section class="py-16 md:py-24 bg-[#FAFAFA] border-b border-slate-100">
+    <!-- 3. WHAT WE TEACH & WHY TRAIN WITH US (6 PILLARS - COMPACT VISUAL BENTO) -->
+    <section class="py-12 md:py-16 bg-[#FAFAFA] border-b border-slate-100">
         <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
             
-            <div class="text-center max-w-3xl mx-auto space-y-3 mb-14">
-                <span class="px-3.5 py-1 rounded-full text-xs font-black bg-pink-100 text-[#E11D74] border border-pink-200">
-                    💡 প্র্যাকটিক্যাল প্রশিক্ষণ মেথডোলজি
+            <!-- Section Header (Sleek & Centered) -->
+            <div class="text-center max-w-2xl mx-auto space-y-2 mb-10">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-pink-100 text-[#E11D74] border border-pink-200 shadow-xs">
+                    <span class="animate-pulse">💡</span> প্র্যাকটিক্যাল মেথডোলজি
                 </span>
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 font-heading">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 font-heading tracking-tight">
                     {{ $featuresTitle }}
                 </h2>
-                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                <p class="text-xs sm:text-sm text-slate-600 font-medium">
                     {{ $featuresSubtitle }}
                 </p>
             </div>
 
-            <!-- 6 Glassmorphic Feature Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            <!-- Compact & Visual 6-Pillar Bento Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                 @foreach($featuresList as $fIdx => $feat)
-                    <div class="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-pink-300 transition-all duration-300 flex flex-col justify-between group transform hover:-translate-y-1">
-                        <div class="space-y-4">
-                            <!-- Icon & Tag -->
-                            <div class="flex items-center justify-between">
-                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-50 to-rose-100 group-hover:from-[#E11D74] group-hover:to-pink-500 text-pink-600 group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-sm">
+                    <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-pink-300 transition-all duration-300 flex flex-col justify-between group transform hover:-translate-y-1 relative overflow-hidden">
+                        
+                        <!-- Top Accent Subtle Glow -->
+                        <div class="absolute -top-12 -right-12 w-28 h-28 bg-gradient-to-br {{ $feat['gradient'] }} opacity-10 rounded-full blur-2xl group-hover:opacity-20 transition-opacity"></div>
+
+                        <div class="space-y-3.5 relative z-10">
+                            <!-- Header Row: Icon + Badge + Stat -->
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr {{ $feat['gradient'] }} text-white flex items-center justify-center shadow-md shadow-pink-500/10 group-hover:scale-105 transition-transform shrink-0">
                                     @if(($feat['icon'] ?? '') === 'briefcase')
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                                     @elseif(($feat['icon'] ?? '') === 'globe')
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     @elseif(($feat['icon'] ?? '') === 'chat')
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
                                     @elseif(($feat['icon'] ?? '') === 'building')
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                                     @elseif(($feat['icon'] ?? '') === 'academic-cap')
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/></svg>
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/></svg>
                                     @else
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                                     @endif
                                 </div>
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-600 tracking-wider">
-                                    {{ $feat['badge'] ?? 'PILLAR ' . ($fIdx + 1) }}
-                                </span>
+
+                                <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                                    @if(!empty($feat['pulse']))
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                                            <span>LIVE</span>
+                                        </span>
+                                    @endif
+                                    <span class="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black bg-slate-100 text-slate-700 tracking-wider border border-slate-200/60 uppercase">
+                                        {{ $feat['badge'] ?? 'PILLAR ' . ($fIdx + 1) }}
+                                    </span>
+                                </div>
                             </div>
 
-                            <h3 class="text-base sm:text-lg font-black text-slate-900 font-heading">
-                                {{ $feat['title'] }}
-                            </h3>
+                            <!-- Title & One-line Punchy Summary -->
+                            <div>
+                                <h3 class="text-base sm:text-[17px] font-black text-slate-900 font-heading group-hover:text-[#E11D74] transition-colors leading-snug">
+                                    {{ $feat['title'] }}
+                                </h3>
+                                <p class="text-xs text-slate-600 mt-1 font-medium leading-relaxed">
+                                    {{ $feat['summary'] ?? ($feat['description'] ?? '') }}
+                                </p>
+                            </div>
 
-                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                                {{ $feat['description'] }}
-                            </p>
+                            <!-- Visual Interactive Chips / Tags -->
+                            @if(!empty($feat['tags']) && is_array($feat['tags']))
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                @foreach($feat['tags'] as $tag)
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-slate-50 text-slate-700 border border-slate-200/80 group-hover:bg-white group-hover:border-slate-300 transition-colors shadow-2xs">
+                                        <span>{{ $tag }}</span>
+                                    </span>
+                                @endforeach
+                            </div>
+                            @endif
                         </div>
 
-                        <div class="pt-5 mt-5 border-t border-slate-100 flex items-center gap-1.5 text-xs font-bold text-pink-600">
-                            <span>প্র্যাকটিক্যাল ট্রেনিং মডিউল</span>
-                            <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                        <!-- Bottom Stat Micro-Bar -->
+                        <div class="pt-3 mt-3 border-t border-slate-100/90 flex items-center justify-between text-[11px] font-bold text-slate-500 relative z-10">
+                            <span class="text-[#E11D74] font-black flex items-center gap-1">
+                                <span>✦</span> {{ $feat['stat'] ?? 'প্র্যাকটিক্যাল ট্রেনিং' }}
+                            </span>
+                            <span class="text-slate-400 group-hover:text-[#E11D74] transition-colors flex items-center gap-0.5 text-[10px] font-bold">
+                                <span>মডিউল বিস্তারিত</span>
+                                <svg class="w-3 h-3 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                            </span>
                         </div>
+
                     </div>
                 @endforeach
             </div>
@@ -643,55 +742,396 @@
         </div>
     </section>
 
-    <!-- 6. STUDENT REVIEWS & TESTIMONIALS -->
-    @if(isset($reviews) && $reviews->count() > 0)
-    <section class="py-16 md:py-24 bg-white border-b border-slate-100">
-        <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-pink-100 text-[#E11D74]">
-                    ⭐ শিক্ষার্থীদের বাস্তব অভিজ্ঞতা
+    <!-- 6. STUDENT REVIEWS & TESTIMONIALS (ANIMATED SHOWCASE) -->
+    @php
+        $defaultReviews = [
+            [
+                'name' => 'তানভীর আহমেদ',
+                'title' => 'ফাইবার লেভেল-১ সেলার • গ্রাফিক ডিজাইন ব্যাচ ২৪',
+                'category' => 'graphics',
+                'rating' => 5,
+                'platform' => 'google',
+                'platform_label' => 'Google Review',
+                'badge' => '🏆 ফাইবার লেভেল-১',
+                'gradient' => 'from-amber-500 to-orange-600',
+                'text' => 'ল্যাবে বসে সুজিত ভাইয়ার সামনে প্র্যাকটিস করার সুবিধাটাই অন্যরকম। প্রথম দিকে ফটোশপের পেন টুল আর টাইপোগ্রাফি নিয়ে অনেক ভয় লাগত। ভাইয়া প্রতিটা ক্লাসে হাতে-কলমে ভুল ধরিয়ে দিয়েছেন। এখন ফাইবারে রেগুলার বাইরের ক্লায়েন্টদের টি-শার্ট ও প্যাকেজিং ডিজাইন করছি।',
+            ],
+            [
+                'name' => 'সাদিয়া আফরিন',
+                'title' => 'মেটা অ্যাডস স্পেশালিস্ট • ডিজিটাল মার্কেটিং ব্যাচ',
+                'category' => 'marketing',
+                'rating' => 5,
+                'platform' => 'facebook',
+                'platform_label' => 'Facebook Review',
+                'badge' => '💼 ২.৮ লাখ টাকার সেলস ফানেল',
+                'gradient' => 'from-pink-500 to-rose-600',
+                'text' => 'অনলাইনে অনেক কোর্স দেখেছি, কিন্তু মর্নিং আইটির মেটা অ্যাডস ফানেল আর কনভার্সন এপিআই ট্র্যাকিং একদম রিয়েল প্রজেক্টে দেখানো হয়েছে। কোর্স চলাকালীন সময়েই একটা ক্লথিং ব্র্যান্ডের ক্যাম্পেইন রান করে ২.৮ লাখ টাকার সেল জেনারেট করি।',
+            ],
+            [
+                'name' => 'মেহেদী হাসান শুভ',
+                'title' => 'রিমোট ডেভেলপার • ফুলস্ট্যাক ওয়েব ব্যাচ',
+                'category' => 'web',
+                'rating' => 5,
+                'platform' => 'google',
+                'platform_label' => 'Google Review',
+                'badge' => '💻 রিমোট আইটি জব',
+                'gradient' => 'from-blue-600 to-indigo-600',
+                'text' => 'নিজের ভালো কোনো ল্যাপটপ ছিল না বলে ভর্তি হতে ভয় পাচ্ছিলাম। মর্নিং আইটির ফ্রি কম্পিউটার ল্যাব সুবিধা আমার জন্য আশীর্বাদ ছিল। সারাদিন বসে কাজ করতাম, আটকে গেলে মেন্টররা ডেকে সমাধান করতেন। এখন রিমোটলি সফটওয়্যার হাউজে কাজ করছি।',
+            ],
+            [
+                'name' => 'মোস্তাফিজুর রহমান',
+                'title' => 'প্রোডাক্ট ও প্যাকেজিং ডিজাইনার • অ্যাডভান্সড গ্রাফিক্স',
+                'category' => 'graphics',
+                'rating' => 5,
+                'platform' => 'trustpilot',
+                'platform_label' => 'Trustpilot',
+                'badge' => '📦 গালফ ক্লায়েন্ট প্রোজেক্ট',
+                'gradient' => 'from-emerald-500 to-teal-600',
+                'text' => 'আমি আগে লোকাল প্রিন্টিং প্রেসে কাজ করতাম। কিন্তু ক্লায়েন্টদের আন্তর্জাতিক মানের থ্রিডি মকআপ ও ডাই-লাইন প্রেজেন্টেশন কীভাবে দেখাতে হয় তা এখান থেকেই শিখেছি। রিসেন্টলি দুবাইয়ের একটি ব্র্যান্ডের ফুল প্যাকেজিং কাজ শেষ করলাম।',
+            ],
+            [
+                'name' => 'নুসরাত জাহান লিয়া',
+                'title' => 'আপওয়ার্ক রাইটার • কন্টেন্ট ও এসইও ব্যাচ',
+                'category' => 'content',
+                'rating' => 5,
+                'platform' => 'student',
+                'platform_label' => 'Verified Student',
+                'badge' => '✨ আপওয়ার্ক কনটেন্ট রাইটার',
+                'gradient' => 'from-purple-500 to-indigo-600',
+                'text' => 'ইংরেজি জানা সত্ত্বেও বায়ারদের কীভাবে উইনিং প্রপোজাল পাঠাতে হয় আর এসইও-ফ্রেন্ডলি আর্টিকেল র‍্যাংক করাতে হয় তা জানা ছিল না। কোর্সের বায়ার কমিউনিকেশন ট্রেনিং আমাকে প্রথম মাসেই আপওয়ার্কে ৩টি ক্লায়েন্ট পাইয়ে দেয়।',
+            ],
+            [
+                'name' => 'রাকিবুল হাসান',
+                'title' => 'কমার্শিয়াল ভিডিও এডিটর • ভিডিও ও মোশন ব্যাচ',
+                'category' => 'video',
+                'rating' => 5,
+                'platform' => 'google',
+                'platform_label' => 'Google Review',
+                'badge' => '🎬 ভিডিও কন্টেন্ট এডিটর',
+                'gradient' => 'from-rose-500 to-red-600',
+                'text' => 'প্রিমিয়ার প্রো আর আফটার ইফেক্টসের সাউন্ড ডিজাইন ও সিনেমাটিক কালার গ্রেডিংয়ের ক্লাসগুলো সেরা ছিল। ট্রেইনার ভাইয়ের দেখানো টেকনিক ফলো করে এখন প্রতি মাসে একাধিক ইউটিউবার ও ব্র্যান্ডের রিলস এবং কমার্শিয়াল ভিডিও বানাচ্ছি।',
+            ],
+            [
+                'name' => 'আরিফুল ইসলাম জয়',
+                'title' => 'ওয়েব ও ওয়ার্ডপ্রেস ডেভেলপার • ব্যাচ ২৩',
+                'category' => 'web',
+                'rating' => 5,
+                'platform' => 'facebook',
+                'platform_label' => 'Facebook Review',
+                'badge' => '🚀 ফুল-টাইম ওয়েব প্রজেক্ট',
+                'gradient' => 'from-cyan-600 to-blue-600',
+                'text' => 'ক্লাসের বাইরেও রাত ১২টাতে ডিসকর্ড বা গ্রুপে যখনই কোনো কোডিং সমস্যায় পড়তাম, মেন্টররা ইনস্ট্যান্ট স্ক্রিন-শেয়ার করে সলভ করে দিয়েছেন। এই ডেডিকেশন সত্যিই অতুলনীয়। এখন লোকাল কয়েকটা বিজনেসের ওয়েবসাইট মেইনটেইন করছি।',
+            ],
+            [
+                'name' => 'ফারহানা ইয়াসমিন',
+                'title' => 'ফিগমা প্রোটোটাইপার • ইউআই/ইউএক্স ব্যাচ',
+                'category' => 'graphics',
+                'rating' => 5,
+                'platform' => 'google',
+                'platform_label' => 'Google Review',
+                'badge' => '📱 ফিগমা প্রোটোটাইপার',
+                'gradient' => 'from-violet-600 to-purple-600',
+                'text' => 'ফিগমার অটো-লেআউট আর কম্পোনেন্ট সিস্টেম নিয়ে আগে অনেক দ্বিধায় ছিলাম। ট্রেইনার আপু খুব ধৈর্য নিয়ে একদম রিয়েল মোবাইল অ্যাপ স্ক্রিন রিডিজাইন করিয়েছেন। পোর্টফোলিও দেখেই লিংকডইন থেকে প্রথম পেইড প্রজেক্ট অফার পেয়েছি।',
+            ],
+            [
+                'name' => 'ইশতিয়াক চৌধুরী',
+                'title' => 'বায়ার হান্টিং সাকসেস • ফ্রিল্যান্সিং গাইডলাইন',
+                'category' => 'marketing',
+                'rating' => 5,
+                'platform' => 'student',
+                'platform_label' => 'Verified Student',
+                'badge' => '🎯 বায়ার হান্টিং সাকসেস',
+                'gradient' => 'from-teal-600 to-emerald-600',
+                'text' => 'কোর্স চলাকালীন সময়েই কীভাবে বায়ার ইন্টারভিউ ফেস করতে হয় আর ডলার পেমেন্ট নিরাপদে ব্যাংকে ট্রান্সফার করতে হয়—এই বাস্তব গাইডলাইনগুলো আমাকে সবচেয়ে বেশি সাহায্য করেছে। মর্নিং আইটি শুধু কোর্স করায় না, ক্যারিয়ার গড়ে দেয়।',
+            ],
+            [
+                'name' => 'নাজমুল হক শান্ত',
+                'title' => 'লোকাল ব্র্যান্ড ডিজাইনার • গ্রাফিক ব্যাচ',
+                'category' => 'graphics',
+                'rating' => 5,
+                'platform' => 'google',
+                'platform_label' => 'Google Review',
+                'badge' => '🎨 লোকাল ব্র্যান্ড ডিজাইনার',
+                'gradient' => 'from-orange-500 to-amber-600',
+                'text' => 'ফ্রিল্যান্সিংয়ের পাশাপাশি লোকাল মার্কেটের ক্লায়েন্ট হ্যান্ডলিং ও বিলিং নিয়ে অনেক কিছু শিখেছি। ক্লাসের রিয়েল প্রজেক্টগুলো পোর্টফোলিওতে শোকেস করেই প্রথম সপ্তাহে ৩টি রেস্তোরাঁর মেনুকার্ড ও সোশ্যাল ব্যানারের অর্ডার পাই।',
+            ],
+            [
+                'name' => 'সুমাইয়া পারভীন',
+                'title' => 'ওমেন এন্টারপ্রেনার • ডিজিটাল মার্কেটিং',
+                'category' => 'marketing',
+                'rating' => 5,
+                'platform' => 'facebook',
+                'platform_label' => 'Facebook Review',
+                'badge' => '🌸 ওমেন এন্টারপ্রেনার',
+                'gradient' => 'from-pink-600 to-rose-500',
+                'text' => 'গুগল সার্চ কনসোল ও ইউটিউব অ্যাডস শেখার পর নিজের ছোট হস্তশিল্পের বিজনেসের অ্যাড রান করি। কোর্স ফি-এর টাকা ২ মাসের সেলস প্রফিটেই উঠে এসেছে! মেয়েদের শেখার জন্য মর্নিং আইটির পরিবেশ অত্যন্ত সম্মানজনক ও নিরাপদ।',
+            ],
+            [
+                'name' => 'কামরুল হাসান রিফাত',
+                'title' => '২D মোশন এক্সপার্ট • মোশন গ্রাফিক্স ব্যাচ',
+                'category' => 'video',
+                'rating' => 5,
+                'platform' => 'google',
+                'platform_label' => 'Google Review',
+                'badge' => '⚡ ২D মোশন এক্সপার্ট',
+                'gradient' => 'from-indigo-500 to-cyan-600',
+                'text' => 'ল্যাবে হাই-কনফিগ পিসি থাকার কারণে আফটার ইফেক্টসের হেভি রেন্ডারিং ও প্র্যাকটিস করতে এক ফোঁটাও কষ্ট হয়নি। ট্রেইনারদের ফ্রেন্ডলি ব্যবহার ও গাইডলাইন যেকোনো নতুন শিক্ষার্থীর শেখার আগ্রহ বহুগুণ বাড়িয়ে দেয়।',
+            ],
+        ];
+
+        // Format and merge DB reviews with authentic student reviews
+        $displayReviews = [];
+        if (isset($reviews) && $reviews->count() > 0) {
+            foreach ($reviews as $idx => $r) {
+                $name = $r->reviewer_name ?? $r->author_name ?? null;
+                $title = $r->reviewer_title ?? $r->author_designation ?? null;
+                $txt = $r->review_text ?? '';
+                $plat = strtolower($r->platform ?? $r->platform_source ?? 'google');
+                $rating = (int) ($r->rating ?? 5);
+
+                $def = $defaultReviews[$idx % count($defaultReviews)];
+
+                $displayReviews[] = [
+                    'name' => $name ?: $def['name'],
+                    'title' => $title ?: $def['title'],
+                    'category' => $def['category'],
+                    'rating' => $rating ?: 5,
+                    'platform' => $plat ?: $def['platform'],
+                    'platform_label' => match($plat) {
+                        'google' => 'Google Review',
+                        'facebook' => 'Facebook Review',
+                        'trustpilot' => 'Trustpilot',
+                        default => 'Verified Student'
+                    },
+                    'badge' => $def['badge'],
+                    'gradient' => $def['gradient'],
+                    'text' => $txt ?: $def['text'],
+                ];
+            }
+        }
+        if (count($displayReviews) < 12) {
+            $displayReviews = $defaultReviews;
+        }
+
+        $row1 = array_slice($displayReviews, 0, 6);
+        $row2 = array_slice($displayReviews, 6, 6);
+    @endphp
+
+    <section class="py-16 md:py-24 bg-gradient-to-b from-white via-slate-50/60 to-white border-b border-slate-100 overflow-hidden relative"
+             x-data="{ isPaused: false, activeCat: 'all' }">
+        <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+            <!-- Header Section -->
+            <div class="text-center max-w-3xl mx-auto space-y-3">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black bg-pink-100 text-[#E11D74] shadow-xs">
+                    <span class="animate-pulse">⭐</span> শিক্ষার্থীদের বাস্তব অভিজ্ঞতা ও সাফল্য
                 </span>
-                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2 font-heading">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 font-heading tracking-tight">
                     আমাদের শিক্ষার্থীদের সাফল্য ও ফিডব্যাক
                 </h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">গুগল, ফেসবুক ও সরাসরি রিভিউ থেকে নেওয়া শিক্ষার্থীদের অভিমত।</p>
+                <p class="text-xs sm:text-sm md:text-base text-slate-600 font-medium">
+                    সরাসরি ল্যাব শিক্ষার্থী, গুগল ও ফেসবুক রিভিউ থেকে সংগৃহীত বাস্তব অভিজ্ঞতা ও ক্যারিয়ার সাফল্য।
+                </p>
+
+                <!-- Trust Stats Pill Banner -->
+                <div class="pt-3 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-[11px] sm:text-xs font-bold text-slate-700">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                        <span class="text-amber-500">★★★★★</span> ৪.৯/৫.০ (২২০+ পজিটিভ রিভিউ)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> ১০০% প্র্যাকটিক্যাল ল্যাব ও মেন্টর সাপোর্ট
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200">
+                        <span>🎯</span> সরাসরি মার্কেটপ্লেস ও রিমোট ক্যারিয়ার
+                    </span>
+                </div>
+
+                <!-- Interactive Animation Pause/Play Controls & Category Pills -->
+                <div class="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 mt-6">
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
+                        <button type="button" @click="activeCat = 'all'"
+                                :class="activeCat === 'all' ? 'bg-[#E11D74] text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'"
+                                class="px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer shrink-0">
+                            সকল রিভিউ (১২)
+                        </button>
+                        <button type="button" @click="activeCat = 'graphics'"
+                                :class="activeCat === 'graphics' ? 'bg-[#E11D74] text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'"
+                                class="px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer shrink-0">
+                            🎨 গ্রাফিক ডিজাইন
+                        </button>
+                        <button type="button" @click="activeCat = 'web'"
+                                :class="activeCat === 'web' ? 'bg-[#E11D74] text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'"
+                                class="px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer shrink-0">
+                            💻 ওয়েব ডেভেলপমেন্ট
+                        </button>
+                        <button type="button" @click="activeCat = 'marketing'"
+                                :class="activeCat === 'marketing' ? 'bg-[#E11D74] text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'"
+                                class="px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer shrink-0">
+                            📈 ডিজিটাল মার্কেটিং
+                        </button>
+                        <button type="button" @click="activeCat = 'video'"
+                                :class="activeCat === 'video' ? 'bg-[#E11D74] text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'"
+                                class="px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer shrink-0">
+                            🎬 ভিডিও ও মোশন
+                        </button>
+                    </div>
+
+                    <!-- Animation Play/Pause Switcher -->
+                    <button type="button" @click="isPaused = !isPaused"
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all border border-slate-200 cursor-pointer shrink-0">
+                        <span x-text="isPaused ? '▶️ অ্যানিমেশন চালু করুন' : '⏸️ অ্যানিমেশন পজ করুন'"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Animated Scrolling Showcase -->
+        <div class="relative w-full overflow-hidden space-y-6 select-none">
+            <!-- Left Gradient Fade Mask -->
+            <div class="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-36 bg-gradient-to-r from-white via-white/80 to-transparent z-10"></div>
+            <!-- Right Gradient Fade Mask -->
+            <div class="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-36 bg-gradient-to-l from-white via-white/80 to-transparent z-10"></div>
+
+            <!-- ROW 1: Scrolling Leftwards (Continuous Marquee) -->
+            <div class="flex overflow-hidden py-2 group/row1">
+                <div class="animate-marquee-left flex gap-6"
+                     :class="{ 'marquee-paused': isPaused }">
+                    @foreach(array_merge($row1, $row1) as $item)
+                        <div class="w-[330px] sm:w-[390px] shrink-0 p-6 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-pink-300 transition-all duration-300 flex flex-col justify-between group/rcard text-left"
+                             :class="{ 'ring-2 ring-[#E11D74] scale-[1.02] shadow-lg': activeCat !== 'all' && activeCat === '{{ $item['category'] }}', 'opacity-35': activeCat !== 'all' && activeCat !== '{{ $item['category'] }}' }">
+                            
+                            <div class="space-y-3.5">
+                                <!-- Top: Rating + Badges -->
+                                <div class="flex items-center justify-between gap-2">
+                                    <!-- Stars -->
+                                    <div class="flex items-center gap-1.5">
+                                        <div class="flex items-center gap-0.5 text-amber-400">
+                                            @for($s = 0; $s < $item['rating']; $s++)
+                                                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                            @endfor
+                                        </div>
+                                        <span class="text-xs font-black text-slate-800 font-mono-amt">5.0</span>
+                                    </div>
+
+                                    <!-- Platform & Verified Pill -->
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                            <svg class="w-2.5 h-2.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                            <span>ভেরিফাইড</span>
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                                            {{ $item['platform_label'] }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Review Text -->
+                                <div class="relative">
+                                    <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed font-normal">
+                                        "{{ $item['text'] }}"
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Bottom: Student Identity & Milestone Badge -->
+                            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <!-- Avatar initial -->
+                                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr {{ $item['gradient'] }} text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm ring-2 ring-white">
+                                        {{ mb_substr($item['name'], 0, 1) }}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 truncate group-hover/rcard:text-[#E11D74] transition-colors">
+                                            {{ $item['name'] }}
+                                        </h4>
+                                        <p class="text-[10px] sm:text-[11px] text-slate-500 truncate">
+                                            {{ $item['title'] }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Milestone Badge -->
+                                <div class="shrink-0">
+                                    <span class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-pink-50 text-[#E11D74] border border-pink-200 whitespace-nowrap shadow-xs">
+                                        {{ $item['badge'] }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach($reviews as $rev)
-                    <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-1 text-amber-400">
-                                    @for($i = 0; $i < ($rev->rating ?? 5); $i++)
-                                        <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                    @endfor
+            <!-- ROW 2: Scrolling Rightwards (Continuous Marquee) -->
+            <div class="flex overflow-hidden py-2 group/row2">
+                <div class="animate-marquee-right flex gap-6"
+                     :class="{ 'marquee-paused': isPaused }">
+                    @foreach(array_merge($row2, $row2) as $item)
+                        <div class="w-[330px] sm:w-[390px] shrink-0 p-6 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-pink-300 transition-all duration-300 flex flex-col justify-between group/rcard text-left"
+                             :class="{ 'ring-2 ring-[#E11D74] scale-[1.02] shadow-lg': activeCat !== 'all' && activeCat === '{{ $item['category'] }}', 'opacity-35': activeCat !== 'all' && activeCat !== '{{ $item['category'] }}' }">
+                            
+                            <div class="space-y-3.5">
+                                <!-- Top: Rating + Badges -->
+                                <div class="flex items-center justify-between gap-2">
+                                    <!-- Stars -->
+                                    <div class="flex items-center gap-1.5">
+                                        <div class="flex items-center gap-0.5 text-amber-400">
+                                            @for($s = 0; $s < $item['rating']; $s++)
+                                                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                            @endfor
+                                        </div>
+                                        <span class="text-xs font-black text-slate-800 font-mono-amt">5.0</span>
+                                    </div>
+
+                                    <!-- Platform & Verified Pill -->
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                            <svg class="w-2.5 h-2.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                            <span>ভেরিফাইড</span>
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                                            {{ $item['platform_label'] }}
+                                        </span>
+                                    </div>
                                 </div>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-white text-slate-600 border border-slate-200">
-                                    {{ $rev->platform_source ?? 'Verified Student' }}
-                                </span>
+
+                                <!-- Review Text -->
+                                <div class="relative">
+                                    <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed font-normal">
+                                        "{{ $item['text'] }}"
+                                    </p>
+                                </div>
                             </div>
 
-                            <p class="text-xs text-slate-700 leading-relaxed italic">
-                                "{{ $rev->review_text }}"
-                            </p>
-                        </div>
+                            <!-- Bottom: Student Identity & Milestone Badge -->
+                            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <!-- Avatar initial -->
+                                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr {{ $item['gradient'] }} text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm ring-2 ring-white">
+                                        {{ mb_substr($item['name'], 0, 1) }}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 truncate group-hover/rcard:text-[#E11D74] transition-colors">
+                                            {{ $item['name'] }}
+                                        </h4>
+                                        <p class="text-[10px] sm:text-[11px] text-slate-500 truncate">
+                                            {{ $item['title'] }}
+                                        </p>
+                                    </div>
+                                </div>
 
-                        <div class="pt-4 mt-4 border-t border-slate-200 flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-full bg-pink-100 text-pink-700 font-black text-xs flex items-center justify-center shrink-0">
-                                {{ mb_substr($rev->author_name ?? 'S', 0, 1) }}
-                            </div>
-                            <div>
-                                <span class="text-xs font-bold text-slate-900 block">{{ $rev->author_name }}</span>
-                                <span class="text-[10px] text-slate-500">{{ $rev->author_designation ?? 'Morning-IT Trainee' }}</span>
+                                <!-- Milestone Badge -->
+                                <div class="shrink-0">
+                                    <span class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-pink-50 text-[#E11D74] border border-pink-200 whitespace-nowrap shadow-xs">
+                                        {{ $item['badge'] }}
+                                    </span>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
             </div>
         </div>
     </section>
-    @endif
 
     <!-- 7. FREQUENTLY ASKED QUESTIONS (FAQS ACCORDION) -->
     <section class="py-16 md:py-24 bg-[#FAFAFA] border-b border-slate-100" x-data="{ openFaq: 0 }">

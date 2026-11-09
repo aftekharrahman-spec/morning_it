@@ -31,7 +31,7 @@ class PageController extends Controller
             ?: Course::first();
 
         $allCourses = Course::approved()->orderBy('is_featured', 'desc')->orderBy('price', 'desc')->get();
-        $reviews = \App\Models\PlatformReview::where('is_active', true)->take(8)->get();
+        $reviews = \App\Models\PlatformReview::where('is_active', true)->orderBy('order', 'asc')->get();
 
         return view('pages.training', compact('flagshipCourse', 'allCourses', 'reviews'));
     }

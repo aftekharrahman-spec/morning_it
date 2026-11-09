@@ -328,3 +328,44 @@ html {
   box-shadow: 0 20px 35px -10px rgba(10, 17, 40, 0.09);
 }
 
+/* 6. Continuous Smooth Testimonial Marquees */
+@keyframes marqueeLeft {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes marqueeRight {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 52s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marqueeRight 52s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-left:hover,
+.animate-marquee-right:hover,
+.marquee-paused {
+  animation-play-state: paused !important;
+}
+
+@media (max-width: 768px) {
+  .animate-marquee-left {
+    animation-duration: 38s;
+  }
+  .animate-marquee-right {
+    animation-duration: 38s;
+  }
+}
+
+
