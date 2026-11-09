@@ -16,15 +16,16 @@ return new class extends Migration
     {
         // 1. Update Agency Services Banners for Packaging Design & Content Writing
         if (Schema::hasTable('agency_services')) {
-            // Content Writing service
+            // Content Writing service (E-Commerce & Blog Posts in English)
             DB::table('agency_services')
                 ->where('slug', 'client-english-business-content')
                 ->orWhere('english_title', 'like', '%content%')
                 ->orWhere('title', 'like', '%কনটেন্ট%')
+                ->orWhere('title', 'like', '%কন্টেন্ট%')
                 ->orWhere('gig_title', 'like', '%content writing%')
                 ->update([
-                    'image_url' => '/images/gigs/gig-content-writing.jpg',
-                    'gallery_images' => json_encode(['/images/gigs/gig-content-writing.jpg']),
+                    'image_url' => '/images/gigs/gig-content-writing-ecommerce.jpg',
+                    'gallery_images' => json_encode(['/images/gigs/gig-content-writing-ecommerce.jpg']),
                     'updated_at' => now(),
                 ]);
 

@@ -49,7 +49,7 @@
                     foreach ($activeServices as $idx => $srv) {
                         $serviceShowcaseSlides[] = [
                             'id' => $srv->id,
-                            'image' => asset(ltrim($srv->getDisplayImage(), '/')),
+                            'image' => asset(ltrim($srv->getDisplayImage(), '/')) . '?v=' . (file_exists(public_path(ltrim($srv->getDisplayImage(), '/'))) ? filemtime(public_path(ltrim($srv->getDisplayImage(), '/'))) : '20261109'),
                             'badge' => ($idx + 1) . '. ' . $srv->getCategoryLabel(),
                             'title' => $srv->title,
                             'tagline' => $srv->tagline ?: $srv->getDisplayGigTitle(),
@@ -408,7 +408,7 @@
                     <!-- Top Section: Image Mockup & Visual Badges -->
                     <div class="relative w-full aspect-[4/3] overflow-hidden bg-slate-950 cursor-pointer"
                          @click="openPreviewById({{ $srv->id }})">
-                        <img src="{{ $srv->getDisplayImage() }}" 
+                        <img src="{{ $srv->getDisplayImage() }}?v={{ file_exists(public_path(ltrim($srv->getDisplayImage(), '/'))) ? filemtime(public_path(ltrim($srv->getDisplayImage(), '/'))) : '20261109' }}" 
                              alt="{{ $srv->title }}" 
                              class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out">
                         

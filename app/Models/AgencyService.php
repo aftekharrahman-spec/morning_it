@@ -166,7 +166,7 @@ class AgencyService extends Model
         }
 
         if (str_contains($allText, 'writing') || str_contains($allText, 'রাইটিং') || str_contains($allText, 'content')) {
-            return '/images/gigs/gig-content-writing.jpg';
+            return '/images/gigs/gig-content-writing-ecommerce.jpg';
         }
 
         return match ($this->category ?: $this->icon_key) {
@@ -177,7 +177,7 @@ class AgencyService extends Model
             'marketing' => '/images/gigs/gig-digital-marketing.jpg',
             'video' => '/images/gigs/gig-video-editing.jpg',
             'audio' => '/images/gigs/gig-voice-over.jpg',
-            'content' => '/images/gigs/gig-content-writing.jpg',
+            'content' => '/images/gigs/gig-content-writing-ecommerce.jpg',
             default => '/images/gigs/gig-logo-design.jpg',
         };
     }

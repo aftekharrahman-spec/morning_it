@@ -75,8 +75,8 @@ class TrainingStudentFeedbackTest extends TestCase
             'badge_color' => 'emerald',
             'seller_level' => 'Level 2 Agency',
             'icon_key' => 'content',
-            'image_url' => '/images/gigs/gig-content-writing.jpg',
-            'gallery_images' => ['/images/gigs/gig-content-writing.jpg'],
+            'image_url' => '/images/gigs/gig-content-writing-ecommerce.jpg',
+            'gallery_images' => ['/images/gigs/gig-content-writing-ecommerce.jpg'],
             'tagline' => 'প্রফেশনাল কনটেন্ট রাইটিং সার্ভিস',
             'is_active' => true,
             'sort_order' => 7,
@@ -85,7 +85,7 @@ class TrainingStudentFeedbackTest extends TestCase
         $response = $this->get(route('services'));
 
         $response->assertOk();
-        $response->assertSee('/images/gigs/gig-content-writing.jpg');
+        $response->assertSee('/images/gigs/gig-content-writing-ecommerce.jpg');
     }
 
     public function test_training_page_renders_compact_visual_methodology_bento_grid(): void
