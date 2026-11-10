@@ -679,10 +679,11 @@
                         }
                     }
                     if (empty($slidesList)) {
-                        $flagshipImg = \App\Models\SiteSetting::get('flagship_image_url', '/images/digital-marketing-growth-training.jpg');
+                        $flagshipImg = \App\Models\SiteSetting::get('flagship_image_url', '/images/flagship-high-income-skills-banner.jpg');
                         $slidesList = array_values(array_unique([
                             $flagshipImg,
-                            '/images/flagship-high-income-skills-banner.jpg',
+                            '/images/flagship-uiux-designer-workstation.jpg',
+                            '/images/digital-marketing-growth-training.jpg',
                         ]));
                     }
                     $slideshowInterval = (int) \App\Models\SiteSetting::get('flagship_slideshow_interval', '4000');

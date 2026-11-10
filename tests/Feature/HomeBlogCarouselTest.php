@@ -112,7 +112,8 @@ class HomeBlogCarouselTest extends TestCase
         $response->assertSee('aria-label="Flagship course visual slideshow"', false)
             ->assertSee('digital-marketing-growth-training.jpg', false)
             ->assertSee('flagship-high-income-skills-banner.jpg', false)
-            ->assertSee('totalSlides: 2', false)
+            ->assertSee('flagship-uiux-designer-workstation.jpg', false)
+            ->assertSee('totalSlides: 3', false)
             ->assertSee('transform: translateX(-${activeSlide * 100}%)', false);
     }
 }

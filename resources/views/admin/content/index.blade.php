@@ -679,10 +679,11 @@
                      badge_admission: {{ json_encode($settings['flagship_badge_admission'] ?? 'সরাসরি ভর্তি চলছে') }},
                      badge_duration: {{ json_encode($settings['flagship_badge_duration'] ?? '১ বছর (১২ মাস)') }},
                      badge_rating: {{ json_encode($settings['flagship_badge_rating'] ?? '4.9 (২,৪০০+ সফল শিক্ষার্থী)') }},
-                     img_url: {{ json_encode($settings['flagship_image_url'] ?? '/images/digital-marketing-growth-training.jpg') }},
+                     img_url: {{ json_encode($settings['flagship_image_url'] ?? '/images/flagship-high-income-skills-banner.jpg') }},
                      slides: {{ json_encode(\App\Models\SiteSetting::getJson('flagship_slides', [
-                         $settings['flagship_image_url'] ?? '/images/digital-marketing-growth-training.jpg',
-                         '/images/flagship-high-income-skills-banner.jpg'
+                         '/images/flagship-high-income-skills-banner.jpg',
+                         '/images/flagship-uiux-designer-workstation.jpg',
+                         '/images/digital-marketing-growth-training.jpg'
                      ])) }},
                      activeSlideIndex: 0,
                      slideshowInterval: {{ json_encode((int)($settings['flagship_slideshow_interval'] ?? 4000)) }},
