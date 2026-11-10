@@ -157,12 +157,15 @@ class AgencyService extends Model
     public function getDisplayImage(): string
     {
         if (!empty($this->image_url)) {
+            if ($this->image_url === '/images/gigs/gig-packaging-design.jpg') {
+                return '/images/gigs/gig-product-packaging-design.jpg';
+            }
             return $this->image_url;
         }
 
         $allText = strtolower($this->slug . ' ' . $this->title . ' ' . $this->english_title . ' ' . $this->gig_title);
         if (str_contains($allText, 'packag') || str_contains($allText, 'প্যাকেজ')) {
-            return '/images/gigs/gig-packaging-design.jpg';
+            return '/images/gigs/gig-product-packaging-design.jpg';
         }
 
         if (str_contains($allText, 'writing') || str_contains($allText, 'রাইটিং') || str_contains($allText, 'content')) {
@@ -171,7 +174,7 @@ class AgencyService extends Model
 
         return match ($this->category ?: $this->icon_key) {
             'branding', 'logo' => '/images/gigs/gig-logo-design.jpg',
-            'packaging', 'product' => '/images/gigs/gig-packaging-design.jpg',
+            'packaging', 'product' => '/images/gigs/gig-product-packaging-design.jpg',
             'uiux', 'design' => '/images/gigs/gig-uiux-design.jpg',
             'web', 'software' => '/images/gigs/gig-web-development.jpg',
             'marketing' => '/images/gigs/gig-digital-marketing.jpg',
@@ -190,12 +193,16 @@ class AgencyService extends Model
     public function getGallery(): array
     {
         $gallery = [];
-        if (!empty($this->image_url)) {
-            $gallery[] = $this->image_url;
+        $mainImage = $this->getDisplayImage();
+        if (!empty($mainImage)) {
+            $gallery[] = $mainImage;
         }
 
         if (is_array($this->gallery_images)) {
             foreach ($this->gallery_images as $img) {
+                if ($img === '/images/gigs/gig-packaging-design.jpg') {
+                    $img = '/images/gigs/gig-product-packaging-design.jpg';
+                }
                 if (!empty($img) && !in_array($img, $gallery)) {
                     $gallery[] = $img;
                 }

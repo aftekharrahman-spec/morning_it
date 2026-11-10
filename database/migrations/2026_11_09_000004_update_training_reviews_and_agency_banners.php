@@ -36,8 +36,8 @@ return new class extends Migration
                 ->orWhere('title', 'like', '%প্যাকেজ%')
                 ->orWhere('gig_title', 'like', '%package design%')
                 ->update([
-                    'image_url' => '/images/gigs/gig-packaging-design.jpg',
-                    'gallery_images' => json_encode(['/images/gigs/gig-packaging-design.jpg']),
+                    'image_url' => '/images/gigs/gig-product-packaging-design.jpg',
+                    'gallery_images' => json_encode(['/images/gigs/gig-product-packaging-design.jpg']),
                     'updated_at' => now(),
                 ]);
         }

@@ -265,19 +265,25 @@
 <!-- 3. Agency Services Promotion -->
 @php
     $agencyServicesEnabled = \App\Models\SiteSetting::get('section_categories_enabled', '1') !== '0';
-    $agencyServiceSlides = $agencyServices->map(fn ($service) => [
-        'image' => $service->getDisplayImage(),
-        'title' => $service->title,
-        'category' => $service->getCategoryLabel(),
-        'tagline' => $service->tagline ?: ($service->english_title ?: 'Professional digital solutions for your business.'),
-        'price' => $service->starting_price ?: 'প্রজেক্ট অনুযায়ী',
-        'url' => route('services.order', ['service' => $service->title]),
-    ])->all();
+    $agencyServiceSlides = $agencyServices->map(function ($service) {
+        $rawImg = $service->getDisplayImage();
+        $cleanImg = ltrim(explode('?', $rawImg)[0], '/');
+        $ver = file_exists(public_path($cleanImg)) ? filemtime(public_path($cleanImg)) : '20261110';
+        return [
+            'image' => asset($cleanImg) . '?v=' . $ver,
+            'title' => $service->title,
+            'category' => $service->getCategoryLabel(),
+            'tagline' => $service->tagline ?: ($service->english_title ?: 'Professional digital solutions for your business.'),
+            'price' => $service->starting_price ?: 'প্রজেক্ট অনুযায়ী',
+            'url' => route('services.order', ['service' => $service->title]),
+        ];
+    })->all();
 
     if (empty($agencyServiceSlides)) {
         $agencyServiceSlides = [
             ['image' => asset('images/gigs/gig-logo-design.jpg'), 'title' => 'লোগো ও ব্র্যান্ড আইডেন্টিটি', 'category' => 'Logo & Branding', 'tagline' => 'আপনার ব্র্যান্ডের জন্য স্বতন্ত্র পরিচিতি ও প্রিমিয়াম ডিজাইন।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
             ['image' => asset('images/gigs/gig-uiux-design.jpg'), 'title' => 'গ্রাফিক ও UI/UX ডিজাইন', 'category' => 'Graphic & UI/UX', 'tagline' => 'আকর্ষণীয় ভিজ্যুয়াল ও ব্যবহারবান্ধব ডিজিটাল অভিজ্ঞতা।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
+            ['image' => asset('images/gigs/gig-product-packaging-design.jpg'), 'title' => 'প্রডাক্ট ও প্যাকেজ ডিজাইন', 'category' => 'Graphic & UI/UX', 'tagline' => 'আন্তর্জাতিক মানের আধুনিক প্রডাক্ট প্যাকেজিং ও ৩ডি ডিজাইন।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
             ['image' => asset('images/gigs/gig-web-development.jpg'), 'title' => 'ওয়েবসাইট ও সফটওয়্যার', 'category' => 'Web & Software', 'tagline' => 'আপনার ব্যবসার জন্য আধুনিক ওয়েব ও সফটওয়্যার সমাধান।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
             ['image' => asset('images/gigs/gig-digital-marketing.jpg'), 'title' => 'ডিজিটাল মার্কেটিং', 'category' => 'Digital Marketing', 'tagline' => 'ডেটা-চালিত মার্কেটিংয়ের মাধ্যমে ব্যবসার প্রবৃদ্ধি।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
             ['image' => asset('images/gigs/gig-video-editing.jpg'), 'title' => 'ভিডিও ও মোশন ডিজাইন', 'category' => 'Video & Motion', 'tagline' => 'আপনার গল্পকে প্রাণবন্ত করে তুলুন মানসম্মত ভিডিওতে।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],

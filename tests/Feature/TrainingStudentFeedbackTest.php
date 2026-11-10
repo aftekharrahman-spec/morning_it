@@ -66,6 +66,24 @@ class TrainingStudentFeedbackTest extends TestCase
     public function test_services_page_uses_updated_dark_agency_banners(): void
     {
         AgencyService::create([
+            'title' => 'প্রডাক্ট ও প্যাকেজ ডিজাইন',
+            'english_title' => 'Product & package design',
+            'gig_title' => 'I will provide professional product & package design services',
+            'slug' => 'product-package-design',
+            'category' => 'uiux',
+            'badge_text' => 'প্রডাক্ট ও প্যাকেজিং ডিজাইন',
+            'badge_color' => 'pink',
+            'seller_level' => 'Top Rated Agency',
+            'icon_key' => 'design',
+            'image_url' => '/images/gigs/gig-product-packaging-design.jpg',
+            'gallery_images' => ['/images/gigs/gig-product-packaging-design.jpg'],
+            'tagline' => 'প্রফেশনাল প্রডাক্ট ও প্যাকেজিং ডিজাইন সেবা',
+            'is_active' => true,
+            'is_featured' => true,
+            'sort_order' => 3,
+        ]);
+
+        AgencyService::create([
             'title' => '৭. ক্লায়েন্ট ইংলিশ ও বিজনেস কনটেন্ট রাইটিং',
             'english_title' => 'Client English & Business Content Writing',
             'gig_title' => 'I will provide professional content writing in english for e-commerce businesses and blog posts services',
@@ -85,7 +103,12 @@ class TrainingStudentFeedbackTest extends TestCase
         $response = $this->get(route('services'));
 
         $response->assertOk();
+        $response->assertSee('gig-product-packaging-design.jpg');
         $response->assertSee('/images/gigs/gig-content-writing-ecommerce.jpg');
+
+        $homeResponse = $this->get(route('home'));
+        $homeResponse->assertOk();
+        $homeResponse->assertSee('gig-product-packaging-design.jpg');
     }
 
     public function test_training_page_renders_compact_visual_methodology_bento_grid(): void
