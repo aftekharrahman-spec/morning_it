@@ -237,19 +237,75 @@
                         </select>
                     </div>
 
-                    <div class="space-y-1.5 md:col-span-2">
-                        <label class="block text-xs font-bold text-slate-700">স্পটলাইট কোর্সের ব্যানার বা ছবি আপলোড</label>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-                            <div>
-                                <input type="file" name="training_spotlight_image_file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-pink-50 file:text-pink-700 hover:file:bg-pink-100">
-                                <input type="text" name="training_spotlight_image_url" value="{{ $settings['training_spotlight_image'] ?? '/images/graphic-design-brand-identity-training.jpg' }}" placeholder="অথবা ইমেজ URL দিন" class="w-full mt-2 px-4 py-2 rounded-xl border border-slate-200 text-xs focus:border-pink-500 focus:outline-none">
+                    <div class="space-y-3 md:col-span-2"
+                         x-data="{
+                             slides: {{ json_encode(json_decode($settings['training_spotlight_slides'] ?? '[]', true) ?: [
+                                 $settings['training_spotlight_image'] ?? '/images/graphic-design-brand-identity-training.jpg',
+                                 '/images/training-uiux-design-banner.jpg'
+                             ]) }},
+                             interval: {{ json_encode($settings['training_spotlight_slideshow_interval'] ?? '4000') }},
+                             newSlideUrl: '',
+                             addSlide() {
+                                 const clean = (this.newSlideUrl || '').trim();
+                                 if (clean) {
+                                     this.slides.push(clean);
+                                     this.newSlideUrl = '';
+                                 }
+                             },
+                             removeSlide(idx) {
+                                 if (this.slides.length <= 1) return;
+                                 this.slides.splice(idx, 1);
+                             },
+                             resetSlides() {
+                                 this.slides = [
+                                     '/images/graphic-design-brand-identity-training.jpg',
+                                     '/images/training-uiux-design-banner.jpg'
+                                 ];
+                             }
+                         }">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="block text-xs font-bold text-slate-700">স্পটলাইট কোর্সের ব্যানার ও ইমেজ স্লাইডশো (Spotlight Slideshow)</label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" @click="resetSlides()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">
+                                    ডিফল্ট ২টি স্লাইড রিস্টোর
+                                </button>
+                                <select name="training_spotlight_slideshow_interval" x-model="interval" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-bold text-pink-600 bg-white">
+                                    <option value="3000">গতি: ৩ সেকেন্ড</option>
+                                    <option value="4000">গতি: ৪ সেকেন্ড</option>
+                                    <option value="5000">গতি: ৫ সেকেন্ড</option>
+                                </select>
                             </div>
-                            @php
-                                $spotlightImg = $settings['training_spotlight_image'] ?? '/images/graphic-design-brand-identity-training.jpg';
-                                $spotlightSrc = (str_starts_with($spotlightImg, 'http://') || str_starts_with($spotlightImg, 'https://')) ? $spotlightImg : asset(ltrim($spotlightImg, '/'));
-                            @endphp
-                            <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 flex items-center justify-center">
-                                <img src="{{ $spotlightSrc }}" alt="Spotlight Preview" class="h-28 object-contain rounded-lg">
+                        </div>
+
+                        <input type="hidden" name="training_spotlight_slides" :value="JSON.stringify(slides)">
+                        <input type="hidden" name="training_spotlight_image_url" :value="slides[0] || '/images/graphic-design-brand-identity-training.jpg'">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                            <template x-for="(slide, idx) in slides" :key="idx">
+                                <div class="p-2.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+                                    <div class="aspect-[4/3] rounded-xl overflow-hidden bg-[#050B1C] flex items-center justify-center relative">
+                                        <img :src="slide" alt="Spotlight Slide" class="w-full h-full object-contain">
+                                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-bold" x-text="'Slide #' + (idx + 1)"></span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="text" x-model="slides[idx]" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-mono bg-white">
+                                        <button type="button" @click="removeSlide(idx)" :disabled="slides.length <= 1" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold disabled:opacity-40 cursor-pointer">✕</button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">কম্পিউটার থেকে নতুন স্লাইড ছবি আপলোড করুন:</label>
+                                <input type="file" name="training_spotlight_image_file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-pink-50 file:text-pink-700 hover:file:bg-pink-100">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">অথবা ইমেজ URL দিয়ে স্লাইড যোগ করুন:</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="text" x-model="newSlideUrl" @keydown.enter.prevent="addSlide()" placeholder="/images/training-uiux-design-banner.jpg" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:border-pink-500 focus:outline-none">
+                                    <button type="button" @click="addSlide()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-pink-600 text-white text-xs font-bold cursor-pointer">+ যোগ</button>
+                                </div>
                             </div>
                         </div>
                     </div>

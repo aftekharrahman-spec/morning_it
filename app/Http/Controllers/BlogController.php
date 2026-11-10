@@ -44,18 +44,34 @@ class BlogController extends Controller
             ->where(function ($q) use ($article) {
                 $q->where('category', $article->category);
             })
-            ->take(2)
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->take(6)
             ->get();
 
-        if ($related->count() < 2) {
+        if ($related->count() < 6) {
             $extra = BlogPost::where('is_published', true)
                 ->where('id', '!=', $article->id)
                 ->whereNotIn('id', $related->pluck('id'))
-                ->take(2 - $related->count())
+                ->orderBy('created_at', 'desc')
+                ->orderBy('id', 'desc')
+                ->take(6 - $related->count())
                 ->get();
             $related = $related->merge($extra);
         }
 
-        return view('pages.blog.show', compact('article', 'related'));
+        $categories = BlogPost::where('is_published', true)
+            ->whereNotNull('category')
+            ->distinct()
+            ->pluck('category')
+            ->filter()
+            ->values();
+
+        $allPosts = BlogPost::where('is_published', true)
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->get();
+
+        return view('pages.blog.show', compact('article', 'related', 'categories', 'allPosts'));
     }
 }

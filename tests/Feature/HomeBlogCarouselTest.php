@@ -70,4 +70,44 @@ class HomeBlogCarouselTest extends TestCase
         // Verify old white card box classes are NOT used on partner logo cards
         $response->assertDontSee('rounded-2xl bg-white shadow-xs', false);
     }
+
+    public function test_three_core_blogs_and_individual_blog_switching_work_properly(): void
+    {
+        // Only the 3 core blogs should be present from migrations
+        $this->assertEquals(3, BlogPost::where('is_published', true)->count());
+
+        $this->get(route('blog.index'))
+            ->assertOk()
+            ->assertSee('প্রিমিয়াম গ্রাফিক ডিজাইন সার্ভিস ও এক্সপার্ট ট্রেনিং')
+            ->assertSee('প্রফেশনাল ডিজিটাল মার্কেটিং সার্ভিস ও এক্সপার্ট ট্রেনিং')
+            ->assertSee('আধুনিক ওয়েব ডিজাইন ও ডেভেলপমেন্ট সার্ভিস এবং এক্সপার্ট ট্রেনিং')
+            ->assertSee('blog-graphic-design.jpg')
+            ->assertSee('blog-digital-marketing.jpg')
+            ->assertSee('blog-web-development.jpg')
+            ->assertDontSee('mastering-professional-logo-design-branding-guide');
+
+        // Individual blog show page should have related blogs, category switcher, and See More links
+        $this->get(route('blog.show', 'graphic-design-service-expert-training-elevate-branding'))
+            ->assertOk()
+            ->assertSee('প্রিমিয়াম গ্রাফিক ডিজাইন সার্ভিস ও এক্সপার্ট ট্রেনিং')
+            ->assertSee('অন্যান্য ব্লগে সুইচ করুন:')
+            ->assertSee('অন্যান্য ব্লগ আর্টিকেল')
+            ->assertSee('আমাদের অন্যান্য ব্লগ ও ক্যারিয়ার গাইডলাইন')
+            ->assertSee('সকল ব্লগ দেখুন (See More)')
+            ->assertSee('ডিজিটাল মার্কেটিং')
+            ->assertSee('ওয়েব ডিজাইন ও ডেভেলপমেন্ট')
+            ->assertSee(route('blog.show', 'digital-marketing-service-expert-training-business-growth'), false)
+            ->assertSee(route('blog.show', 'web-design-development-service-expert-training-modern-tech'), false);
+    }
+
+    public function test_flagship_section_renders_automatic_two_image_slideshow(): void
+    {
+        $response = $this->get(route('home'))->assertOk();
+
+        $response->assertSee('aria-label="Flagship course visual slideshow"', false)
+            ->assertSee('digital-marketing-growth-training.jpg', false)
+            ->assertSee('flagship-high-income-skills-banner.jpg', false)
+            ->assertSee('totalSlides: 2', false)
+            ->assertSee('transform: translateX(-${activeSlide * 100}%)', false);
+    }
 }

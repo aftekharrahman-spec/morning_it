@@ -682,17 +682,15 @@
                      img_url: {{ json_encode($settings['flagship_image_url'] ?? '/images/digital-marketing-growth-training.jpg') }},
                      slides: {{ json_encode(\App\Models\SiteSetting::getJson('flagship_slides', [
                          $settings['flagship_image_url'] ?? '/images/digital-marketing-growth-training.jpg',
-                         '/images/seminar-logo-design.jpg',
-                         '/images/seminar-digital-marketing.jpg',
-                         '/images/hero-real-students.jpg'
+                         '/images/flagship-high-income-skills-banner.jpg'
                      ])) }},
                      activeSlideIndex: 0,
                      slideshowInterval: {{ json_encode((int)($settings['flagship_slideshow_interval'] ?? 4000)) }},
                      slideTimer: null,
                      newSlideInput: '',
-                     img_badge: {{ json_encode($settings['flagship_image_badge'] ?? 'CHAPAINAWABGANJ CAMPUS + ONLINE LIVE') }},
-                     img_title: {{ json_encode($settings['flagship_image_title'] ?? 'মর্নিং-আইটি সদর ল্যাব ও লাইভ মেন্টরশিপ') }},
-                     img_desc: {{ json_encode($settings['flagship_image_desc'] ?? 'ফ্রি কম্পিউটার স্টেশন, দ্রুতগতির ইন্টারনেট ও আজীবন সাপোর্ট।') }},
+                     img_badge: {{ json_encode($settings['flagship_image_badge'] ?? '') }},
+                     img_title: {{ json_encode($settings['flagship_image_title'] ?? '') }},
+                     img_desc: {{ json_encode($settings['flagship_image_desc'] ?? '') }},
                      skills: {{ json_encode($adminFlagshipSkills, JSON_UNESCAPED_UNICODE) }},
                      addSkill() {
                          this.skills.push({
@@ -788,6 +786,15 @@
                          this.slides.splice(target, 0, item);
                          this.activeSlideIndex = target;
                          this.img_url = this.slides[0];
+                     },
+                     resetDefaultSlides() {
+                         this.slides = [
+                             '/images/digital-marketing-growth-training.jpg',
+                             '/images/flagship-high-income-skills-banner.jpg'
+                         ];
+                         this.activeSlideIndex = 0;
+                         this.img_url = this.slides[0];
+                         this.startSlidePreview();
                      },
                      async uploadImage(event) {
                          const file = event.target.files[0];
@@ -903,18 +910,18 @@
 
                             <!-- Right Preview (Live Slideshow Preview) -->
                             <div class="lg:col-span-5">
-                                <div class="rounded-2xl overflow-hidden border border-white/20 relative bg-slate-950 aspect-[4/3] group shadow-xl"
+                                <div class="rounded-2xl overflow-hidden border border-white/20 relative bg-[#010C18] aspect-[4/3] group shadow-xl"
                                      @mouseenter="stopSlidePreview()" @mouseleave="startSlidePreview()">
                                     <template x-for="(slide, idx) in slides" :key="idx">
                                         <div x-show="activeSlideIndex === idx"
                                              x-transition:enter="transition ease-out duration-500"
                                              x-transition:enter-start="opacity-0 scale-105"
                                              x-transition:enter-end="opacity-100 scale-100"
-                                             class="absolute inset-0 w-full h-full">
-                                            <img :src="slide" alt="Course Banner Preview" class="w-full h-full object-cover">
+                                             class="absolute inset-0 w-full h-full flex items-center justify-center bg-[#010C18]">
+                                            <img :src="slide" alt="Course Banner Preview" class="w-full h-full object-contain">
                                         </div>
                                     </template>
-                                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent flex flex-col justify-end p-4 pointer-events-none z-10">
+                                    <div x-show="img_badge || img_title || img_desc" class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent flex flex-col justify-end p-4 pointer-events-none z-10">
                                         <div class="flex items-center justify-between mb-0.5">
                                             <span class="text-[10px] font-black text-pink-400 uppercase tracking-wider" x-text="img_badge"></span>
                                             <span x-show="slides.length > 1" class="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[9px] font-mono font-bold text-white/90 border border-white/20">
@@ -956,7 +963,13 @@
                             </div>
                             
                             <!-- Slide Counter & Speed Selector -->
-                            <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <button type="button" @click="resetDefaultSlides()"
+                                        class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                    <span>ডিফল্ট ২টি স্লাইড রিস্টোর</span>
+                                </button>
+
                                 <span class="px-3 py-1.5 rounded-xl bg-pink-50 border border-pink-200 text-pink-700 font-extrabold text-xs flex items-center gap-1.5">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                     <span>মোট স্লাইড:</span>
@@ -990,9 +1003,9 @@
                                          :class="activeSlideIndex === idx ? 'border-pink-500 shadow-md ring-2 ring-pink-500/20' : 'border-slate-200 hover:border-slate-300'">
                                         
                                         <!-- Slide Image Box -->
-                                        <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-950 border border-slate-200 cursor-pointer"
+                                        <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#010C18] border border-slate-200 cursor-pointer flex items-center justify-center"
                                              @click="activeSlideIndex = idx">
-                                            <img :src="slide" alt="Slide" class="w-full h-full object-cover">
+                                            <img :src="slide" alt="Slide" class="w-full h-full object-contain">
                                             
                                             <!-- Slide Number Badge -->
                                             <div class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-black uppercase"

@@ -35,3 +35,4 @@ return new class extends Migration
         // No destructive rollback needed for asset path upgrade
     }
 };
+

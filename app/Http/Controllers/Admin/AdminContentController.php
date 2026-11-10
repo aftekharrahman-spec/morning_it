@@ -22,7 +22,7 @@ class AdminContentController extends Controller
         $group = $request->input('group', 'general');
 
         foreach ($request->except(['_token', 'group', 'tab']) as $key => $value) {
-            SiteSetting::set($key, $value, $group);
+            SiteSetting::set($key, $value ?? '', $group);
         }
 
         $tab = $request->input('tab', 'home');

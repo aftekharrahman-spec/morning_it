@@ -680,7 +680,10 @@
                     }
                     if (empty($slidesList)) {
                         $flagshipImg = \App\Models\SiteSetting::get('flagship_image_url', '/images/digital-marketing-growth-training.jpg');
-                        $slidesList = [$flagshipImg];
+                        $slidesList = array_values(array_unique([
+                            $flagshipImg,
+                            '/images/flagship-high-income-skills-banner.jpg',
+                        ]));
                     }
                     $slideshowInterval = (int) \App\Models\SiteSetting::get('flagship_slideshow_interval', '4000');
                     if ($slideshowInterval < 2000) $slideshowInterval = 4000;
@@ -690,7 +693,10 @@
                          activeSlide: 0,
                          totalSlides: {{ count($slidesList) }},
                          timer: null,
+                         touchStartX: 0,
+                         touchEndX: 0,
                          start() {
+                             this.stop();
                              if (this.totalSlides > 1) {
                                  this.timer = setInterval(() => {
                                      this.next();
@@ -698,7 +704,10 @@
                              }
                          },
                          stop() {
-                             if (this.timer) clearInterval(this.timer);
+                             if (this.timer) {
+                                 clearInterval(this.timer);
+                                 this.timer = null;
+                             }
                          },
                          next() {
                              this.activeSlide = (this.activeSlide + 1) % this.totalSlides;
@@ -708,33 +717,56 @@
                          },
                          goTo(idx) {
                              this.activeSlide = idx;
+                         },
+                         handleTouchStart(e) {
+                             this.touchStartX = e.changedTouches[0].screenX;
+                         },
+                         handleTouchEnd(e) {
+                             this.touchEndX = e.changedTouches[0].screenX;
+                             if (this.touchStartX - this.touchEndX > 40) this.next();
+                             if (this.touchEndX - this.touchStartX > 40) this.prev();
                          }
                      }"
                      x-init="start()"
                      @mouseenter="stop()"
                      @mouseleave="start()">
                     
-                    <div class="rounded-3xl overflow-hidden shadow-2xl border-2 border-white/20 bg-slate-950 group relative aspect-[4/3] w-full">
-                        <a href="{{ route('courses.index') }}#enrollNow" class="block w-full h-full relative cursor-pointer focus:outline-none" title="Enroll in Flagship Freelancing & IT Training">
-                            @foreach($slidesList as $idx => $slideImg)
-                            @php
-                                $slideSrc = (str_starts_with($slideImg, 'http') || str_starts_with($slideImg, '/')) ? $slideImg : asset($slideImg);
-                            @endphp
-                            <div x-show="activeSlide === {{ $idx }}"
-                                 x-transition:enter="transition ease-out duration-700"
-                                 x-transition:enter-start="opacity-0 scale-105"
-                                 x-transition:enter-end="opacity-100 scale-100"
-                                 x-transition:leave="transition ease-in duration-500 absolute inset-0"
-                                 x-transition:leave-start="opacity-100 scale-100"
-                                 x-transition:leave-end="opacity-0 scale-95"
-                                 class="w-full h-full absolute inset-0">
-                                <img src="{{ $slideSrc }}" 
-                                     alt="Digital Marketing & Growth Training - Slide {{ $idx + 1 }}" 
-                                     data-cms-img="flagship_image_url" 
-                                     class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700 block select-none"
-                                     onerror="this.onerror=null; this.src='{{ asset('images/digital-marketing-growth-training.jpg') }}';">
+                    <div class="rounded-3xl overflow-hidden shadow-2xl border-2 border-white/20 bg-[#010C18] group relative aspect-[4/3] w-full"
+                         aria-label="Flagship course visual slideshow"
+                         aria-roledescription="carousel"
+                         @touchstart.passive="handleTouchStart($event)"
+                         @touchend.passive="handleTouchEnd($event)">
+                        <a href="{{ route('courses.index') }}#enrollNow" class="block w-full h-full relative cursor-pointer focus:outline-none overflow-hidden" title="Enroll in Flagship Freelancing & IT Training">
+                            <div class="flex w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                                 :style="`transform: translateX(-${activeSlide * 100}%);`">
+                                @foreach($slidesList as $idx => $slideImg)
+                                @php
+                                    $cleanSlidePath = ltrim(explode('?', $slideImg)[0], '/');
+                                    $slideVer = (!str_starts_with($slideImg, 'http') && file_exists(public_path($cleanSlidePath)))
+                                        ? filemtime(public_path($cleanSlidePath))
+                                        : '20261110';
+                                    $slideSrc = str_starts_with($slideImg, 'http')
+                                        ? $slideImg
+                                        : asset($cleanSlidePath) . '?v=' . $slideVer;
+                                @endphp
+                                <div class="w-full h-full shrink-0 relative overflow-hidden flex items-center justify-center bg-[#010C18]"
+                                     role="group"
+                                     aria-roledescription="slide"
+                                     aria-label="Slide {{ $idx + 1 }} of {{ count($slidesList) }}">
+                                    <!-- Ambient blurred backdrop so wide banners blend seamlessly without harsh bars -->
+                                    <img src="{{ $slideSrc }}"
+                                         alt=""
+                                         aria-hidden="true"
+                                         class="absolute inset-0 w-full h-full object-cover blur-2xl opacity-40 scale-110 pointer-events-none select-none">
+                                    <!-- Main crisp uncropped banner -->
+                                    <img src="{{ $slideSrc }}" 
+                                         alt="Flagship High-Income Skills & Training - Slide {{ $idx + 1 }}" 
+                                         @if($idx === 0) data-cms-img="flagship_image_url" @endif
+                                         class="relative z-10 w-full h-full object-contain group-hover:scale-[1.01] transition-transform duration-700 block select-none"
+                                         onerror="this.onerror=null; this.src='{{ asset('images/digital-marketing-growth-training.jpg') }}';">
+                                </div>
+                                @endforeach
                             </div>
-                            @endforeach
                         </a>
 
                         @php
@@ -761,23 +793,23 @@
                         </div>
                         @endif
 
-                        <!-- Left & Right Arrow Controls (Visible on hover if > 1 slide) -->
+                        <!-- Left & Right Arrow Controls (Visible when > 1 slide) -->
                         @if(count($slidesList) > 1)
                         <button type="button" @click.stop="prev()" aria-label="Previous Slide"
-                                class="absolute left-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/50 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md border border-white/20 shadow-lg">
+                                class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/65 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-85 group-hover:opacity-100 transition-all backdrop-blur-md border border-white/25 shadow-lg cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                         </button>
                         <button type="button" @click.stop="next()" aria-label="Next Slide"
-                                class="absolute right-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/50 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md border border-white/20 shadow-lg">
+                                class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/65 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-85 group-hover:opacity-100 transition-all backdrop-blur-md border border-white/25 shadow-lg cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                         </button>
 
                         <!-- Bottom Dots Indicator -->
-                        <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5">
+                        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/15">
                             @foreach($slidesList as $idx => $s)
                             <button type="button" @click.stop="goTo({{ $idx }})" aria-label="Go to slide {{ $idx + 1 }}"
-                                    class="h-1.5 rounded-full transition-all duration-300"
-                                    :class="activeSlide === {{ $idx }} ? 'w-6 bg-pink-500 shadow-md shadow-pink-500/50' : 'w-2 bg-white/50 hover:bg-white'"></button>
+                                    class="h-2 rounded-full transition-all duration-300 cursor-pointer"
+                                    :class="activeSlide === {{ $idx }} ? 'w-6 bg-[#E11D74] shadow-md shadow-pink-500/50' : 'w-2 bg-white/60 hover:bg-white'"></button>
                             @endforeach
                         </div>
                         @endif
@@ -1068,18 +1100,18 @@
              class="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             @forelse($latestBlogPosts as $post)
             @php
-                $catColor = match(trim($post->category)) {
-                    'লোগো ও ব্র্যান্ডিং' => 'bg-pink-50 text-pink-700',
+                $catColor = match(trim($post->category ?? '')) {
+                    'গ্রাফিক ও UI ডিজাইন', 'UI/UX ও গ্রাফিক্স' => 'bg-purple-50 text-purple-700',
                     'ডিজিটাল মার্কেটিং' => 'bg-emerald-50 text-emerald-700',
+                    'ওয়েব ডিজাইন ও ডেভেলপমেন্ট', 'মার্কেটপ্লেস ও ক্যারিয়ার' => 'bg-blue-50 text-blue-700',
                     'ভিডিও এডিটিং' => 'bg-amber-50 text-amber-800',
-                    'UI/UX ও গ্রাফিক্স' => 'bg-purple-50 text-purple-700',
-                    'মার্কেটপ্লেস ও ক্যারিয়ার' => 'bg-blue-50 text-blue-700',
+                    'লোগো ও ব্র্যান্ডিং' => 'bg-pink-50 text-pink-700',
                     default => 'bg-pink-50 text-pink-700'
                 };
             @endphp
             <a href="{{ route('blog.show', $post->slug) }}" class="w-[85%] shrink-0 snap-start rounded-3xl border-2 border-slate-200/90 bg-white p-5 shadow-sm transition-all duration-500 group hover:border-pink-400 hover:shadow-xl hover:-translate-y-1.5 sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] flex flex-col justify-between space-y-4 cursor-pointer">
                 <div class="space-y-3">
-                    <div class="h-48 rounded-2xl overflow-hidden bg-slate-950 relative">
+                    <div class="aspect-[4/3] rounded-2xl overflow-hidden bg-slate-950 relative">
                         <img src="{{ $post->thumbnail_url }}" alt="{{ $post->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
                     </div>
                     <span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase {{ $catColor }}">

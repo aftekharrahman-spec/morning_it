@@ -55,28 +55,30 @@ class BlogPost extends Model
     public function getThumbnailUrlAttribute(): string
     {
         if (empty($this->thumbnail)) {
-            return asset('images/course-graphic-design-3d.jpg');
+            return asset('images/blogs/blog-graphic-design.jpg');
         }
 
         if (str_starts_with($this->thumbnail, 'http://') || str_starts_with($this->thumbnail, 'https://')) {
             return $this->thumbnail;
         }
 
-        if (str_starts_with($this->thumbnail, 'uploads/') || str_starts_with($this->thumbnail, 'images/')) {
-            return asset($this->thumbnail);
+        $clean = ltrim($this->thumbnail, '/');
+        if (str_starts_with($clean, 'uploads/') || str_starts_with($clean, 'images/')) {
+            return asset($clean);
         }
 
-        return asset('uploads/blogs/' . ltrim($this->thumbnail, '/'));
+        return asset('uploads/blogs/' . $clean);
     }
 
     /**
      * Preset fixed categories (default baseline)
      */
     public const DEFAULT_CATEGORIES = [
-        'লোগো ও ব্র্যান্ডিং',
+        'গ্রাফিক ও UI ডিজাইন',
         'ডিজিটাল মার্কেটিং',
+        'ওয়েব ডিজাইন ও ডেভেলপমেন্ট',
+        'লোগো ও ব্র্যান্ডিং',
         'ভিডিও এডিটিং',
-        'UI/UX ও গ্রাফিক্স',
         'মার্কেটপ্লেস ও ক্যারিয়ার',
         'ভয়েস ওভার ও অডিও',
         'টিউটোরিয়াল ও টিপস',

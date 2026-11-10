@@ -37,6 +37,25 @@
     $spotlightImg = \App\Models\SiteSetting::get('training_spotlight_image', '/images/graphic-design-brand-identity-training.jpg');
     $spotlightSrc = (str_starts_with($spotlightImg, 'http://') || str_starts_with($spotlightImg, 'https://')) ? $spotlightImg : asset(ltrim($spotlightImg, '/'));
 
+    $rawSpotlightSlides = \App\Models\SiteSetting::get('training_spotlight_slides', null);
+    $spotlightSlides = [];
+    if ($rawSpotlightSlides) {
+        $decodedSpotlight = json_decode($rawSpotlightSlides, true);
+        if (is_array($decodedSpotlight) && count($decodedSpotlight) > 0) {
+            $spotlightSlides = array_values(array_filter($decodedSpotlight));
+        }
+    }
+    if (empty($spotlightSlides)) {
+        $spotlightSlides = array_values(array_unique([
+            $spotlightImg,
+            '/images/training-uiux-design-banner.jpg',
+        ]));
+    }
+    $spotlightSlideshowInterval = (int) \App\Models\SiteSetting::get('training_spotlight_slideshow_interval', '4000');
+    if ($spotlightSlideshowInterval < 2000) {
+        $spotlightSlideshowInterval = 4000;
+    }
+
     $spotlightPerks = json_decode(\App\Models\SiteSetting::get('training_spotlight_perks', '[]'), true) ?: [
         'সপ্তাহে ৩ দিন সরাসরি ল্যাবে ক্লাস + আনলিমিটেড প্র্যাকটিস টাইম',
         'প্রত্যেক শিক্ষার্থীর জন্য ব্যক্তিগত হাই-কনফিগ পিসি সুবিধা',
@@ -344,18 +363,107 @@
                         </div>
                     </div>
 
-                    <!-- Right: Visual Showcase (Minimalist, Clean & Uncropped) -->
-                    <div class="lg:col-span-5 flex items-center justify-center">
-                        <a href="{{ route('courses.show', $flagshipCourse->slug) }}" 
-                           class="block w-full group relative focus:outline-none" 
-                           title="{{ $flagshipCourse->title }} - বিস্তারিত দেখুন ও সরাসরি ভর্তি হন">
-                            <div class="relative overflow-hidden rounded-3xl shadow-2xl border border-white/20 bg-slate-950/70 transition-all duration-500 group-hover:border-pink-500/50 group-hover:shadow-pink-500/20 group-hover:shadow-2xl">
-                                <img src="{{ $spotlightSrc }}" 
-                                     alt="{{ $flagshipCourse->title }}" 
-                                     class="w-full h-auto block rounded-3xl select-none transform group-hover:scale-[1.015] transition-transform duration-700 ease-out" 
-                                     onerror="this.onerror=null; this.src='{{ asset('images/graphic-design-brand-identity-training.jpg') }}';">
+                    <!-- Right: Visual Showcase (Automatic Slideshow, Clean & Uncropped) -->
+                    <div class="lg:col-span-5 flex items-center justify-center"
+                         x-data="{
+                             activeSlide: 0,
+                             totalSlides: {{ count($spotlightSlides) }},
+                             timer: null,
+                             touchStartX: 0,
+                             touchEndX: 0,
+                             start() {
+                                 this.stop();
+                                 if (this.totalSlides > 1) {
+                                     this.timer = setInterval(() => {
+                                         this.next();
+                                     }, {{ $spotlightSlideshowInterval }});
+                                 }
+                             },
+                             stop() {
+                                 if (this.timer) {
+                                     clearInterval(this.timer);
+                                     this.timer = null;
+                                 }
+                             },
+                             next() {
+                                 this.activeSlide = (this.activeSlide + 1) % this.totalSlides;
+                             },
+                             prev() {
+                                 this.activeSlide = (this.activeSlide - 1 + this.totalSlides) % this.totalSlides;
+                             },
+                             goTo(idx) {
+                                 this.activeSlide = idx;
+                             },
+                             handleTouchStart(e) {
+                                 this.touchStartX = e.changedTouches[0].screenX;
+                             },
+                             handleTouchEnd(e) {
+                                 this.touchEndX = e.changedTouches[0].screenX;
+                                 if (this.touchStartX - this.touchEndX > 40) this.next();
+                                 if (this.touchEndX - this.touchStartX > 40) this.prev();
+                             }
+                         }"
+                         x-init="start()"
+                         @mouseenter="stop()"
+                         @mouseleave="start()">
+                        <div class="relative w-full overflow-hidden rounded-3xl shadow-2xl border-2 border-white/20 bg-[#050B1C] transition-all duration-500 group hover:border-pink-500/50 hover:shadow-pink-500/20 hover:shadow-2xl aspect-[4/3]"
+                             aria-label="Training spotlight visual slideshow"
+                             aria-roledescription="carousel"
+                             @touchstart.passive="handleTouchStart($event)"
+                             @touchend.passive="handleTouchEnd($event)">
+                            <a href="{{ route('courses.show', $flagshipCourse->slug) }}" 
+                               class="block w-full h-full relative focus:outline-none overflow-hidden" 
+                               title="{{ $flagshipCourse->title }} - বিস্তারিত দেখুন ও সরাসরি ভর্তি হন">
+                                <div class="flex w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                                     :style="`transform: translateX(-${activeSlide * 100}%);`">
+                                    @foreach($spotlightSlides as $sIdx => $sImg)
+                                    @php
+                                        $cleanSPath = ltrim(explode('?', $sImg)[0], '/');
+                                        $sVer = (!str_starts_with($sImg, 'http') && file_exists(public_path($cleanSPath)))
+                                            ? filemtime(public_path($cleanSPath))
+                                            : '20261110';
+                                        $sSrc = (str_starts_with($sImg, 'http://') || str_starts_with($sImg, 'https://'))
+                                            ? $sImg
+                                            : asset($cleanSPath) . '?v=' . $sVer;
+                                    @endphp
+                                    <div class="w-full h-full shrink-0 relative overflow-hidden flex items-center justify-center bg-[#050B1C]"
+                                         role="group"
+                                         aria-roledescription="slide"
+                                         aria-label="Slide {{ $sIdx + 1 }} of {{ count($spotlightSlides) }}">
+                                        <img src="{{ $sSrc }}"
+                                             alt=""
+                                             aria-hidden="true"
+                                             class="absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-110 pointer-events-none select-none">
+                                        <img src="{{ $sSrc }}" 
+                                             alt="{{ $flagshipCourse->title }} - Slide {{ $sIdx + 1 }}" 
+                                             class="relative z-10 w-full h-full object-contain select-none transform group-hover:scale-[1.01] transition-transform duration-700 ease-out" 
+                                             onerror="this.onerror=null; this.src='{{ asset('images/graphic-design-brand-identity-training.jpg') }}';">
+                                    </div>
+                                    @endforeach
+                                </div>
+                            </a>
+
+                            @if(count($spotlightSlides) > 1)
+                            <!-- Left & Right Arrow Controls -->
+                            <button type="button" @click.stop="prev()" aria-label="Previous Slide"
+                                    class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/65 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-85 group-hover:opacity-100 transition-all backdrop-blur-md border border-white/25 shadow-lg cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                            </button>
+                            <button type="button" @click.stop="next()" aria-label="Next Slide"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/65 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-85 group-hover:opacity-100 transition-all backdrop-blur-md border border-white/25 shadow-lg cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+
+                            <!-- Bottom Dots Indicator -->
+                            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/15">
+                                @foreach($spotlightSlides as $sIdx => $s)
+                                <button type="button" @click.stop="goTo({{ $sIdx }})" aria-label="Go to slide {{ $sIdx + 1 }}"
+                                        class="h-2 rounded-full transition-all duration-300 cursor-pointer"
+                                        :class="activeSlide === {{ $sIdx }} ? 'w-6 bg-[#E11D74] shadow-md shadow-pink-500/50' : 'w-2 bg-white/60 hover:bg-white'"></button>
+                                @endforeach
                             </div>
-                        </a>
+                            @endif
+                        </div>
                     </div>
                 </div>
 

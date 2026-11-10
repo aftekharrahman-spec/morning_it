@@ -52,6 +52,8 @@ class AdminTrainingPageController extends Controller
             'training_spotlight_headline',
             'training_spotlight_pitch',
             'training_spotlight_modules_enabled',
+            'training_spotlight_slides',
+            'training_spotlight_slideshow_interval',
             'training_features_title',
             'training_features_subtitle',
             'training_lab_title',
@@ -118,7 +120,17 @@ class AdminTrainingPageController extends Controller
             if ($inspection['safe']) {
                 $filename = 'spotlight_' . time() . '_' . Str::random(6) . '.' . $inspection['extension'];
                 $file->move($uploadDir, $filename);
-                SiteSetting::set('training_spotlight_image', '/uploads/training/' . $filename, $group);
+                $uploadedUrl = '/uploads/training/' . $filename;
+                SiteSetting::set('training_spotlight_image', $uploadedUrl, $group);
+
+                $existingSlides = json_decode(SiteSetting::get('training_spotlight_slides', '[]'), true);
+                if (!is_array($existingSlides) || empty($existingSlides)) {
+                    $existingSlides = ['/images/graphic-design-brand-identity-training.jpg', '/images/training-uiux-design-banner.jpg'];
+                }
+                if (!in_array($uploadedUrl, $existingSlides, true)) {
+                    $existingSlides[] = $uploadedUrl;
+                    SiteSetting::set('training_spotlight_slides', json_encode(array_values($existingSlides)), $group);
+                }
             }
         } elseif ($request->filled('training_spotlight_image_url')) {
             SiteSetting::set('training_spotlight_image', $request->input('training_spotlight_image_url'), $group);
@@ -177,6 +189,11 @@ class AdminTrainingPageController extends Controller
             'training_spotlight_pitch' => 'ডিজাইন, ডিজিটাল মার্কেটিং, ভিডিও এডিটিং, অডিও প্রোডাকশন, স্পোকেন ইংলিশ ও মার্কেটপ্লেস মাস্টারি — একটি কোর্সেই সবগুলো প্রয়োজনীয় ফ্রিল্যান্সিং স্কিল এবং মর্নিং-আইটি এজেন্সির লাইভ প্রজেক্টে পেইড ইন্টার্নশিপ।',
             'training_spotlight_modules_enabled' => '1',
             'training_spotlight_image' => '/images/graphic-design-brand-identity-training.jpg',
+            'training_spotlight_slides' => json_encode([
+                '/images/graphic-design-brand-identity-training.jpg',
+                '/images/training-uiux-design-banner.jpg',
+            ]),
+            'training_spotlight_slideshow_interval' => '4000',
             'training_spotlight_perks' => json_encode([
                 'সপ্তাহে ৩ দিন সরাসরি ল্যাবে ক্লাস + আনলিমিটেড প্র্যাকটিস টাইম',
                 'প্রত্যেক শিক্ষার্থীর জন্য ব্যক্তিগত হাই-কনফিগ পিসি সুবিধা',

@@ -47,23 +47,25 @@
             @forelse($articles as $post)
             @php 
                 $p = is_array($post) ? (object)$post : $post; 
-                $imgUrl = str_starts_with($p->thumbnail ?? '', 'http') ? $p->thumbnail : asset(ltrim($p->thumbnail ?? 'images/course-graphic-design-3d.jpg', '/'));
+                $imgUrl = isset($p->thumbnail_url)
+                    ? $p->thumbnail_url
+                    : (str_starts_with($p->thumbnail ?? '', 'http') ? $p->thumbnail : asset(ltrim($p->thumbnail ?? 'images/blogs/blog-graphic-design.jpg', '/')));
             @endphp
             <div class="bg-white rounded-3xl border-2 border-slate-200/90 overflow-hidden shadow-sm hover:shadow-2xl hover:border-pink-400 transition-all flex flex-col justify-between group">
                 <div>
-                    <!-- Thumbnail -->
-                    <div class="relative h-52 bg-slate-950 overflow-hidden">
+                    <!-- Thumbnail (4:3 Uncropped Aspect Ratio) -->
+                    <a href="{{ route('blog.show', $p->slug) }}" class="block relative aspect-[4/3] bg-slate-950 overflow-hidden">
                         <img src="{{ $imgUrl }}" alt="{{ $p->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <div class="absolute top-4 left-4 bg-black/70 backdrop-blur-sm text-white text-[10px] font-bold px-3 py-1 rounded-full border border-white/20 uppercase tracking-wider">
+                        <div class="absolute top-4 right-4 bg-black/75 backdrop-blur-sm text-white text-[10px] font-bold px-3 py-1 rounded-full border border-white/20 uppercase tracking-wider">
                             {{ $p->category ?? 'Career' }}
                         </div>
-                    </div>
+                    </a>
 
                     <!-- Body -->
                     <div class="p-6 space-y-3">
                         <div class="flex items-center justify-between text-xs text-slate-400">
                             <span>{{ $p->author ?? 'Morning-IT Faculty' }}</span>
-                            <span class="font-medium font-mono">{{ $p->read_time ?? '৫ মিনিট' }}</span>
+                            <span class="font-medium font-mono">{{ $p->read_time ?? '১০ মিনিট পাঠ' }}</span>
                         </div>
 
                         <h3 class="font-heading font-extrabold text-lg sm:text-xl text-slate-950 group-hover:text-pink-600 transition-colors leading-snug">
@@ -80,7 +82,7 @@
 
                 <!-- Footer -->
                 <div class="p-6 pt-0 border-t border-slate-100 mt-2 flex items-center justify-between text-xs">
-                    <span class="text-slate-400 font-mono">{{ $p->created_at ?? date('M d, Y') }}</span>
+                    <span class="text-slate-400 font-mono">{{ $p->published_at ? \Carbon\Carbon::parse($p->published_at)->format('M d, Y') : ($p->created_at ? \Carbon\Carbon::parse($p->created_at)->format('M d, Y') : date('M d, Y')) }}</span>
                     <a href="{{ route('blog.show', $p->slug) }}" class="font-black text-pink-600 hover:text-pink-800 flex items-center gap-1">
                         <span>সম্পূর্ণ পড়ুন</span>
                         <span>→</span>
