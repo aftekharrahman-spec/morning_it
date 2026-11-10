@@ -54,12 +54,17 @@ class HomeBlogCarouselTest extends TestCase
         $response->assertSee('partner-marquee-left', false)
             ->assertSee('partner-marquee-right', false);
 
-        // Verify key bold brand logos are present
+        // Verify key bold brand logos and custom partner badges are present
         $response->assertSee('upwork', false)
             ->assertSee('fiverr', false)
             ->assertSee('freelancer', false)
             ->assertSee('YouTube', false)
-            ->assertSee('Meta', false);
+            ->assertSee('Meta', false)
+            ->assertSee('partner-99designs.jpg', false)
+            ->assertSee('partner-guru.jpg', false)
+            ->assertSee('partner-rohanpur-hospital.jpg', false)
+            ->assertSee('partner-bismillah-nokshikaj.png', false)
+            ->assertSee('partner-designcrowd.jpg', false);
 
         // Verify bold colorful styling is used
         $response->assertSee('text-[#14A800]', false)

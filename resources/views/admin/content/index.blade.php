@@ -1770,12 +1770,13 @@
                 if (empty($currentPartners) || !is_array($currentPartners)) {
                     $currentPartners = [
                         ['name' => 'Mitlance', 'badge' => 'Our Platform', 'badge_color' => 'indigo', 'preset' => 'mitlance', 'logo_url' => '/images/mitlance-logo.png', 'url' => 'https://mitlance.com'],
-                        ['name' => 'Upwork', 'badge' => '', 'badge_color' => 'emerald', 'preset' => 'upwork', 'logo_url' => '', 'url' => 'https://www.upwork.com'],
+                        ['name' => 'রহনপুর জেনারেল হাসপাতাল', 'badge' => 'Client', 'badge_color' => 'blue', 'preset' => 'custom', 'logo_url' => '/images/partners/partner-rohanpur-hospital.jpg', 'url' => 'https://www.facebook.com'],
                         ['name' => 'fiverr.', 'badge' => '', 'badge_color' => 'emerald', 'preset' => 'fiverr', 'logo_url' => '', 'url' => 'https://www.fiverr.com'],
-                        ['name' => 'Freelancer', 'badge' => '', 'badge_color' => 'cyan', 'preset' => 'freelancer', 'logo_url' => '', 'url' => 'https://www.freelancer.com'],
+                        ['name' => 'Bismillahnokshikaj', 'badge' => 'Client', 'badge_color' => 'amber', 'preset' => 'custom', 'logo_url' => '/images/partners/partner-bismillah-nokshikaj.png', 'url' => 'http://bismillahnokshikaj.com/'],
+                        ['name' => 'Guru', 'badge' => '', 'badge_color' => 'blue', 'preset' => 'custom', 'logo_url' => '/images/partners/partner-guru.jpg', 'url' => 'https://www.guru.com'],
+                        ['name' => '99designs', 'badge' => '', 'badge_color' => 'amber', 'preset' => 'custom', 'logo_url' => '/images/partners/partner-99designs.jpg', 'url' => 'https://99designs.com'],
+                        ['name' => 'DesignCrowd', 'badge' => '', 'badge_color' => 'cyan', 'preset' => 'custom', 'logo_url' => '/images/partners/partner-designcrowd.jpg', 'url' => 'https://www.designcrowd.com'],
                         ['name' => 'Meta', 'badge' => '', 'badge_color' => 'blue', 'preset' => 'meta', 'logo_url' => '', 'url' => 'https://www.meta.com'],
-                        ['name' => 'Google Ads', 'badge' => '', 'badge_color' => 'amber', 'preset' => 'google_ads', 'logo_url' => '', 'url' => 'https://ads.google.com'],
-                        ['name' => 'YouTube', 'badge' => '', 'badge_color' => 'red', 'preset' => 'youtube', 'logo_url' => '', 'url' => 'https://www.youtube.com'],
                     ];
                 }
             @endphp
@@ -1847,13 +1848,12 @@
                          if (confirm('সকল পার্টনার কি ডিফল্ট মার্কেটপ্লেস ও প্ল্যাটফর্মে রিসেট করতে চান?')) {
                              this.partners = [
                                  { name: 'Mitlance', badge: 'Our Platform', badge_color: 'indigo', preset: 'mitlance', logo_url: '/images/mitlance-logo.png', url: 'https://mitlance.com' },
-                                 { name: 'Upwork', badge: '', badge_color: 'emerald', preset: 'upwork', logo_url: '', url: 'https://www.upwork.com' },
+                                 { name: 'রহনপুর জেনারেল হাসপাতাল', badge: 'Client', badge_color: 'blue', preset: 'custom', logo_url: '/images/partners/partner-rohanpur-hospital.jpg', url: 'https://www.facebook.com' },
                                  { name: 'fiverr.', badge: '', badge_color: 'emerald', preset: 'fiverr', logo_url: '', url: 'https://www.fiverr.com' },
-                                 { name: 'Freelancer', badge: '', badge_color: 'cyan', preset: 'freelancer', logo_url: '', url: 'https://www.freelancer.com' },
-                                 { name: 'Guru', badge: '', badge_color: 'blue', preset: 'guru', logo_url: '', url: 'https://www.guru.com' },
-                                 { name: 'Shutterstock', badge: '', badge_color: 'red', preset: 'shutterstock', logo_url: '', url: 'https://www.shutterstock.com' },
-                                 { name: 'Google', badge: '', badge_color: 'amber', preset: 'google', logo_url: '', url: 'https://www.google.com' },
-                                 { name: 'YouTube', badge: '', badge_color: 'red', preset: 'youtube', logo_url: '', url: 'https://www.youtube.com' },
+                                 { name: 'Bismillahnokshikaj', badge: 'Client', badge_color: 'amber', preset: 'custom', logo_url: '/images/partners/partner-bismillah-nokshikaj.png', url: 'http://bismillahnokshikaj.com/' },
+                                 { name: 'Guru', badge: '', badge_color: 'blue', preset: 'custom', logo_url: '/images/partners/partner-guru.jpg', url: 'https://www.guru.com' },
+                                 { name: '99designs', badge: '', badge_color: 'amber', preset: 'custom', logo_url: '/images/partners/partner-99designs.jpg', url: 'https://99designs.com' },
+                                 { name: 'DesignCrowd', badge: '', badge_color: 'cyan', preset: 'custom', logo_url: '/images/partners/partner-designcrowd.jpg', url: 'https://www.designcrowd.com' },
                                  { name: 'Meta', badge: '', badge_color: 'blue', preset: 'meta', logo_url: '', url: 'https://www.meta.com' }
                              ];
                          }
