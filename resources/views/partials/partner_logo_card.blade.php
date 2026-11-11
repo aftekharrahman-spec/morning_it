@@ -24,13 +24,13 @@
 @endphp
 
 <a href="{{ $pUrl }}" target="_blank" rel="noopener noreferrer" 
-   class="inline-flex items-center justify-center px-4 py-2 group transition-all duration-300 ease-out transform hover:scale-120 hover:-translate-y-2 active:scale-95 select-none text-center cursor-pointer logo-air-flutter">
+   class="inline-flex items-center justify-center px-4 py-2 group transition-all duration-300 ease-out transform hover:scale-108 hover:-translate-y-1.5 active:scale-95 select-none text-center cursor-pointer logo-air-flutter">
 
     {{-- 1. Direct Image Logo (Custom Logo URL or Brand Image) --}}
     @if(!empty($pLogoUrl))
         <img src="{{ \Illuminate\Support\Str::startsWith($pLogoUrl, ['http://', 'https://']) ? $pLogoUrl : asset(ltrim($pLogoUrl, '/')) }}" 
              alt="{{ $pName }}" 
-             class="h-16 sm:h-20 md:h-22 max-w-[280px] sm:max-w-[320px] w-auto object-contain rounded-xl drop-shadow-[0_4px_16px_rgba(0,0,0,0.14)] group-hover:drop-shadow-[0_10px_30px_rgba(0,0,0,0.25)] group-hover:scale-108 transition-all duration-300"
+             class="h-20 sm:h-24 md:h-28 lg:h-32 max-w-[300px] sm:max-w-[360px] md:max-w-[420px] w-auto object-contain rounded-2xl drop-shadow-[0_6px_20px_rgba(0,0,0,0.12)] group-hover:drop-shadow-[0_12px_32px_rgba(0,0,0,0.22)] group-hover:scale-106 transition-all duration-300"
              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
         <div class="hidden items-center gap-3">
             <span class="w-4 h-4 rounded-full bg-pink-500 shadow-[0_2px_10px_rgba(236,72,153,0.5)]"></span>
@@ -41,7 +41,7 @@
     @elseif($isMitlance)
         <img src="{{ asset('images/mitlance-logo.png') }}" 
              alt="Mitlance" 
-             class="h-16 sm:h-20 md:h-22 max-w-[280px] sm:max-w-[320px] w-auto object-contain drop-shadow-[0_4px_16px_rgba(79,70,229,0.3)] group-hover:drop-shadow-[0_8px_28px_rgba(79,70,229,0.6)] group-hover:scale-108 transition-all duration-300"
+             class="h-20 sm:h-24 md:h-28 lg:h-32 max-w-[300px] sm:max-w-[360px] md:max-w-[420px] w-auto object-contain drop-shadow-[0_6px_20px_rgba(79,70,229,0.25)] group-hover:drop-shadow-[0_12px_32px_rgba(79,70,229,0.5)] group-hover:scale-106 transition-all duration-300"
              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
         <div class="hidden items-center gap-3">
             <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-indigo-700 to-indigo-500 text-white font-extrabold flex items-center justify-center text-2xl shadow-[0_4px_16px_rgba(79,70,229,0.4)] group-hover:rotate-6 transition-all duration-300">M</div>

@@ -1393,22 +1393,22 @@ window.blogArticlesCarousel = function() {
 
         <!-- 2-Row Smooth Floating & Rotating Carousel Track (4 per row, 8 total) -->
         <div class="space-y-8 sm:space-y-10 pt-2">
-            <!-- Row 1: 4 Cards Leftward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-10 md:py-12 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+            <!-- Row 1: Cards Leftward Smooth Carousel -->
+            <div class="partner-marquee-container relative overflow-hidden py-10 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
                 <div class="partner-marquee-left flex items-center gap-8 sm:gap-12 md:gap-16">
                     @foreach(array_merge($workRow1, $workRow1, $workRow1, $workRow1) as $idx => $partner)
-                    <div class="w-[280px] sm:w-[320px] md:w-[360px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
+                    <div class="w-[300px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx, 'gradientPrefix' => 'work1'])
                     </div>
                     @endforeach
                 </div>
             </div>
 
-            <!-- Row 2: 4 Cards Rightward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-10 md:py-12 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+            <!-- Row 2: Cards Rightward Smooth Carousel -->
+            <div class="partner-marquee-container relative overflow-hidden py-10 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
                 <div class="partner-marquee-right flex items-center gap-8 sm:gap-12 md:gap-16">
                     @foreach(array_merge($workRow2, $workRow2, $workRow2, $workRow2) as $idx => $partner)
-                    <div class="w-[280px] sm:w-[320px] md:w-[360px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
+                    <div class="w-[300px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx + 4, 'gradientPrefix' => 'work2'])
                     </div>
                     @endforeach
@@ -1464,22 +1464,22 @@ window.blogArticlesCarousel = function() {
 
         <!-- 2-Row Smooth Floating & Rotating Carousel Track (4 per row, 8 total) -->
         <div class="space-y-8 sm:space-y-10 pt-2">
-            <!-- Row 1: 4 Cards Leftward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-10 md:py-12 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+            <!-- Row 1: Cards Leftward Smooth Carousel -->
+            <div class="partner-marquee-container relative overflow-hidden py-10 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
                 <div class="partner-marquee-left flex items-center gap-8 sm:gap-12 md:gap-16">
                     @foreach(array_merge($trainRow1, $trainRow1, $trainRow1, $trainRow1) as $idx => $partner)
-                    <div class="w-[280px] sm:w-[320px] md:w-[360px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
+                    <div class="w-[300px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx, 'gradientPrefix' => 'train1'])
                     </div>
                     @endforeach
                 </div>
             </div>
 
-            <!-- Row 2: 4 Cards Rightward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-10 md:py-12 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+            <!-- Row 2: Cards Rightward Smooth Carousel -->
+            <div class="partner-marquee-container relative overflow-hidden py-10 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
                 <div class="partner-marquee-right flex items-center gap-8 sm:gap-12 md:gap-16">
                     @foreach(array_merge($trainRow2, $trainRow2, $trainRow2, $trainRow2) as $idx => $partner)
-                    <div class="w-[280px] sm:w-[320px] md:w-[360px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
+                    <div class="w-[300px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx + 4, 'gradientPrefix' => 'train2'])
                     </div>
                     @endforeach
