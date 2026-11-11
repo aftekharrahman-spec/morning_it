@@ -62,11 +62,11 @@ class TrainingStudentFeedbackTest extends TestCase
         // Ensure old generic placeholders are absent
         $response->assertDontSee('Morning-IT Trainee');
 
-        // Verify the Flagship Mastercourse spotlight automatic slideshow with course banners
+        // Verify the Flagship Mastercourse spotlight strictly has 2 slides (Graphic Design + UI/UX Banner)
         $response->assertSee('aria-label="Training spotlight visual slideshow"', false)
             ->assertSee('graphic-design-brand-identity-training.jpg', false)
             ->assertSee('training-uiux-design-banner.jpg', false)
-            ->assertSee('totalSlides: 6', false);
+            ->assertSee('totalSlides: 2', false);
     }
 
     public function test_services_page_uses_updated_dark_agency_banners(): void

@@ -90,7 +90,7 @@ class TrainingFlagshipSpotlightTest extends TestCase
         $response->assertDontSee('LIVE LAB ENVIRONMENT', false);
     }
 
-    public function test_training_spotlight_slideshow_renders_all_promotional_slides(): void
+    public function test_training_spotlight_slideshow_strictly_holds_two_slides(): void
     {
         $mentor = User::create([
             'name' => 'Lead Mentor',
@@ -120,30 +120,44 @@ class TrainingFlagshipSpotlightTest extends TestCase
         $response = $this->get(route('training'));
 
         $response->assertOk();
+        // Spotlight section must have only the 2 slides: Graphic Design & Brand Identity + UI/UX Banner
+        $response->assertSee('graphic-design-brand-identity-training.jpg');
+        $response->assertSee('training-uiux-design-banner.jpg');
+        $response->assertSee('totalSlides: 2', false);
+
+        // Hero section slideshow must have the promotional track banners & tech lab banner
+        $response->assertSee('Training hero visual slideshow');
         $response->assertSee('training-graphic-design-admission-open.jpg');
         $response->assertSee('training-video-editing.jpg');
         $response->assertSee('training-digital-marketing-growth.jpg');
         $response->assertSee('training-web-design-development.jpg');
-        $response->assertSee('graphic-design-brand-identity-training.jpg');
-        $response->assertSee('Training spotlight visual slideshow');
-        $response->assertSee('Previous Slide');
-        $response->assertSee('Next Slide');
+        $response->assertSee('morning-it-training-lab-banner.jpg');
     }
 
-    public function test_migration_persists_training_spotlight_slides_and_interval(): void
+    public function test_migration_persists_training_hero_and_spotlight_slides(): void
     {
-        $rawSlides = SiteSetting::get('training_spotlight_slides');
-        $this->assertNotNull($rawSlides);
-        $slides = json_decode($rawSlides, true);
-        $this->assertIsArray($slides);
-        $this->assertContains('/images/training-graphic-design-admission-open.jpg', $slides);
-        $this->assertContains('/images/training-video-editing.jpg', $slides);
-        $this->assertContains('/images/training-digital-marketing-growth.jpg', $slides);
-        $this->assertContains('/images/training-web-design-development.jpg', $slides);
-        $this->assertEquals('4000', SiteSetting::get('training_spotlight_slideshow_interval'));
+        // Spotlight slides must strictly have 2 slides
+        $rawSpotlight = SiteSetting::get('training_spotlight_slides');
+        $this->assertNotNull($rawSpotlight);
+        $spotlightSlides = json_decode($rawSpotlight, true);
+        $this->assertCount(2, $spotlightSlides);
+        $this->assertEquals('/images/graphic-design-brand-identity-training.jpg', $spotlightSlides[0]);
+        $this->assertEquals('/images/training-uiux-design-banner.jpg', $spotlightSlides[1]);
+
+        // Hero slides must have the 6 slides
+        $rawHero = SiteSetting::get('training_hero_slides');
+        $this->assertNotNull($rawHero);
+        $heroSlides = json_decode($rawHero, true);
+        $this->assertIsArray($heroSlides);
+        $this->assertContains('/images/morning-it-training-lab-banner.jpg', $heroSlides);
+        $this->assertContains('/images/training/training-graphic-design-admission-open.jpg', $heroSlides);
+        $this->assertContains('/images/training/training-video-editing.jpg', $heroSlides);
+        $this->assertContains('/images/training/training-digital-marketing-growth.jpg', $heroSlides);
+        $this->assertContains('/images/training/training-web-design-development.jpg', $heroSlides);
+        $this->assertEquals('4000', SiteSetting::get('training_hero_slideshow_interval'));
     }
 
-    public function test_admin_can_update_training_spotlight_slides(): void
+    public function test_admin_can_update_training_hero_and_spotlight_slides(): void
     {
         $admin = User::create([
             'name' => 'Admin User',
@@ -155,18 +169,27 @@ class TrainingFlagshipSpotlightTest extends TestCase
             'is_approved' => true,
         ]);
 
-        $customSlides = [
-            '/images/training-graphic-design-admission-open.jpg',
-            '/images/training-video-editing.jpg',
+        $customHeroSlides = [
+            '/images/morning-it-training-lab-banner.jpg',
+            '/images/training/training-video-editing.jpg',
+        ];
+
+        $customSpotlightSlides = [
+            '/images/graphic-design-brand-identity-training.jpg',
+            '/images/training-uiux-design-banner.jpg',
         ];
 
         $response = $this->actingAs($admin)->post(route('admin.training-page.update'), [
-            'training_spotlight_slides' => json_encode($customSlides),
-            'training_spotlight_slideshow_interval' => '5000',
+            'training_hero_slides' => json_encode($customHeroSlides),
+            'training_hero_slideshow_interval' => '5000',
+            'training_spotlight_slides' => json_encode($customSpotlightSlides),
+            'training_spotlight_slideshow_interval' => '3000',
         ]);
 
         $response->assertRedirect(route('admin.training-page.index'));
-        $this->assertEquals(json_encode($customSlides), SiteSetting::get('training_spotlight_slides'));
-        $this->assertEquals('5000', SiteSetting::get('training_spotlight_slideshow_interval'));
+        $this->assertEquals(json_encode($customHeroSlides), SiteSetting::get('training_hero_slides'));
+        $this->assertEquals('5000', SiteSetting::get('training_hero_slideshow_interval'));
+        $this->assertEquals(json_encode($customSpotlightSlides), SiteSetting::get('training_spotlight_slides'));
+        $this->assertEquals('3000', SiteSetting::get('training_spotlight_slideshow_interval'));
     }
 }

@@ -39,6 +39,8 @@ class AdminTrainingPageController extends Controller
             'training_hero_cta_2_text',
             'training_hero_cta_2_url',
             'training_hero_video_url',
+            'training_hero_slides',
+            'training_hero_slideshow_interval',
             'training_stat_1_number',
             'training_stat_1_label',
             'training_stat_2_number',
@@ -127,10 +129,6 @@ class AdminTrainingPageController extends Controller
                 if (!is_array($existingSlides) || empty($existingSlides)) {
                     $existingSlides = [
                         '/images/graphic-design-brand-identity-training.jpg',
-                        '/images/training-graphic-design-admission-open.jpg',
-                        '/images/training-video-editing.jpg',
-                        '/images/training-digital-marketing-growth.jpg',
-                        '/images/training-web-design-development.jpg',
                         '/images/training-uiux-design-banner.jpg',
                     ];
                 }
@@ -177,6 +175,15 @@ class AdminTrainingPageController extends Controller
             'training_hero_title' => 'শুধু কোর্স নয়, প্র্যাকটিক্যাল ল্যাব, লাইভ প্রজেক্ট ও রিয়েল ক্যারিয়ার ট্রেইনিং',
             'training_hero_subtitle' => 'চাঁপাইনবাবগঞ্জ সদর ল্যাবে অফলাইন সরাসরি ক্লাস অথবা ঘরে বসে দেশসেরা লাইভ অনলাইন ট্রেনিং। রিয়েল ক্লায়েন্ট প্রজেক্ট ও ১০০% প্র্যাকটিক্যাল মেন্টরশিপের মাধ্যমে গড়ে তুলুন আপনার আন্তর্জাতিক ফ্রিল্যান্সিং ভবিষ্যৎ।',
             'training_hero_banner' => '/images/morning-it-training-lab-banner.jpg',
+            'training_hero_slides' => json_encode([
+                '/images/morning-it-training-lab-banner.jpg',
+                '/images/training/training-graphic-design-admission-open.jpg',
+                '/images/training/training-video-editing.jpg',
+                '/images/training/training-digital-marketing-growth.jpg',
+                '/images/training/training-web-design-development.jpg',
+                '/images/training/training-graphic-design-brand-identity.jpg',
+            ]),
+            'training_hero_slideshow_interval' => '4000',
             'training_hero_video_url' => '',
             'training_hero_cta_1_text' => 'ফ্ল্যাগশিপ মাস্টারকোর্স দেখুন ↓',
             'training_hero_cta_1_url' => '#flagship_mastercourse',
@@ -198,10 +205,6 @@ class AdminTrainingPageController extends Controller
             'training_spotlight_image' => '/images/graphic-design-brand-identity-training.jpg',
             'training_spotlight_slides' => json_encode([
                 '/images/graphic-design-brand-identity-training.jpg',
-                '/images/training-graphic-design-admission-open.jpg',
-                '/images/training-video-editing.jpg',
-                '/images/training-digital-marketing-growth.jpg',
-                '/images/training-web-design-development.jpg',
                 '/images/training-uiux-design-banner.jpg',
             ]),
             'training_spotlight_slideshow_interval' => '4000',

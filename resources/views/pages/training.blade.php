@@ -16,6 +16,29 @@
     }
     $heroBannerSrc = (str_starts_with($heroBanner, 'http://') || str_starts_with($heroBanner, 'https://')) ? $heroBanner : asset(ltrim($heroBanner, '/'));
 
+    $rawHeroSlides = \App\Models\SiteSetting::get('training_hero_slides', null);
+    $heroSlides = [];
+    if ($rawHeroSlides) {
+        $decodedHero = json_decode($rawHeroSlides, true);
+        if (is_array($decodedHero) && count($decodedHero) > 0) {
+            $heroSlides = array_values(array_filter($decodedHero));
+        }
+    }
+    if (empty($heroSlides)) {
+        $heroSlides = [
+            $heroBanner ?: '/images/morning-it-training-lab-banner.jpg',
+            '/images/training/training-graphic-design-admission-open.jpg',
+            '/images/training/training-video-editing.jpg',
+            '/images/training/training-digital-marketing-growth.jpg',
+            '/images/training/training-web-design-development.jpg',
+            '/images/training/training-graphic-design-brand-identity.jpg',
+        ];
+    }
+    $heroSlideshowInterval = (int) \App\Models\SiteSetting::get('training_hero_slideshow_interval', '4000');
+    if ($heroSlideshowInterval < 2000) {
+        $heroSlideshowInterval = 4000;
+    }
+
     $heroCta1Text = \App\Models\SiteSetting::get('training_hero_cta_1_text', 'ফ্ল্যাগশিপ মাস্টারকোর্স দেখুন ↓');
     $heroCta1Url = \App\Models\SiteSetting::get('training_hero_cta_1_url', '#flagship_mastercourse');
     $heroCta2Text = \App\Models\SiteSetting::get('training_hero_cta_2_text', 'ফ্রি কাউন্সেলিং ও ল্যাব বুকিং');
@@ -45,17 +68,12 @@
             $spotlightSlides = array_values(array_filter($decodedSpotlight));
         }
     }
-    $defaultSpotlightSlides = [
-        $spotlightImg ?: '/images/graphic-design-brand-identity-training.jpg',
-        '/images/training-graphic-design-admission-open.jpg',
-        '/images/training-video-editing.jpg',
-        '/images/training-digital-marketing-growth.jpg',
-        '/images/training-web-design-development.jpg',
-        '/images/training-uiux-design-banner.jpg',
-    ];
-
-    if (empty($spotlightSlides) || count($spotlightSlides) <= 2) {
-        $spotlightSlides = array_values(array_unique(array_merge($spotlightSlides, $defaultSpotlightSlides)));
+    // Flagship Spotlight Section strictly holds only the original image + the UI/UX design banner
+    if (empty($spotlightSlides) || count($spotlightSlides) > 2) {
+        $spotlightSlides = [
+            $spotlightImg ?: '/images/graphic-design-brand-identity-training.jpg',
+            '/images/training-uiux-design-banner.jpg',
+        ];
     }
     $spotlightSlideshowInterval = (int) \App\Models\SiteSetting::get('training_spotlight_slideshow_interval', '4000');
     if ($spotlightSlideshowInterval < 2000) {
@@ -246,18 +264,107 @@
                     </div>
                 </div>
 
-                <!-- Right: Visual Hero Media Showcase (Clean, Minimalist & Uncropped) -->
-                <div class="lg:col-span-5 relative flex items-center justify-center">
+                <!-- Right: Visual Hero Media Showcase (Automatic Slideshow, Clean & Uncropped) -->
+                <div class="lg:col-span-5 relative flex items-center justify-center"
+                     x-data="{
+                         heroActive: 0,
+                         heroTotal: {{ count($heroSlides) }},
+                         heroTimer: null,
+                         touchStartX: 0,
+                         touchEndX: 0,
+                         start() {
+                             this.stop();
+                             if (this.heroTotal > 1) {
+                                 this.heroTimer = setInterval(() => {
+                                     this.next();
+                                 }, {{ $heroSlideshowInterval }});
+                             }
+                         },
+                         stop() {
+                             if (this.heroTimer) {
+                                 clearInterval(this.heroTimer);
+                                 this.heroTimer = null;
+                             }
+                         },
+                         next() {
+                             this.heroActive = (this.heroActive + 1) % this.heroTotal;
+                         },
+                         prev() {
+                             this.heroActive = (this.heroActive - 1 + this.heroTotal) % this.heroTotal;
+                         },
+                         goTo(idx) {
+                             this.heroActive = idx;
+                         },
+                         handleTouchStart(e) {
+                             this.touchStartX = e.changedTouches[0].screenX;
+                         },
+                         handleTouchEnd(e) {
+                             this.touchEndX = e.changedTouches[0].screenX;
+                             if (this.touchStartX - this.touchEndX > 40) this.next();
+                             if (this.touchEndX - this.touchStartX > 40) this.prev();
+                         }
+                     }"
+                     x-init="start()"
+                     @mouseenter="stop()"
+                     @mouseleave="start()">
                     <div class="relative w-full max-w-lg lg:max-w-none group">
                         <!-- Subtle Ambient Glow -->
                         <div class="absolute -inset-1.5 bg-gradient-to-tr from-pink-500/20 via-rose-500/15 to-indigo-500/20 rounded-3xl blur-xl opacity-50 group-hover:opacity-80 transition duration-700 pointer-events-none"></div>
 
-                        <!-- Clean Frame with Natural Aspect Ratio (Zero Crop, No Clutter) -->
-                        <div class="relative bg-white rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-200/80 group-hover:border-pink-300 transition-all duration-500">
-                            <img src="{{ $heroBannerSrc }}" 
-                                 alt="Morning-IT Training Lab & Students" 
-                                 class="w-full h-auto block rounded-3xl select-none transform group-hover:scale-[1.015] transition-transform duration-700 ease-out" 
-                                 onerror="this.onerror=null; this.src='{{ asset('images/morning-it-training-lab-banner.jpg') }}';">
+                        <!-- Clean Frame with Aspect Ratio (Zero Crop, No Clutter) -->
+                        <div class="relative bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-200/80 group-hover:border-pink-300 transition-all duration-500 aspect-[16/10] sm:aspect-[4/3]"
+                             aria-label="Training hero visual slideshow"
+                             aria-roledescription="carousel"
+                             @touchstart.passive="handleTouchStart($event)"
+                             @touchend.passive="handleTouchEnd($event)">
+                            <div class="flex w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                                 :style="`transform: translateX(-${heroActive * 100}%);`">
+                                @foreach($heroSlides as $hIdx => $hImg)
+                                @php
+                                    $cleanHPath = ltrim(explode('?', $hImg)[0], '/');
+                                    $hVer = (!str_starts_with($hImg, 'http') && file_exists(public_path($cleanHPath)))
+                                        ? filemtime(public_path($cleanHPath))
+                                        : '20261111';
+                                    $hSrc = (str_starts_with($hImg, 'http://') || str_starts_with($hImg, 'https://'))
+                                        ? $hImg
+                                        : asset($cleanHPath) . '?v=' . $hVer;
+                                @endphp
+                                <div class="w-full h-full shrink-0 relative overflow-hidden flex items-center justify-center bg-slate-950"
+                                     role="group"
+                                     aria-roledescription="slide"
+                                     aria-label="Hero Slide {{ $hIdx + 1 }} of {{ count($heroSlides) }}">
+                                    <img src="{{ $hSrc }}"
+                                         alt=""
+                                         aria-hidden="true"
+                                         class="absolute inset-0 w-full h-full object-cover blur-2xl opacity-40 scale-110 pointer-events-none select-none">
+                                    <img src="{{ $hSrc }}" 
+                                         alt="Training Program Overview - Slide {{ $hIdx + 1 }}" 
+                                         class="relative z-10 w-full h-full object-contain select-none transform group-hover:scale-[1.01] transition-transform duration-700 ease-out" 
+                                         onerror="this.onerror=null; this.src='{{ asset('images/morning-it-training-lab-banner.jpg') }}';">
+                                </div>
+                                @endforeach
+                            </div>
+
+                            @if(count($heroSlides) > 1)
+                            <!-- Left & Right Arrow Controls -->
+                            <button type="button" @click.stop="prev()" aria-label="Previous Slide"
+                                    class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/65 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-85 group-hover:opacity-100 transition-all backdrop-blur-md border border-white/25 shadow-lg cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                            </button>
+                            <button type="button" @click.stop="next()" aria-label="Next Slide"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/65 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-85 group-hover:opacity-100 transition-all backdrop-blur-md border border-white/25 shadow-lg cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+
+                            <!-- Bottom Dots Indicator -->
+                            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/15">
+                                @foreach($heroSlides as $hIdx => $h)
+                                <button type="button" @click.stop="goTo({{ $hIdx }})" aria-label="Go to slide {{ $hIdx + 1 }}"
+                                        class="h-2 rounded-full transition-all duration-300 cursor-pointer"
+                                        :class="heroActive === {{ $hIdx }} ? 'w-6 bg-[#E11D74] shadow-md shadow-pink-500/50' : 'w-2 bg-white/60 hover:bg-white'"></button>
+                                @endforeach
+                            </div>
+                            @endif
                         </div>
                     </div>
                 </div>

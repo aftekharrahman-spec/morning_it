@@ -157,6 +157,81 @@
                             @endphp
                             <img src="{{ $heroBannerSrc }}" alt="Hero Banner Preview" class="w-full max-h-48 object-cover rounded-xl shadow-md border border-slate-200">
                         </div>
+
+
+                    <!-- Hero Slideshow Manager -->
+                    <div class="space-y-3 pt-4 border-t border-slate-100 md:col-span-2"
+                         x-data="{
+                             heroSlides: {{ json_encode(json_decode($settings['training_hero_slides'] ?? '[]', true) ?: [
+                                 $settings['training_hero_banner'] ?? '/images/morning-it-training-lab-banner.jpg',
+                                 '/images/training/training-graphic-design-admission-open.jpg',
+                                 '/images/training/training-video-editing.jpg',
+                                 '/images/training/training-digital-marketing-growth.jpg',
+                                 '/images/training/training-web-design-development.jpg',
+                                 '/images/training/training-graphic-design-brand-identity.jpg'
+                             ]) }},
+                             heroInterval: {{ json_encode($settings['training_hero_slideshow_interval'] ?? '4000') }},
+                             newHeroSlideUrl: '',
+                             addHeroSlide() {
+                                 const clean = (this.newHeroSlideUrl || '').trim();
+                                 if (clean) {
+                                     this.heroSlides.push(clean);
+                                     this.newHeroSlideUrl = '';
+                                 }
+                             },
+                             removeHeroSlide(idx) {
+                                 if (this.heroSlides.length <= 1) return;
+                                 this.heroSlides.splice(idx, 1);
+                             },
+                             resetHeroSlides() {
+                                 this.heroSlides = [
+                                     '/images/morning-it-training-lab-banner.jpg',
+                                     '/images/training/training-graphic-design-admission-open.jpg',
+                                     '/images/training/training-video-editing.jpg',
+                                     '/images/training/training-digital-marketing-growth.jpg',
+                                     '/images/training/training-web-design-development.jpg',
+                                     '/images/training/training-graphic-design-brand-identity.jpg'
+                                 ];
+                             }
+                         }">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="block text-xs font-bold text-slate-700">হিরো ব্যানার স্লাইডশো (Training Hero Slideshow)</label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" @click="resetHeroSlides()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">
+                                    ডিফল্ট স্লাইড রিস্টোর
+                                </button>
+                                <select name="training_hero_slideshow_interval" x-model="heroInterval" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-bold text-pink-600 bg-white">
+                                    <option value="3000">গতি: ৩ সেকেন্ড</option>
+                                    <option value="4000">গতি: ৪ সেকেন্ড</option>
+                                    <option value="5000">গতি: ৫ সেকেন্ড</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="training_hero_slides" :value="JSON.stringify(heroSlides)">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                            <template x-for="(slide, idx) in heroSlides" :key="idx">
+                                <div class="p-2.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+                                    <div class="aspect-[16/10] rounded-xl overflow-hidden bg-[#050B1C] flex items-center justify-center relative">
+                                        <img :src="slide" alt="Hero Slide" class="w-full h-full object-contain">
+                                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-bold" x-text="'Slide #' + (idx + 1)"></span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="text" x-model="heroSlides[idx]" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-mono bg-white">
+                                        <button type="button" @click="removeHeroSlide(idx)" :disabled="heroSlides.length <= 1" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold disabled:opacity-40 cursor-pointer">✕</button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="text" x-model="newHeroSlideUrl" @keydown.enter.prevent="addHeroSlide()" placeholder="নতুন স্লাইড ইমেজের URL দিন (/images/... বা https://...)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:border-pink-500 focus:outline-none">
+                            <button type="button" @click="addHeroSlide()" class="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold transition-colors cursor-pointer">
+                                + স্লাইড যোগ করুন
+                            </button>
+                        </div>
+                    </div>
                     </div>
                 </div>
 
@@ -241,10 +316,6 @@
                          x-data="{
                              slides: {{ json_encode(json_decode($settings['training_spotlight_slides'] ?? '[]', true) ?: [
                                  $settings['training_spotlight_image'] ?? '/images/graphic-design-brand-identity-training.jpg',
-                                 '/images/training-graphic-design-admission-open.jpg',
-                                 '/images/training-video-editing.jpg',
-                                 '/images/training-digital-marketing-growth.jpg',
-                                 '/images/training-web-design-development.jpg',
                                  '/images/training-uiux-design-banner.jpg'
                              ]) }},
                              interval: {{ json_encode($settings['training_spotlight_slideshow_interval'] ?? '4000') }},
@@ -263,10 +334,6 @@
                              resetSlides() {
                                  this.slides = [
                                      '/images/graphic-design-brand-identity-training.jpg',
-                                     '/images/training-graphic-design-admission-open.jpg',
-                                     '/images/training-video-editing.jpg',
-                                     '/images/training-digital-marketing-growth.jpg',
-                                     '/images/training-web-design-development.jpg',
                                      '/images/training-uiux-design-banner.jpg'
                                  ];
                              }
@@ -275,7 +342,7 @@
                             <label class="block text-xs font-bold text-slate-700">স্পটলাইট কোর্সের ব্যানার ও ইমেজ স্লাইডশো (Spotlight Slideshow)</label>
                             <div class="flex items-center gap-2">
                                 <button type="button" @click="resetSlides()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">
-                                    ডিফল্ট স্লাইড রিস্টোর
+                                    ডিফল্ট ২টি স্লাইড রিস্টোর
                                 </button>
                                 <select name="training_spotlight_slideshow_interval" x-model="interval" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-bold text-pink-600 bg-white">
                                     <option value="3000">গতি: ৩ সেকেন্ড</option>
