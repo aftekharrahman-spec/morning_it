@@ -65,3 +65,4 @@ class HomeMobileResponsivenessTest extends TestCase
         $response->assertSee('flex flex-col sm:flex-row items-stretch sm:items-center', false);
     }
 }
+
