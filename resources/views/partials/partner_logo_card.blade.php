@@ -30,22 +30,22 @@
     @if(!empty($pLogoUrl))
         <img src="{{ \Illuminate\Support\Str::startsWith($pLogoUrl, ['http://', 'https://']) ? $pLogoUrl : asset(ltrim($pLogoUrl, '/')) }}" 
              alt="{{ $pName }}" 
-             class="h-20 sm:h-24 md:h-28 lg:h-32 max-w-[300px] sm:max-w-[360px] md:max-w-[420px] w-auto object-contain rounded-2xl drop-shadow-[0_6px_20px_rgba(0,0,0,0.12)] group-hover:drop-shadow-[0_12px_32px_rgba(0,0,0,0.22)] group-hover:scale-106 transition-all duration-300"
+             class="h-16 sm:h-24 md:h-28 lg:h-32 max-w-[240px] sm:max-w-[360px] md:max-w-[420px] w-auto object-contain rounded-2xl drop-shadow-[0_4px_16px_rgba(0,0,0,0.12)] group-hover:drop-shadow-[0_12px_32px_rgba(0,0,0,0.22)] group-hover:scale-106 transition-all duration-300"
              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-        <div class="hidden items-center gap-3">
-            <span class="w-4 h-4 rounded-full bg-pink-500 shadow-[0_2px_10px_rgba(236,72,153,0.5)]"></span>
-            <span class="font-heading font-black text-3xl sm:text-4xl md:text-[40px] text-slate-800 tracking-tight">{{ $pName }}</span>
+        <div class="hidden items-center gap-2.5 sm:gap-3">
+            <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-pink-500 shadow-[0_2px_10px_rgba(236,72,153,0.5)]"></span>
+            <span class="font-heading font-black text-2xl sm:text-4xl md:text-[40px] text-slate-800 tracking-tight">{{ $pName }}</span>
         </div>
 
     {{-- 2. Presets & Smart Brand Logo Fallbacks --}}
     @elseif($isMitlance)
         <img src="{{ asset('images/mitlance-logo.png') }}" 
              alt="Mitlance" 
-             class="h-20 sm:h-24 md:h-28 lg:h-32 max-w-[300px] sm:max-w-[360px] md:max-w-[420px] w-auto object-contain drop-shadow-[0_6px_20px_rgba(79,70,229,0.25)] group-hover:drop-shadow-[0_12px_32px_rgba(79,70,229,0.5)] group-hover:scale-106 transition-all duration-300"
+             class="h-16 sm:h-24 md:h-28 lg:h-32 max-w-[240px] sm:max-w-[360px] md:max-w-[420px] w-auto object-contain drop-shadow-[0_4px_16px_rgba(79,70,229,0.25)] group-hover:drop-shadow-[0_12px_32px_rgba(79,70,229,0.5)] group-hover:scale-106 transition-all duration-300"
              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-        <div class="hidden items-center gap-3">
-            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-indigo-700 to-indigo-500 text-white font-extrabold flex items-center justify-center text-2xl shadow-[0_4px_16px_rgba(79,70,229,0.4)] group-hover:rotate-6 transition-all duration-300">M</div>
-            <span class="font-heading font-black text-3xl sm:text-4xl md:text-[40px] text-indigo-700 tracking-tight">Mitlance</span>
+        <div class="hidden items-center gap-2.5 sm:gap-3">
+            <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-indigo-700 to-indigo-500 text-white font-extrabold flex items-center justify-center text-xl sm:text-2xl shadow-[0_4px_16px_rgba(79,70,229,0.4)] group-hover:rotate-6 transition-all duration-300">M</div>
+            <span class="font-heading font-black text-2xl sm:text-4xl md:text-[40px] text-indigo-700 tracking-tight">Mitlance</span>
         </div>
 
     @elseif($isUpwork)

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth bg-white">
+<html lang="en" class="scroll-smooth bg-white overflow-x-hidden">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,6 +25,9 @@
         tailwind.config = {
             theme: {
                 extend: {
+                    screens: {
+                        'xs': '480px',
+                    },
                     colors: {
                         pink: {
                             500: '#E11D74',
@@ -67,7 +70,7 @@
     <!-- Tracking, Meta Verification & Analytics (GA4, GTM, Pixel, Search Console) -->
     @include('partials.analytics_head')
 </head>
-<body class="bg-white text-slate-900 antialiased selection:bg-pink-500 selection:text-white min-h-screen flex flex-col justify-between" x-data="{ videoModal: false, videoSrc: '' }">
+<body class="bg-white text-slate-900 antialiased selection:bg-pink-500 selection:text-white min-h-screen flex flex-col justify-between overflow-x-hidden" x-data="{ videoModal: false, videoSrc: '' }">
 
     <!-- Tracking NoScript Fallbacks (GTM noscript, Meta Pixel noscript) -->
     @include('partials.analytics_body')

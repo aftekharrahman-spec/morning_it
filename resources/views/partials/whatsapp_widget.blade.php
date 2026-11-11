@@ -34,7 +34,7 @@
          x-transition:leave-start="opacity-100 translate-y-0 scale-100"
          x-transition:leave-end="opacity-0 translate-y-4 scale-95"
          @click.away="open = false"
-         class="absolute bottom-20 right-0 w-[320px] sm:w-[350px] bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden text-slate-900"
+         class="absolute bottom-20 right-0 w-[calc(100vw-2rem)] sm:w-[350px] max-w-[350px] bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden text-slate-900"
          style="display: none;">
         
         <!-- Header -->

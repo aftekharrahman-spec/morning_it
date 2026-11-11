@@ -111,13 +111,13 @@
 
                 <!-- Carousel Controls (Previous / Next Arrows) -->
                 <button type="button" @click="prev()" 
-                        class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/60 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
+                        class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-slate-900/70 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
                         title="পূর্ববর্তী ব্যানার">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                 </button>
 
                 <button type="button" @click="next()" 
-                        class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/60 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
+                        class="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-slate-900/70 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all backdrop-blur-md shadow-lg z-20 cursor-pointer"
                         title="পরবর্তী ব্যানার">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                 </button>
@@ -153,7 +153,7 @@
             <div class="lg:col-span-6 space-y-7 text-left">
                 
                 <!-- 3-Line Bold Impact Headline -->
-                <h1 class="font-heading font-extrabold text-4xl sm:text-5xl lg:text-[48px] xl:text-[54px] text-slate-950 leading-[1.12] tracking-tight">
+                <h1 class="font-heading font-extrabold text-[28px] xs:text-3xl sm:text-5xl lg:text-[48px] xl:text-[54px] text-slate-950 leading-[1.15] tracking-tight break-words">
                     <span data-cms-text="hero_headline_1">{{ \App\Models\SiteSetting::get('hero_headline_1', 'Looking For') }}</span><br>
                     <span data-cms-text="hero_headline_2" class="text-slate-950">{{ \App\Models\SiteSetting::get('hero_headline_2', 'Best IT Course') }}</span><br>
                     <span data-cms-text="hero_headline_3" class="text-pink-600">{{ \App\Models\SiteSetting::get('hero_headline_3', 'In Rajshahi, Chapainawabganj?') }}</span>
@@ -176,31 +176,31 @@
                     <img data-cms-image="hero_image_url" 
                          src="{{ asset(ltrim(\App\Models\SiteSetting::get('hero_image_url', '/images/hero-real-students.jpg'), '/')) }}" 
                          alt="Morning-IT Tech Workspace & Practical Lab in Chapainawabganj" 
-                         class="w-full h-[360px] sm:h-[420px] lg:h-[450px] object-cover group-hover:scale-105 transition-transform duration-700">
+                         class="w-full h-[240px] xs:h-[290px] sm:h-[420px] lg:h-[450px] object-cover group-hover:scale-105 transition-transform duration-700">
                     
                     <!-- Top Admission Badge -->
-                    <div class="absolute top-5 left-5">
-                        <span class="px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#E11D74] text-white shadow-xl uppercase tracking-wider flex items-center gap-2 glow-breathe">
-                            <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                    <div class="absolute top-3 left-3 sm:top-5 sm:left-5">
+                        <span class="px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-extrabold bg-[#E11D74] text-white shadow-xl uppercase tracking-wider flex items-center gap-1.5 sm:gap-2 glow-breathe">
+                            <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white animate-ping"></span>
                             <span data-cms-text="hero_badge_text">{{ \App\Models\SiteSetting::get('hero_badge_text', 'ADMISSION OPEN — 2026-27') }}</span>
                         </span>
                     </div>
 
                     <!-- Floating Ambient Live Stats Pill 1 -->
-                    <div class="absolute bottom-5 left-5 hidden sm:flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/95 backdrop-blur-md border border-white/40 shadow-2xl animate-float">
-                        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-pink-500 to-rose-500 text-white flex items-center justify-center text-sm font-black shadow-md">
-                            <svg class="w-4 h-4 text-white fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <div class="absolute bottom-3 left-3 sm:bottom-5 sm:left-5 flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-xl sm:rounded-2xl bg-white/95 backdrop-blur-md border border-white/40 shadow-xl sm:shadow-2xl animate-float">
+                        <div class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-tr from-pink-500 to-rose-500 text-white flex items-center justify-center text-xs sm:text-sm font-black shadow-md">
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                         </div>
                         <div>
-                            <p class="text-xs font-black text-slate-900 leading-tight">100% Practical</p>
-                            <p class="text-[10px] text-slate-500 font-bold">Live Marketplace Training</p>
+                            <p class="text-[11px] sm:text-xs font-black text-slate-900 leading-tight">100% Practical</p>
+                            <p class="text-[9px] sm:text-[10px] text-slate-500 font-bold">Live Marketplace Training</p>
                         </div>
                     </div>
 
                     <!-- Floating Ambient Live Stats Pill 2 -->
-                    <div class="absolute top-5 right-5 hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#0A1128]/90 text-white backdrop-blur-md border border-white/20 shadow-2xl animate-float-reverse">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span class="text-[11px] font-extrabold">১২ মাস মাস্টারকোর্স</span>
+                    <div class="absolute top-3 right-3 sm:top-5 sm:right-5 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-2 rounded-xl sm:rounded-2xl bg-[#0A1128]/90 text-white backdrop-blur-md border border-white/20 shadow-xl sm:shadow-2xl animate-float-reverse">
+                        <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-[10px] sm:text-[11px] font-extrabold">১২ মাস মাস্টারকোর্স</span>
                     </div>
                 </div>
             </div>
@@ -216,12 +216,12 @@
 <section data-section-id="lab" data-section-name="2. Lab & Workstations" data-section-key="section_lab_enabled" class="py-6 bg-white {{ !$labEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         
-        <div class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/90 shadow-[0_4px_30px_rgba(0,0,0,0.04)]">
+        <div class="bg-white rounded-3xl p-5 sm:p-8 md:p-10 border border-slate-200/90 shadow-[0_4px_30px_rgba(0,0,0,0.04)]">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                 
                 <!-- Left Authentic Real Computer Training Lab Photo -->
                 <div class="lg:col-span-5 relative rounded-2xl overflow-hidden shadow-lg border border-slate-200 group">
-                    <img data-cms-image="sec2_image_url" src="{{ asset(ltrim(\App\Models\SiteSetting::get('sec2_image_url', 'images/offline-class.jpg'), '/')) }}" alt="Morning-IT Offline Classroom Computer Lab in Chapainawabganj" class="w-full h-[260px] sm:h-[300px] object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img data-cms-image="sec2_image_url" src="{{ asset(ltrim(\App\Models\SiteSetting::get('sec2_image_url', 'images/offline-class.jpg'), '/')) }}" alt="Morning-IT Offline Classroom Computer Lab in Chapainawabganj" class="w-full h-[220px] xs:h-[260px] sm:h-[300px] object-cover group-hover:scale-105 transition-transform duration-500">
                 </div>
 
                 <!-- Right Content & Stats -->
@@ -235,7 +235,7 @@
                     </p>
 
                     <!-- 4 Counter Stats -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 border-t border-slate-100">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2 border-t border-slate-100">
                         <div>
                             <p class="font-heading font-black text-2xl text-slate-900">2400+</p>
                             <p class="text-xs text-slate-500 font-medium">Students Trained</p>
@@ -295,7 +295,7 @@
 <section data-section-id="agency_services" data-section-name="3. Agency Services Showcase" data-section-key="section_categories_enabled" class="py-14 sm:py-20 bg-[#FAFAFC] border-y border-slate-100 {{ !$agencyServicesEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-            <div class="relative overflow-hidden rounded-[2rem] bg-[#0A1128] p-7 sm:p-9 lg:col-span-4 flex flex-col justify-between min-h-[360px]">
+            <div class="relative overflow-hidden rounded-[2rem] bg-[#0A1128] p-5 sm:p-8 md:p-9 lg:col-span-4 flex flex-col justify-between min-h-[360px]">
                 <div class="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-pink-500/20 blur-3xl" aria-hidden="true"></div>
                 <div class="absolute -bottom-24 -left-20 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl" aria-hidden="true"></div>
                 <div class="relative space-y-5">
@@ -304,11 +304,11 @@
                         Morning-IT Digital Agency
                     </span>
                     <div class="space-y-3">
-                        <h2 class="font-heading text-3xl sm:text-4xl font-black leading-tight text-white">
+                        <h2 class="font-heading text-2xl xs:text-3xl sm:text-4xl font-black leading-tight text-white">
                             আপনার ব্যবসার জন্য
                             <span class="block bg-gradient-to-r from-pink-300 to-amber-200 bg-clip-text text-transparent">স্মার্ট ডিজিটাল সলিউশন</span>
                         </h2>
-                        <p class="max-w-md text-sm leading-relaxed text-slate-300">
+                        <p class="max-w-md text-xs sm:text-sm leading-relaxed text-slate-300">
                             ব্র্যান্ড ডিজাইন থেকে ওয়েব ডেভেলপমেন্ট ও ডিজিটাল মার্কেটিং—আপনার পরের প্রজেক্টে পাশে আছে আমাদের অভিজ্ঞ এজেন্সি টিম।
                         </p>
                     </div>
@@ -319,12 +319,12 @@
                         <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">ডেভেলপমেন্ট</span>
                         <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">ডিজিটাল গ্রোথ</span>
                     </div>
-                    <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3">
-                        <a href="{{ route('services') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#E11D74] to-[#C51162] px-5 py-3 text-xs font-extrabold text-white shadow-lg shadow-pink-950/30 transition hover:-translate-y-0.5">
+                    <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-2.5 sm:gap-3">
+                        <a href="{{ route('services') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#E11D74] to-[#C51162] px-5 py-3 text-xs font-extrabold text-white shadow-lg shadow-pink-950/30 transition hover:-translate-y-0.5">
                             সব সার্ভিস দেখুন
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6l6 6-6 6"/></svg>
                         </a>
-                        <a href="{{ route('services.order') }}" class="inline-flex items-center justify-center rounded-full border border-white/20 px-5 py-3 text-xs font-extrabold text-white transition hover:bg-white/10">
+                        <a href="{{ route('services.order') }}" class="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-white/20 px-5 py-3 text-xs font-extrabold text-white transition hover:bg-white/10">
                             প্রজেক্ট নিয়ে কথা বলুন
                         </a>
                     </div>
@@ -401,13 +401,13 @@
                         </div>
 
                         @if(count($agencyServiceSlides) > 1)
-                        <button type="button" @click.stop="prev()" aria-label="Previous service" class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/60 hover:bg-[#E11D74] text-white shadow-lg backdrop-blur transition sm:left-5 z-20">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        <button type="button" @click.stop="prev()" aria-label="Previous service" class="absolute left-2.5 sm:left-4 top-1/2 flex h-8 w-8 sm:h-10 sm:w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/70 hover:bg-[#E11D74] text-white shadow-lg backdrop-blur transition z-20 cursor-pointer">
+                            <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                         </button>
-                        <button type="button" @click.stop="next()" aria-label="Next service" class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/60 hover:bg-[#E11D74] text-white shadow-lg backdrop-blur transition sm:right-5 z-20">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        <button type="button" @click.stop="next()" aria-label="Next service" class="absolute right-2.5 sm:right-4 top-1/2 flex h-8 w-8 sm:h-10 sm:w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/70 hover:bg-[#E11D74] text-white shadow-lg backdrop-blur transition z-20 cursor-pointer">
+                            <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                         </button>
-                        <div class="absolute bottom-3 right-5 flex items-center gap-1.5 sm:bottom-4 sm:right-6 z-20 bg-slate-950/50 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10" aria-label="Choose a service slide">
+                        <div class="absolute bottom-2.5 right-3 flex items-center gap-1.5 sm:bottom-4 sm:right-6 z-20 bg-slate-950/60 backdrop-blur-md px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full border border-white/10" aria-label="Choose a service slide">
                             @foreach($agencyServiceSlides as $index => $slide)
                             <button type="button" @click.stop="active = {{ $index }}" :aria-current="active === {{ $index }} ? 'true' : 'false'" aria-label="Show {{ $slide['title'] }}" :class="active === {{ $index }} ? 'w-6 bg-[#E11D74]' : 'w-2 bg-white/60 hover:bg-white'" class="h-2 rounded-full transition-all duration-300"></button>
                             @endforeach
@@ -530,12 +530,12 @@
         </div>
 
         <!-- Flagship Hero Card for All In One Course -->
-        <div class="p-8 sm:p-12 rounded-3xl bg-white/5 border-2 border-white/10 backdrop-blur-md shadow-2xl space-y-10 shimmer-card interactive-card">
+        <div class="p-4 sm:p-8 md:p-12 rounded-3xl bg-white/5 border-2 border-white/10 backdrop-blur-md shadow-2xl space-y-8 sm:space-y-10 shimmer-card interactive-card">
             
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                 <!-- Left Details (7 Cols) -->
                 <div class="lg:col-span-7 space-y-6">
-                    <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
                         <span class="px-3.5 py-1.5 rounded-full bg-pink-500 text-white text-xs font-black shadow-md glow-breathe" data-cms-text="flagship_badge_admission">
                             {{ \App\Models\SiteSetting::get('flagship_badge_admission', 'সরাসরি ভর্তি চলছে') }}
                         </span>
@@ -642,15 +642,15 @@
                                 @endif
                             </div>
                             <div class="min-w-0">
-                                <strong class="text-white block font-bold truncate">{{ $sTitle }}</strong>
-                                <span class="text-[11px] text-slate-300 block truncate">{{ $sDesc }}</span>
+                                <strong class="text-white block font-bold break-words leading-snug">{{ $sTitle }}</strong>
+                                <span class="text-[11px] text-slate-300 block break-words leading-tight">{{ $sDesc }}</span>
                             </div>
                         </div>
                         @endforeach
                     </div>
 
                     <!-- Price & CTA Bar -->
-                    <div class="p-6 rounded-2xl bg-gradient-to-r from-pink-600/30 via-slate-900 to-amber-500/20 border border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-pink-600/30 via-slate-900 to-amber-500/20 border border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <span class="text-[11px] text-slate-300 uppercase tracking-wider font-bold block">সম্পূর্ণ কোর্স ফি (Full Program Fee):</span>
                             <div class="flex items-baseline gap-2">
@@ -660,7 +660,7 @@
                         </div>
 
                         <div class="flex items-center gap-3">
-                            <a href="{{ route('courses.index') }}#enrollNow" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-[#E11D74] to-[#C51162] hover:from-[#C51162] hover:to-[#A00D50] text-white font-black text-xs sm:text-sm shadow-xl shadow-pink-500/30 transition-all hover:scale-105 glow-breathe">
+                            <a href="{{ route('courses.index') }}#enrollNow" class="w-full sm:w-auto text-center justify-center px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#E11D74] to-[#C51162] hover:from-[#C51162] hover:to-[#A00D50] text-white font-black text-xs sm:text-sm shadow-xl shadow-pink-500/30 transition-all hover:scale-105 glow-breathe">
                                 <span data-cms-text="flagship_cta_text">{{ \App\Models\SiteSetting::get('flagship_cta_text', 'Pay Now (ফি ৳ ২১,০০০) →') }}</span>
                             </a>
                         </div>
@@ -797,11 +797,11 @@
                         <!-- Left & Right Arrow Controls (Visible when > 1 slide) -->
                         @if(count($slidesList) > 1)
                         <button type="button" @click.stop="prev()" aria-label="Previous Slide"
-                                class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/65 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-85 group-hover:opacity-100 transition-all backdrop-blur-md border border-white/25 shadow-lg cursor-pointer">
+                                class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-950/70 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-90 sm:opacity-85 sm:group-hover:opacity-100 transition-all backdrop-blur-md border border-white/25 shadow-lg cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                         </button>
                         <button type="button" @click.stop="next()" aria-label="Next Slide"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/65 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-85 group-hover:opacity-100 transition-all backdrop-blur-md border border-white/25 shadow-lg cursor-pointer">
+                                class="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-950/70 hover:bg-[#E11D74] text-white flex items-center justify-center opacity-90 sm:opacity-85 sm:group-hover:opacity-100 transition-all backdrop-blur-md border border-white/25 shadow-lg cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                         </button>
 
@@ -1047,11 +1047,11 @@
             Enroll now for offline lab stations in Chapainawabganj Sadar or live interactive online classes with special scholarship.
         </p>
 
-        <div class="flex flex-wrap items-center justify-center gap-4 pt-3">
-            <a href="{{ route('courses.index') }}" class="px-8 py-3.5 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-xs shadow-lg shadow-pink-500/30 transition-all transform hover:scale-105">
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-3 max-w-md mx-auto">
+            <a href="{{ route('courses.index') }}" class="w-full sm:w-auto text-center px-8 py-3.5 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-xs shadow-lg shadow-pink-500/30 transition-all transform hover:scale-105">
                 Apply Online
             </a>
-            <a href="{{ route('contact') }}" class="px-8 py-3.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-white font-bold text-xs transition-all">
+            <a href="{{ route('contact') }}" class="w-full sm:w-auto text-center px-8 py-3.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-white font-bold text-xs transition-all">
                 Contact Campus
             </a>
         </div>
@@ -1394,10 +1394,10 @@ window.blogArticlesCarousel = function() {
         <!-- 2-Row Smooth Floating & Rotating Carousel Track (4 per row, 8 total) -->
         <div class="space-y-8 sm:space-y-10 pt-2">
             <!-- Row 1: Cards Leftward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-10 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
-                <div class="partner-marquee-left flex items-center gap-8 sm:gap-12 md:gap-16">
+            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+                <div class="partner-marquee-left flex items-center gap-4 sm:gap-8 md:gap-12 lg:gap-16">
                     @foreach(array_merge($workRow1, $workRow1, $workRow1, $workRow1) as $idx => $partner)
-                    <div class="w-[300px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
+                    <div class="w-[240px] xs:w-[280px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx, 'gradientPrefix' => 'work1'])
                     </div>
                     @endforeach
@@ -1405,10 +1405,10 @@ window.blogArticlesCarousel = function() {
             </div>
 
             <!-- Row 2: Cards Rightward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-10 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
-                <div class="partner-marquee-right flex items-center gap-8 sm:gap-12 md:gap-16">
+            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+                <div class="partner-marquee-right flex items-center gap-4 sm:gap-8 md:gap-12 lg:gap-16">
                     @foreach(array_merge($workRow2, $workRow2, $workRow2, $workRow2) as $idx => $partner)
-                    <div class="w-[300px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
+                    <div class="w-[240px] xs:w-[280px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx + 4, 'gradientPrefix' => 'work2'])
                     </div>
                     @endforeach
@@ -1465,10 +1465,10 @@ window.blogArticlesCarousel = function() {
         <!-- 2-Row Smooth Floating & Rotating Carousel Track (4 per row, 8 total) -->
         <div class="space-y-8 sm:space-y-10 pt-2">
             <!-- Row 1: Cards Leftward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-10 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
-                <div class="partner-marquee-left flex items-center gap-8 sm:gap-12 md:gap-16">
+            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+                <div class="partner-marquee-left flex items-center gap-4 sm:gap-8 md:gap-12 lg:gap-16">
                     @foreach(array_merge($trainRow1, $trainRow1, $trainRow1, $trainRow1) as $idx => $partner)
-                    <div class="w-[300px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
+                    <div class="w-[240px] xs:w-[280px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx, 'gradientPrefix' => 'train1'])
                     </div>
                     @endforeach
@@ -1476,10 +1476,10 @@ window.blogArticlesCarousel = function() {
             </div>
 
             <!-- Row 2: Cards Rightward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-10 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
-                <div class="partner-marquee-right flex items-center gap-8 sm:gap-12 md:gap-16">
+            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+                <div class="partner-marquee-right flex items-center gap-4 sm:gap-8 md:gap-12 lg:gap-16">
                     @foreach(array_merge($trainRow2, $trainRow2, $trainRow2, $trainRow2) as $idx => $partner)
-                    <div class="w-[300px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
+                    <div class="w-[240px] xs:w-[280px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx + 4, 'gradientPrefix' => 'train2'])
                     </div>
                     @endforeach
@@ -1526,7 +1526,7 @@ window.blogArticlesCarousel = function() {
 @if($scholarshipEnabled || $isBuilderAdmin)
 <section data-section-id="scholarship" data-section-name="11. Scholarship Offer" data-section-key="section_scholarship_enabled" class="py-16 bg-[#FAFAFC] border-t border-slate-200/80 {{ !$scholarshipEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-xl relative overflow-hidden">
+        <div class="bg-white rounded-3xl p-5 sm:p-8 md:p-12 border border-slate-200 shadow-xl relative overflow-hidden">
             
             @if(!empty(trim($scholarshipRibbon)))
             <!-- Top Right Ribbon -->
@@ -1665,7 +1665,7 @@ window.blogArticlesCarousel = function() {
                     <!-- CTA Button: Only "See Micro Jobs", secondary syllabus button removed per client specification -->
                     <div class="flex flex-wrap items-center gap-4 pt-2">
                         <a href="{{ $scholarshipBtnPriUrl }}" 
-                           class="px-8 py-3.5 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-pink-500/25 transition-all transform hover:scale-105 inline-flex items-center gap-2.5 cursor-pointer"
+                           class="w-full sm:w-auto justify-center text-center px-8 py-3.5 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-pink-500/25 transition-all transform hover:scale-105 inline-flex items-center gap-2.5 cursor-pointer"
                            data-cms-text="scholarship_btn_primary_text">
                             <span>{{ $scholarshipBtnPriText }}</span>
                             <span aria-hidden="true">→</span>
@@ -1684,7 +1684,7 @@ window.blogArticlesCarousel = function() {
 @if($newsletterEnabled || $isBuilderAdmin)
 <section data-section-id="newsletter" data-section-name="12. Newsletter Box" data-section-key="section_newsletter_enabled" class="py-16 md:py-20 bg-white {{ !$newsletterEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-[#FFB800] rounded-3xl p-8 sm:p-12 text-slate-950 shadow-xl text-center space-y-5">
+        <div class="bg-[#FFB800] rounded-3xl p-6 sm:p-10 md:p-12 text-slate-950 shadow-xl text-center space-y-5">
             
             <div class="w-12 h-12 rounded-full bg-black/10 text-slate-950 flex items-center justify-center mx-auto">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1725,10 +1725,10 @@ window.blogArticlesCarousel = function() {
                         message = 'সাবস্ক্রিপশন সম্পন্ন করতে ব্যর্থ হয়েছে। পুনরায় চেষ্টা করুন।';
                         success = false;
                     })
-                " class="flex items-center bg-white rounded-full p-1.5 shadow-md">
-                    <input type="email" x-model="email" required 
-                           class="w-full pl-5 pr-2 py-2 text-xs sm:text-sm text-slate-800 bg-transparent outline-none">
-                    <button type="submit" :disabled="loading" class="px-6 py-2.5 rounded-full bg-[#0A1128] hover:bg-pink-600 text-white font-bold text-xs shrink-0 transition-colors flex items-center gap-1.5">
+                " class="flex flex-col sm:flex-row items-stretch sm:items-center bg-white rounded-2xl sm:rounded-full p-2 sm:p-1.5 shadow-md gap-2 sm:gap-0">
+                    <input type="email" x-model="email" required placeholder="আপনার ইমেইল এড্রেস লিখুন"
+                           class="w-full pl-4 sm:pl-5 pr-2 py-2 text-xs sm:text-sm text-slate-800 bg-transparent outline-none">
+                    <button type="submit" :disabled="loading" class="w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl sm:rounded-full bg-[#0A1128] hover:bg-pink-600 text-white font-bold text-xs shrink-0 transition-colors flex items-center gap-1.5">
                         <span x-show="loading" class="animate-spin text-xs">
                             <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                         </span>
