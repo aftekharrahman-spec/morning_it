@@ -125,7 +125,14 @@ class AdminTrainingPageController extends Controller
 
                 $existingSlides = json_decode(SiteSetting::get('training_spotlight_slides', '[]'), true);
                 if (!is_array($existingSlides) || empty($existingSlides)) {
-                    $existingSlides = ['/images/graphic-design-brand-identity-training.jpg', '/images/training-uiux-design-banner.jpg'];
+                    $existingSlides = [
+                        '/images/graphic-design-brand-identity-training.jpg',
+                        '/images/training-graphic-design-admission-open.jpg',
+                        '/images/training-video-editing.jpg',
+                        '/images/training-digital-marketing-growth.jpg',
+                        '/images/training-web-design-development.jpg',
+                        '/images/training-uiux-design-banner.jpg',
+                    ];
                 }
                 if (!in_array($uploadedUrl, $existingSlides, true)) {
                     $existingSlides[] = $uploadedUrl;
@@ -191,6 +198,10 @@ class AdminTrainingPageController extends Controller
             'training_spotlight_image' => '/images/graphic-design-brand-identity-training.jpg',
             'training_spotlight_slides' => json_encode([
                 '/images/graphic-design-brand-identity-training.jpg',
+                '/images/training-graphic-design-admission-open.jpg',
+                '/images/training-video-editing.jpg',
+                '/images/training-digital-marketing-growth.jpg',
+                '/images/training-web-design-development.jpg',
                 '/images/training-uiux-design-banner.jpg',
             ]),
             'training_spotlight_slideshow_interval' => '4000',

@@ -241,6 +241,10 @@
                          x-data="{
                              slides: {{ json_encode(json_decode($settings['training_spotlight_slides'] ?? '[]', true) ?: [
                                  $settings['training_spotlight_image'] ?? '/images/graphic-design-brand-identity-training.jpg',
+                                 '/images/training-graphic-design-admission-open.jpg',
+                                 '/images/training-video-editing.jpg',
+                                 '/images/training-digital-marketing-growth.jpg',
+                                 '/images/training-web-design-development.jpg',
                                  '/images/training-uiux-design-banner.jpg'
                              ]) }},
                              interval: {{ json_encode($settings['training_spotlight_slideshow_interval'] ?? '4000') }},
@@ -259,6 +263,10 @@
                              resetSlides() {
                                  this.slides = [
                                      '/images/graphic-design-brand-identity-training.jpg',
+                                     '/images/training-graphic-design-admission-open.jpg',
+                                     '/images/training-video-editing.jpg',
+                                     '/images/training-digital-marketing-growth.jpg',
+                                     '/images/training-web-design-development.jpg',
                                      '/images/training-uiux-design-banner.jpg'
                                  ];
                              }
@@ -267,7 +275,7 @@
                             <label class="block text-xs font-bold text-slate-700">স্পটলাইট কোর্সের ব্যানার ও ইমেজ স্লাইডশো (Spotlight Slideshow)</label>
                             <div class="flex items-center gap-2">
                                 <button type="button" @click="resetSlides()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">
-                                    ডিফল্ট ২টি স্লাইড রিস্টোর
+                                    ডিফল্ট স্লাইড রিস্টোর
                                 </button>
                                 <select name="training_spotlight_slideshow_interval" x-model="interval" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-bold text-pink-600 bg-white">
                                     <option value="3000">গতি: ৩ সেকেন্ড</option>

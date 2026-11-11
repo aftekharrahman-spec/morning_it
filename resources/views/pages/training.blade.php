@@ -45,11 +45,17 @@
             $spotlightSlides = array_values(array_filter($decodedSpotlight));
         }
     }
-    if (empty($spotlightSlides)) {
-        $spotlightSlides = array_values(array_unique([
-            $spotlightImg,
-            '/images/training-uiux-design-banner.jpg',
-        ]));
+    $defaultSpotlightSlides = [
+        $spotlightImg ?: '/images/graphic-design-brand-identity-training.jpg',
+        '/images/training-graphic-design-admission-open.jpg',
+        '/images/training-video-editing.jpg',
+        '/images/training-digital-marketing-growth.jpg',
+        '/images/training-web-design-development.jpg',
+        '/images/training-uiux-design-banner.jpg',
+    ];
+
+    if (empty($spotlightSlides) || count($spotlightSlides) <= 2) {
+        $spotlightSlides = array_values(array_unique(array_merge($spotlightSlides, $defaultSpotlightSlides)));
     }
     $spotlightSlideshowInterval = (int) \App\Models\SiteSetting::get('training_spotlight_slideshow_interval', '4000');
     if ($spotlightSlideshowInterval < 2000) {

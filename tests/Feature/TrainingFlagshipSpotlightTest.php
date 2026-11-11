@@ -89,4 +89,84 @@ class TrainingFlagshipSpotlightTest extends TestCase
         $response->assertDontSee('২,৪০০+ রিভিউ', false);
         $response->assertDontSee('LIVE LAB ENVIRONMENT', false);
     }
+
+    public function test_training_spotlight_slideshow_renders_all_promotional_slides(): void
+    {
+        $mentor = User::create([
+            'name' => 'Lead Mentor',
+            'email' => 'mentor2@example.test',
+            'phone' => '01700000098',
+            'role' => 'admin',
+            'password' => 'password',
+            'is_active' => true,
+            'is_approved' => true,
+        ]);
+        $course = Course::create([
+            'title' => 'Graphics Design With Personal Branding & Brand Marketing',
+            'slug' => 'all-in-one-freelancing-course',
+            'category' => 'All In One Freelancing Mastercourse',
+            'instructor_id' => $mentor->id,
+            'thumbnail' => '/images/graphic-design-brand-identity-training.jpg',
+            'short_description' => 'Graphic Design and Personal Branding complete course.',
+            'full_curriculum' => '[]',
+            'duration_weeks' => 52,
+            'price' => 21000.00,
+            'status' => 'approved',
+            'is_featured' => true,
+        ]);
+
+        SiteSetting::set('training_featured_course_id', (string) $course->id);
+
+        $response = $this->get(route('training'));
+
+        $response->assertOk();
+        $response->assertSee('training-graphic-design-admission-open.jpg');
+        $response->assertSee('training-video-editing.jpg');
+        $response->assertSee('training-digital-marketing-growth.jpg');
+        $response->assertSee('training-web-design-development.jpg');
+        $response->assertSee('graphic-design-brand-identity-training.jpg');
+        $response->assertSee('Training spotlight visual slideshow');
+        $response->assertSee('Previous Slide');
+        $response->assertSee('Next Slide');
+    }
+
+    public function test_migration_persists_training_spotlight_slides_and_interval(): void
+    {
+        $rawSlides = SiteSetting::get('training_spotlight_slides');
+        $this->assertNotNull($rawSlides);
+        $slides = json_decode($rawSlides, true);
+        $this->assertIsArray($slides);
+        $this->assertContains('/images/training-graphic-design-admission-open.jpg', $slides);
+        $this->assertContains('/images/training-video-editing.jpg', $slides);
+        $this->assertContains('/images/training-digital-marketing-growth.jpg', $slides);
+        $this->assertContains('/images/training-web-design-development.jpg', $slides);
+        $this->assertEquals('4000', SiteSetting::get('training_spotlight_slideshow_interval'));
+    }
+
+    public function test_admin_can_update_training_spotlight_slides(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin User',
+            'email' => 'admin_spotlight@example.test',
+            'phone' => '01700000097',
+            'role' => 'admin',
+            'password' => 'password',
+            'is_active' => true,
+            'is_approved' => true,
+        ]);
+
+        $customSlides = [
+            '/images/training-graphic-design-admission-open.jpg',
+            '/images/training-video-editing.jpg',
+        ];
+
+        $response = $this->actingAs($admin)->post(route('admin.training-page.update'), [
+            'training_spotlight_slides' => json_encode($customSlides),
+            'training_spotlight_slideshow_interval' => '5000',
+        ]);
+
+        $response->assertRedirect(route('admin.training-page.index'));
+        $this->assertEquals(json_encode($customSlides), SiteSetting::get('training_spotlight_slides'));
+        $this->assertEquals('5000', SiteSetting::get('training_spotlight_slideshow_interval'));
+    }
 }
