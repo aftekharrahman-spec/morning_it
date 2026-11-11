@@ -64,7 +64,10 @@ class HomeBlogCarouselTest extends TestCase
             ->assertSee('partner-guru.jpg', false)
             ->assertSee('partner-rohanpur-hospital.jpg', false)
             ->assertSee('partner-bismillah-nokshikaj.png', false)
-            ->assertSee('partner-designcrowd.jpg', false);
+            ->assertSee('partner-designcrowd.jpg', false)
+            ->assertSee('partner-fiverr.jpg', false)
+            ->assertSee('partner-freelancer.jpg', false)
+            ->assertSee('partner-meta.jpg', false);
 
         // Verify bold colorful styling is used
         $response->assertSee('text-[#14A800]', false)
