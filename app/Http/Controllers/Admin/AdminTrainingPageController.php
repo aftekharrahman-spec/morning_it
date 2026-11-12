@@ -69,11 +69,50 @@ class AdminTrainingPageController extends Controller
             'training_counseling_desc',
             'training_catalog_title',
             'training_catalog_subtitle',
+            'training_live_class_enabled',
+            'training_live_class_status',
+            'training_live_class_link',
+            'training_live_class_topic',
+            'training_live_class_batch',
+            'training_live_class_instructor',
+            'training_live_class_schedule',
+            'training_live_class_notice',
+            'training_live_class_platform',
         ];
 
         foreach ($textKeys as $key) {
             if ($request->has($key)) {
                 SiteSetting::set($key, $request->input($key), $group);
+            }
+        }
+
+        // Sync Live Class to LiveClass model if provided
+        if ($request->has('training_live_class_link') || $request->has('training_live_class_status')) {
+            $liveStatus = $request->input('training_live_class_status', 'ongoing');
+            $isLive = ($liveStatus === 'ongoing');
+            $link = $request->input('training_live_class_link', 'https://meet.google.com/morning-it-live');
+            $topic = $request->input('training_live_class_topic', 'ফ্রিল্যান্সিং মাস্টারক্লাস ও লাইভ প্রজেক্ট ওয়ার্কশপ');
+            $instructor = $request->input('training_live_class_instructor', 'স্যুট আহমেদ');
+            $platform = $request->input('training_live_class_platform', 'Google Meet');
+
+            try {
+                if (\Illuminate\Support\Facades\Schema::hasTable('live_classes')) {
+                    \App\Models\LiveClass::updateOrCreate(
+                        ['category' => 'Training Live Class'],
+                        [
+                            'title' => $topic,
+                            'topic_outline' => $topic,
+                            'instructor_name' => $instructor,
+                            'meet_link' => $link,
+                            'platform' => $platform,
+                            'start_at' => now(),
+                            'end_at' => now()->addHours(2),
+                            'is_live' => $isLive,
+                        ]
+                    );
+                }
+            } catch (\Throwable $e) {
+                // Fail-safe
             }
         }
 
@@ -268,6 +307,15 @@ class AdminTrainingPageController extends Controller
             'training_counseling_desc' => 'আমাদের সিনিয়র ক্যারিয়ার কাউন্সেলরদের সাথে কথা বলে জেনে নিন আপনার ব্যাকগ্রাউন্ড ও লক্ষ্য অনুযায়ী সবচেয়ে লাভজনক ফ্রিল্যান্সিং ট্র্যাক।',
             'training_catalog_title' => 'আমাদের সকল প্রফেশনাল ট্রেনিং ও কোর্স ট্র্যাক',
             'training_catalog_subtitle' => 'আপনার পছন্দমতো নির্দিষ্ট স্কিলে বিশেষজ্ঞ হতে বেছে নিন আমাদের স্পেশালাইজড শর্ট ও অ্যাডভান্সড কোর্সগুলো',
+            'training_live_class_enabled' => '1',
+            'training_live_class_status' => 'ongoing',
+            'training_live_class_link' => 'https://meet.google.com/morning-it-live',
+            'training_live_class_topic' => 'ফ্রিল্যান্সিং মাস্টারক্লাস ও লাইভ প্রজেক্ট ওয়ার্কশপ: মার্কেটপ্লেস ও ডিরেক্ট বায়ার হান্টিং',
+            'training_live_class_batch' => 'ফ্ল্যাগশিপ অল-ইন-ওয়ান মাস্টারকোর্স ব্যাচ ২০২৬-২৭',
+            'training_live_class_instructor' => 'স্যুট আহমেদ (Lead Mentor) ও সিনিয়র ট্রেইনার বোর্ড',
+            'training_live_class_schedule' => 'আজ রাত ৯:০০ টা (লাইভ অনলাইন সেশন)',
+            'training_live_class_notice' => 'ক্লাস শুরুর ৫ মিনিট পূর্বে গুগল মিট লিংকে প্রবেশ করে ‘Ask to Join’ দিন। ক্লাসরুমে মাইক্রোফোন মিউট রাখুন এবং যেকোনো প্রশ্ন চ্যাটবক্সে করুন।',
+            'training_live_class_platform' => 'Google Meet',
             'training_faqs' => json_encode([
                 [
                     'q' => 'আমি একদম নতুন, কম্পিউটার সম্পর্কে তেমন জ্ঞান নেই। আমি কি ট্রেনিং করতে পারবো?',

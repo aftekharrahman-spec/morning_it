@@ -80,6 +80,17 @@
         $spotlightSlideshowInterval = 4000;
     }
 
+    // Live Class Hub Settings (Admin Configurable)
+    $liveClassEnabled = \App\Models\SiteSetting::get('training_live_class_enabled', '1') === '1';
+    $liveClassStatus = \App\Models\SiteSetting::get('training_live_class_status', 'ongoing'); // 'ongoing', 'off_going', 'ended'
+    $liveClassLink = \App\Models\SiteSetting::get('training_live_class_link', 'https://meet.google.com/morning-it-live');
+    $liveClassTopic = \App\Models\SiteSetting::get('training_live_class_topic', 'ফ্রিল্যান্সিং মাস্টারক্লাস ও লাইভ প্রজেক্ট ওয়ার্কশপ: মার্কেটপ্লেস ও ডিরেক্ট বায়ার হান্টিং');
+    $liveClassBatch = \App\Models\SiteSetting::get('training_live_class_batch', 'ফ্ল্যাগশিপ অল-ইন-ওয়ান মাস্টারকোর্স ব্যাচ ২০২৬-২৭');
+    $liveClassInstructor = \App\Models\SiteSetting::get('training_live_class_instructor', 'স্যুট আহমেদ (Lead Mentor) ও সিনিয়র ট্রেইনার বোর্ড');
+    $liveClassSchedule = \App\Models\SiteSetting::get('training_live_class_schedule', 'আজ রাত ৯:০০ টা (সরাসরি লাইভ অনলাইন)');
+    $liveClassPlatform = \App\Models\SiteSetting::get('training_live_class_platform', 'Google Meet');
+    $liveClassNotice = \App\Models\SiteSetting::get('training_live_class_notice', 'ক্লাস শুরুর ৫ মিনিট পূর্বে গুগল মিট লিংকে প্রবেশ করে ‘Ask to Join’ দিন। ক্লাসরুমে মাইক্রোফোন মিউট রাখুন এবং যেকোনো প্রশ্ন চ্যাটবক্সে করুন।');
+
     $spotlightPerks = json_decode(\App\Models\SiteSetting::get('training_spotlight_perks', '[]'), true) ?: [
         'সপ্তাহে ৩ দিন সরাসরি ল্যাবে ক্লাস + আনলিমিটেড প্র্যাকটিস টাইম',
         'প্রত্যেক শিক্ষার্থীর জন্য ব্যক্তিগত হাই-কনফিগ পিসি সুবিধা',
@@ -206,11 +217,21 @@
 
         <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
             
-            <!-- Breadcrumbs -->
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-500 mb-6">
-                <a href="{{ route('home') }}" class="hover:text-pink-600 transition-colors">Home</a>
-                <span>/</span>
-                <span class="text-pink-600">Professional Training</span>
+            <!-- Breadcrumbs & Quick Live Status Pill -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+                    <a href="{{ route('home') }}" class="hover:text-pink-600 transition-colors">Home</a>
+                    <span>/</span>
+                    <span class="text-pink-600">Professional Training</span>
+                </div>
+
+                @if($liveClassEnabled)
+                <a href="#live_class" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold transition-all shadow-xs {{ $liveClassStatus === 'ongoing' ? 'bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100' : ($liveClassStatus === 'off_going' ? 'bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100' : 'bg-slate-100 border border-slate-200 text-slate-600') }}">
+                    <span class="w-2 h-2 rounded-full {{ $liveClassStatus === 'ongoing' ? 'bg-rose-500 animate-ping' : ($liveClassStatus === 'off_going' ? 'bg-amber-500' : 'bg-slate-400') }}"></span>
+                    <span>{{ $liveClassStatus === 'ongoing' ? '🔴 লাইভ ক্লাস অনগোয়িং চলছে' : ($liveClassStatus === 'off_going' ? '⏳ ক্লাস অফগোয়িং • শিডিউল দেখুন' : 'লাইভ ক্লাসরুম') }}</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                </a>
+                @endif
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -392,6 +413,198 @@
 
         </div>
     </section>
+
+    <!-- 1.5 LIVE CLASS BROADCAST & JOINING HUB (লাইভ ক্লাস ব্রডকাস্ট অ্যান্ড জয়েনিং হাব) -->
+    @if($liveClassEnabled)
+    <section id="live_class" class="py-8 sm:py-12 relative overflow-hidden bg-gradient-to-b from-[#FAFAFA] via-white to-white border-b border-slate-200/80">
+        <!-- Ambient Background Glow -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[350px] {{ $liveClassStatus === 'ongoing' ? 'bg-emerald-500/10' : ($liveClassStatus === 'off_going' ? 'bg-amber-500/10' : 'bg-slate-500/10') }} blur-3xl pointer-events-none -z-10 rounded-full"></div>
+
+        <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="relative rounded-3xl p-6 sm:p-8 lg:p-10 shadow-2xl border-2 transition-all duration-500 overflow-hidden {{ $liveClassStatus === 'ongoing' ? 'bg-[#070E22] border-emerald-500/40 shadow-emerald-500/10' : ($liveClassStatus === 'off_going' ? 'bg-[#0D1527] border-amber-500/40 shadow-amber-500/10' : 'bg-[#0F172A] border-slate-700/60 shadow-slate-900/20') }}"
+                 x-data="{
+                     copied: false,
+                     copyLink() {
+                         const link = '{{ $liveClassLink }}';
+                         navigator.clipboard.writeText(link).then(() => {
+                             this.copied = true;
+                             setTimeout(() => this.copied = false, 3000);
+                         });
+                     }
+                 }">
+
+                <!-- Subtle Decorative Wave Elements -->
+                <div class="absolute -right-16 -bottom-16 w-64 h-64 rounded-full {{ $liveClassStatus === 'ongoing' ? 'bg-emerald-500/15' : ($liveClassStatus === 'off_going' ? 'bg-amber-500/15' : 'bg-slate-600/15') }} blur-2xl pointer-events-none"></div>
+
+                <!-- TOP STATUS BAR (খুব সুন্দর স্ট্যাটাস বার) -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-white/10 relative z-10">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <!-- Dynamic Status Badge -->
+                        @if($liveClassStatus === 'ongoing')
+                            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-xs sm:text-sm font-black shadow-lg shadow-emerald-500/20">
+                                <span class="relative flex h-3 w-3">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                                </span>
+                                <span>🔴 ক্লাস অনগোয়িং চলছে (Class Ongoing)</span>
+                            </div>
+                            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-white text-[11px] font-extrabold border border-white/15">
+                                <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                লাইভ রুম সক্রিয়
+                            </span>
+                        @elseif($liveClassStatus === 'off_going')
+                            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-300 text-xs sm:text-sm font-black shadow-lg shadow-amber-500/20">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                                <span>⏳ ক্লাস অফগোয়িং (Class Off-going / Upcoming)</span>
+                            </div>
+                            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-white text-[11px] font-extrabold border border-white/15">
+                                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                পরবর্তী ক্লাস নির্ধারিত
+                            </span>
+                        @else
+                            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-slate-500/20 border border-slate-400/60 text-slate-300 text-xs sm:text-sm font-black shadow-lg shadow-slate-500/20">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                                <span> আজকের সেশন সমাপ্ত (Class Ended)</span>
+                            </div>
+                            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-white text-[11px] font-extrabold border border-white/15">
+                                পরবর্তী ক্লাসের নোটিশ দেখুন
+                            </span>
+                        @endif
+                    </div>
+
+                    <!-- Platform & Real-Time Sync Indicator -->
+                    <div class="flex items-center gap-3 text-xs font-bold text-slate-300">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10">
+                            <!-- Official Google Meet Glyph -->
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M15 8.5V4C15 3.45 14.55 3 14 3H3C2.45 3 2 3.45 2 4V20C2 20.55 2.45 21 3 21H14C14.55 21 15 20.55 15 20V15.5L22 20V4L15 8.5Z" fill="#00832D"/>
+                                <path d="M15 8.5L22 4V20L15 15.5V8.5Z" fill="#0066DA"/>
+                                <path d="M14 3H3C2.45 3 2 3.45 2 4V12H15V4C15 3.45 14.55 3 14 3Z" fill="#2684FC"/>
+                                <path d="M2 12V20C2 20.55 2.45 21 3 21H14C14.55 21 15 20.55 15 20V12H2Z" fill="#00AC47"/>
+                            </svg>
+                            <span class="text-white font-extrabold">{{ $liveClassPlatform }}</span>
+                        </div>
+                        <span class="hidden md:inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            লাইভ স্ট্যাটাস অটো-আপডেটেড
+                        </span>
+                    </div>
+                </div>
+
+                <!-- MAIN CONTENT GRID -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pt-6 items-center relative z-10">
+                    
+                    <!-- Left Column: Topic, Batch, Mentor & Notice Details -->
+                    <div class="lg:col-span-7 space-y-4 text-white">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-pink-500/20 text-pink-300 border border-pink-500/30 text-xs font-black tracking-wider uppercase">
+                                {{ $liveClassBatch }}
+                            </span>
+                            <span class="px-3 py-1 rounded-lg bg-white/10 text-slate-300 text-xs font-bold">
+                                {{ $liveClassSchedule }}
+                            </span>
+                        </div>
+
+                        <!-- Class Topic Title -->
+                        <h3 class="text-xl sm:text-2xl md:text-3xl font-black text-white font-heading leading-tight tracking-tight">
+                            {{ $liveClassTopic }}
+                        </h3>
+
+                        <!-- Instructor & Room Meta -->
+                        <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-300 pt-1">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-pink-500 to-indigo-500 flex items-center justify-center font-bold text-white text-xs">
+                                    M
+                                </div>
+                                <span>ইনস্ট্রাক্টর: <strong class="text-white">{{ $liveClassInstructor }}</strong></span>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-slate-400">
+                                <span>•</span>
+                                <span>অ্যাক্সেস: <strong class="text-emerald-400">সকল শিক্ষার্থীর জন্য উন্মুক্ত</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- Special Instructions Box -->
+                        @if(!empty($liveClassNotice))
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-slate-300 flex items-start gap-2.5 leading-relaxed">
+                            <svg class="w-4 h-4 text-pink-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>{{ $liveClassNotice }}</span>
+                        </div>
+                        @endif
+                    </div>
+
+                    <!-- Right Column: Join Live Button & Action Card -->
+                    <div class="lg:col-span-5 flex flex-col items-stretch justify-center">
+                        <div class="p-5 sm:p-6 rounded-3xl bg-white/5 backdrop-blur-md border border-white/15 space-y-4 shadow-xl text-center">
+                            
+                            @if($liveClassStatus === 'ongoing')
+                                <!-- ONGOING STATE: DIRECT JOIN BUTTON -->
+                                <div class="space-y-1">
+                                    <span class="text-xs font-bold text-emerald-400 flex items-center justify-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                        ক্লাস সরাসরি সম্প্রচার হচ্ছে!
+                                    </span>
+                                    <p class="text-[11px] text-slate-400">নিচের বাটনে ক্লিক করে সরাসরি গুগল মিট ক্লাসে যুক্ত হন</p>
+                                </div>
+
+                                <a href="{{ $liveClassLink }}" 
+                                   target="_blank" 
+                                   rel="noopener noreferrer"
+                                   class="group w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-base sm:text-lg shadow-xl shadow-emerald-500/30 flex items-center justify-center gap-3 transform hover:-translate-y-0.5 active:translate-y-0 transition-all">
+                                    <svg class="w-6 h-6 text-white group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                    <span>সরাসরি ক্লাসে যোগ দিন</span>
+                                    <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                                </a>
+
+                            @elseif($liveClassStatus === 'off_going')
+                                <!-- OFF-GOING STATE: SCHEDULED & READY -->
+                                <div class="space-y-1">
+                                    <span class="text-xs font-bold text-amber-300 flex items-center justify-center gap-1.5">
+                                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        ক্লাস অফগোয়িং (নির্ধারিত সময়ে শুরু হবে)
+                                    </span>
+                                    <p class="text-[11px] text-slate-400">সময়: <strong class="text-white">{{ $liveClassSchedule }}</strong></p>
+                                </div>
+
+                                <a href="{{ $liveClassLink }}" 
+                                   target="_blank" 
+                                   rel="noopener noreferrer"
+                                   class="group w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2.5 transition-all">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    <span>মিট রুম প্রিভিউ ও বুকমার্ক</span>
+                                </a>
+                            @else
+                                <!-- ENDED STATE -->
+                                <div class="space-y-1 py-1">
+                                    <span class="text-xs font-bold text-slate-300 flex items-center justify-center gap-1.5">
+                                         আজকের লাইভ ক্লাস সম্পন্ন হয়েছে
+                                    </span>
+                                    <p class="text-[11px] text-slate-400">পরবর্তী ক্লাসের সময়সূচি শীঘ্রই জানিয়ে দেওয়া হবে</p>
+                                </div>
+                            @endif
+
+                            <!-- Copy Link & Quick Share Tool -->
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
+                                <span class="text-[11px] text-slate-400 font-mono truncate max-w-[200px]" title="{{ $liveClassLink }}">
+                                    {{ Str::limit($liveClassLink, 32) }}
+                                </span>
+                                <button type="button" 
+                                        @click="copyLink()" 
+                                        class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                                    <span x-text="copied ? 'কপি হয়েছে! ✓' : 'লিংক কপি'"></span>
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+    @endif
 
     <!-- 2. FLAGSHIP MASTERCOURSE (৳ ২১,০০০ COURSE SPOTLIGHT) -->
     @if($flagshipCourse)

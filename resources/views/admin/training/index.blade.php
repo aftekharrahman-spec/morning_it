@@ -45,28 +45,35 @@
             <span>🎯 ১. হিরো ও ব্যানার</span>
         </button>
 
+        <button type="button" @click="activeTab = 'liveclass'" 
+                :class="activeTab === 'liveclass' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'"
+                class="px-4 py-2.5 rounded-2xl text-xs font-black transition-all shrink-0 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full {{ ($settings['training_live_class_status'] ?? 'ongoing') === 'ongoing' ? 'bg-emerald-500 animate-ping' : 'bg-amber-400' }}"></span>
+            <span>🔴 ২. লাইভ ক্লাস ও মিট লিংক</span>
+        </button>
+
         <button type="button" @click="activeTab = 'flagship'" 
                 :class="activeTab === 'flagship' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'"
                 class="px-4 py-2.5 rounded-2xl text-xs font-black transition-all shrink-0 flex items-center gap-2">
-            <span>🔥 ২. ২১,০০০ টাকার ফ্ল্যাগশিপ কোর্স</span>
+            <span>🔥 ৩. ২১,০০০ টাকার ফ্ল্যাগশিপ কোর্স</span>
         </button>
 
         <button type="button" @click="activeTab = 'features'" 
                 :class="activeTab === 'features' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'"
                 class="px-4 py-2.5 rounded-2xl text-xs font-black transition-all shrink-0 flex items-center gap-2">
-            <span>💡 ৩. কী কী শিখানো হয় (৬টি পিলার)</span>
+            <span>💡 ৪. কী কী শিখানো হয় (৬টি পিলার)</span>
         </button>
 
         <button type="button" @click="activeTab = 'lab'" 
                 :class="activeTab === 'lab' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'"
                 class="px-4 py-2.5 rounded-2xl text-xs font-black transition-all shrink-0 flex items-center gap-2">
-            <span>🏢 ৪. ল্যাব ও ওয়ার্কস্টেশন</span>
+            <span>🏢 ৫. ল্যাব ও ওয়ার্কস্টেশন</span>
         </button>
 
         <button type="button" @click="activeTab = 'hotline'" 
                 :class="activeTab === 'hotline' ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'"
                 class="px-4 py-2.5 rounded-2xl text-xs font-black transition-all shrink-0 flex items-center gap-2">
-            <span>📞 ৫. কাউন্সেলিং, হটলাইন ও FAQ</span>
+            <span>📞 ৬. কাউন্সেলিং, হটলাইন ও FAQ</span>
         </button>
     </div>
 
@@ -264,7 +271,140 @@
             </div>
         </div>
 
-        <!-- TAB 2: FLAGSHIP 21,000 TAKA COURSE SPOTLIGHT -->
+        <!-- TAB 2: LIVE CLASS & GOOGLE MEET HUB -->
+        <div x-show="activeTab === 'liveclass'" class="space-y-6">
+            <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                <div class="border-b border-slate-100 pb-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-800">গুগল মিট ও লাইভ ক্লাসরুম</span>
+                            <h2 class="text-base font-bold text-slate-800">লাইভ ক্লাস লিংক ও স্ট্যাটাস ম্যানেজার</h2>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">প্রতিনিয়ত নতুন ক্লাস শুরু হলে এখান থেকে সরাসরি গুগল মিট লিংক ও অনগোয়িং/অফগোয়িং স্ট্যাটাস পরিবর্তন করুন।</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="hidden" name="training_live_class_enabled" value="0">
+                            <input type="checkbox" name="training_live_class_enabled" value="1" {{ ($settings['training_live_class_enabled'] ?? '1') === '1' ? 'checked' : '' }} class="rounded text-pink-600 focus:ring-pink-500 w-4 h-4">
+                            <span class="text-xs font-bold text-slate-700">ট্রেনিং পেজে সেকশনটি চালু রাখুন</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Live Status Selection Bar (খুব সুন্দর স্ট্যাটাস বার কন্ট্রোল) -->
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <label class="block text-xs font-black text-slate-700">বর্তমান ক্লাস স্ট্যাটাস (Live Status Bar Functionality)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        @php
+                            $curStatus = $settings['training_live_class_status'] ?? 'ongoing';
+                        @endphp
+                        <label class="relative flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all {{ $curStatus === 'ongoing' ? 'bg-emerald-50 border-emerald-400 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300' }}">
+                            <input type="radio" name="training_live_class_status" value="ongoing" {{ $curStatus === 'ongoing' ? 'checked' : '' }} class="text-emerald-600 focus:ring-emerald-500">
+                            <div class="flex-1">
+                                <span class="block text-xs font-black text-emerald-800 flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                                    🔴 ক্লাস অনগোয়িং (Ongoing / Live)
+                                </span>
+                                <span class="block text-[11px] text-slate-500 mt-0.5">ক্লাস সরাসরি চলছে, ছাত্র-ছাত্রীরা সরাসরি জয়েন করতে পারবে</span>
+                            </div>
+                        </label>
+
+                        <label class="relative flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all {{ $curStatus === 'off_going' ? 'bg-amber-50 border-amber-400 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300' }}">
+                            <input type="radio" name="training_live_class_status" value="off_going" {{ $curStatus === 'off_going' ? 'checked' : '' }} class="text-amber-600 focus:ring-amber-500">
+                            <div class="flex-1">
+                                <span class="block text-xs font-black text-amber-800 flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                    ⏳ ক্লাস অফগোয়িং (Off-going / Upcoming)
+                                </span>
+                                <span class="block text-[11px] text-slate-500 mt-0.5">পরবর্তী ক্লাস নির্ধারিত, সময়সূচি প্রদর্শন করবে</span>
+                            </div>
+                        </label>
+
+                        <label class="relative flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all {{ $curStatus === 'ended' ? 'bg-slate-100 border-slate-400 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300' }}">
+                            <input type="radio" name="training_live_class_status" value="ended" {{ $curStatus === 'ended' ? 'checked' : '' }} class="text-slate-600 focus:ring-slate-500">
+                            <div class="flex-1">
+                                <span class="block text-xs font-black text-slate-800 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                     আজকের ক্লাস সমাপ্ত (Ended)
+                                </span>
+                                <span class="block text-[11px] text-slate-500 mt-0.5">ক্লাস শেষ, পরবর্তী নোটিশের অপেক্ষা</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Google Meet Link & Topic Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="space-y-1.5 md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 flex items-center justify-between">
+                            <span>গুগল মিট লাইভ রুম লিংক (Google Meet URL) *</span>
+                            <span class="text-[11px] text-slate-400 font-normal">নতুন ক্লাস শুরু হলে নতুন লিংকটি এখানে পেস্ট করুন</span>
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex-1">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M15 8.5V4C15 3.45 14.55 3 14 3H3C2.45 3 2 3.45 2 4V20C2 20.55 2.45 21 3 21H14C14.55 21 15 20.55 15 20V15.5L22 20V4L15 8.5Z" fill="#00832D"/><path d="M15 8.5L22 4V20L15 15.5V8.5Z" fill="#0066DA"/><path d="M14 3H3C2.45 3 2 3.45 2 4V12H15V4C15 3.45 14.55 3 14 3Z" fill="#2684FC"/><path d="M2 12V20C2 20.55 2.45 21 3 21H14C14.55 21 15 20.55 15 20V12H2Z" fill="#00AC47"/></svg>
+                                </div>
+                                <input type="text" name="training_live_class_link" value="{{ $settings['training_live_class_link'] ?? 'https://meet.google.com/morning-it-live' }}" required placeholder="https://meet.google.com/xxx-yyyy-zzz" class="w-full pl-11 pr-4 py-3 rounded-2xl border border-slate-200 text-xs font-mono font-bold focus:border-pink-500 focus:outline-none bg-white">
+                            </div>
+                            @php
+                                $testLink = $settings['training_live_class_link'] ?? 'https://meet.google.com/morning-it-live';
+                            @endphp
+                            <a href="{{ $testLink }}" target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer">
+                                <span>টেস্ট লিংক ↗</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5 md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700">ক্লাসের বিষয় বা টপিক (Live Class Topic Title)</label>
+                        <input type="text" name="training_live_class_topic" value="{{ $settings['training_live_class_topic'] ?? 'ফ্রিল্যান্সিং মাস্টারক্লাস ও লাইভ প্রজেক্ট ওয়ার্কশপ: মার্কেটপ্লেস ও ডিরেক্ট বায়ার হান্টিং' }}" placeholder="যেমন: অ্যাডভান্সড লোগো ডিজাইন ও ক্লায়েন্ট প্রেজেন্টেশন" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs font-bold focus:border-pink-500 focus:outline-none">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-bold text-slate-700">ব্যাচ বা কোর্স ট্র্যাক (Batch / Track)</label>
+                        <input type="text" name="training_live_class_batch" value="{{ $settings['training_live_class_batch'] ?? 'ফ্ল্যাগশিপ অল-ইন-ওয়ান মাস্টারকোর্স ব্যাচ ২০২৬-২৭' }}" placeholder="যেমন: ব্যাচ ২০২৬-২৭" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:border-pink-500 focus:outline-none">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-bold text-slate-700">মেন্টর / ট্রেইনারের নাম (Instructor)</label>
+                        <input type="text" name="training_live_class_instructor" value="{{ $settings['training_live_class_instructor'] ?? 'স্যুট আহমেদ (Lead Mentor) ও সিনিয়র ট্রেইনার বোর্ড' }}" placeholder="যেমন: Suit Ahmed" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:border-pink-500 focus:outline-none">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-bold text-slate-700">ক্লাসের সময়সূচী (Schedule / Timing)</label>
+                        <input type="text" name="training_live_class_schedule" value="{{ $settings['training_live_class_schedule'] ?? 'আজ রাত ৯:০০ টা (সরাসরি লাইভ অনলাইন সেশন)' }}" placeholder="যেমন: আজ রাত ৯:০০ টা" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:border-pink-500 focus:outline-none">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-bold text-slate-700">প্ল্যাটফর্ম (Platform)</label>
+                        <select name="training_live_class_platform" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs font-bold focus:border-pink-500 focus:outline-none bg-white">
+                            <option value="Google Meet" {{ ($settings['training_live_class_platform'] ?? 'Google Meet') === 'Google Meet' ? 'selected' : '' }}>Google Meet</option>
+                            <option value="Zoom Live" {{ ($settings['training_live_class_platform'] ?? '') === 'Zoom Live' ? 'selected' : '' }}>Zoom Live</option>
+                            <option value="YouTube Live Stream" {{ ($settings['training_live_class_platform'] ?? '') === 'YouTube Live Stream' ? 'selected' : '' }}>YouTube Live Stream</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-1.5 md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700">শিক্ষার্থীদের জন্য জরুরি নির্দেশনা (Student Notice & Guidance)</label>
+                        <textarea name="training_live_class_notice" rows="2" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:border-pink-500 focus:outline-none" placeholder="ক্লাসে জয়েন করার নিয়মাবলী বা প্র্যাকটিস ফাইলের নির্দেশনা...">{{ $settings['training_live_class_notice'] ?? 'ক্লাস শুরুর ৫ মিনিট পূর্বে গুগল মিট লিংকে প্রবেশ করে ‘Ask to Join’ দিন। ক্লাসরুমে মাইক্রোফোন মিউট রাখুন এবং যেকোনো প্রশ্ন চ্যাটবক্সে করুন।' }}</textarea>
+                    </div>
+                </div>
+
+                <!-- Admin Action Quick Bar -->
+                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-pink-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                        <span class="text-xs font-bold text-pink-900">টিপস: নতুন ক্লাস শুরু হলে এখানে মিট লিংক পেস্ট করে স্ট্যাটাস পরিবর্তন করে 'সংরক্ষণ করুন' বাটনে ক্লিক করুন। সাথে সাথে ট্রেনিং পেজে আপডেট হয়ে যাবে।</span>
+                    </div>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold shadow-md shadow-pink-500/20 transition-all cursor-pointer">
+                        ✓ লাইভ ক্লাস লিংক ও স্ট্যাটাস সেভ করুন
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: FLAGSHIP 21,000 TAKA COURSE SPOTLIGHT -->
         <div x-show="activeTab === 'flagship'" class="space-y-6">
             <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-6">
                 <div class="border-b border-slate-100 pb-4">

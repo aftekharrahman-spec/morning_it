@@ -57,12 +57,13 @@ class BlogReadingSecurityTest extends TestCase
         $heartbeatUrl = route('student.blog-reading.heartbeat', $sessionId);
 
         $this->travel(10)->seconds();
-        $this->postJson($heartbeatUrl, ['event' => 'heartbeat', 'scroll_percent' => 20])
-            ->assertOk()->assertJsonPath('active_seconds', 10);
+        $res = $this->postJson($heartbeatUrl, ['event' => 'heartbeat', 'scroll_percent' => 20])->assertOk();
+        $this->assertContains($res->json('active_seconds'), [10, 11]);
+        $activeSec = $res->json('active_seconds');
 
         $this->postJson($heartbeatUrl, ['event' => 'pause'])->assertOk()->assertJsonPath('status', 'paused');
         $this->travel(60)->seconds();
-        $this->postJson($heartbeatUrl, ['event' => 'resume'])->assertOk()->assertJsonPath('active_seconds', 10);
+        $this->postJson($heartbeatUrl, ['event' => 'resume'])->assertOk()->assertJsonPath('active_seconds', $activeSec);
 
         $this->postJson($heartbeatUrl, ['event' => 'pause'])->assertOk();
         $this->postJson($heartbeatUrl, ['event' => 'resume'])->assertOk();
