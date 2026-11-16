@@ -188,9 +188,10 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
         $coursesRes->assertSee('২,৪০০+ সফল শিক্ষার্থী', false);
         $coursesRes->assertDontSee('১,৮৫০+ সফল শিক্ষার্থী', false);
 
-        // Contact page removes Chapainawabganj from title, hero headline & map title while preserving campus address
+        // Contact page removes Chapainawabganj from title, hero headline & map landmark while preserving campus address
         SiteSetting::set('contact_hero_city', 'Chapainawabganj', 'contact');
-        SiteSetting::set('contact_map_title', 'Morning-IT Campus, Chapainawabganj Sadar (ক্যাম্পাস ল্যাব ও স্টুডেন্ট সাপোর্ট সেন্টার)', 'contact');
+        SiteSetting::set('contact_map_title', 'সরাসরি আমাদের ক্যাম্পাস ভিজিট করুন', 'contact');
+        SiteSetting::set('contact_map_landmark', 'Morning-IT Campus (ক্যাম্পাস ল্যাব ও স্টুডেন্ট সাপোর্ট সেন্টার)', 'contact');
         SiteSetting::set('site_address', 'Morning-IT Office, Rohanpur, Gomastapur, Chapainawabganj, Rajshahi Division, Bangladesh', 'contact');
 
         $contactRes = $this->get(route('contact'));
@@ -198,6 +199,7 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
         $contactRes->assertSee('<title>Contact Us &amp; Campus Location — Morning-IT</title>', false);
         $contactRes->assertDontSee('data-cms-text="contact_hero_city"', false);
         $contactRes->assertSee('Morning-IT Campus (ক্যাম্পাস ল্যাব ও স্টুডেন্ট সাপোর্ট সেন্টার)', false);
+        $contactRes->assertDontSee('Morning-IT Campus, Chapainawabganj Sadar', false);
         $contactRes->assertSee('Morning-IT Office, Rohanpur, Gomastapur, Chapainawabganj, Rajshahi Division, Bangladesh', false);
     }
 

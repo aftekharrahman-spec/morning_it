@@ -277,7 +277,7 @@ class SiteSetting extends Model
             'enabled' => ($vals['contact_map_enabled'] ?? '1') !== '0',
             'badge' => $getVal('contact_map_badge', 'CAMPUS MAP & LOCATION'),
             'title' => $getVal('contact_map_title', 'সরাসরি আমাদের ক্যাম্পাস ভিজিট করুন'),
-            'landmark' => $getVal('contact_map_landmark', 'Morning-IT Campus, Chapainawabganj Sadar (ক্যাম্পাস ল্যাব ও স্টুডেন্ট সাপোর্ট সেন্টার)'),
+            'landmark' => $getVal('contact_map_landmark', 'Morning-IT Campus (ক্যাম্পাস ল্যাব ও স্টুডেন্ট সাপোর্ট সেন্টার)'),
             'address' => $getVal('site_address', 'Morning-IT Campus, Chapainawabganj Sadar, Rajshahi Division, Bangladesh'),
             'hours' => $getVal('contact_map_hours', 'ভিজিটিং আওয়ার: শনি – বৃহস্পতি (সকাল ৯:০০ – রাত ৯:০০)'),
             'phone' => $getVal('site_phone', '+880 1707-240307'),
