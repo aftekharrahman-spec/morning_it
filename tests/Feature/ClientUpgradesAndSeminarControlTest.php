@@ -604,4 +604,54 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
             }
         }
     }
+
+    public function test_pdf_blog_articles_and_three_pdf_seminars_are_live_and_oct_2_seminar_retired(): void
+    {
+        // 1. Verify all 6 PDF Blog Articles exist, are published, and render cleanly
+        $expectedSlugs = [
+            'fiverr-first-order-5-proven-tips',
+            'photoshop-10-seconds-background-remove',
+            'logo-design-pricing-guide-for-beginners',
+            '20-english-sentences-for-client-communication',
+            'upwork-vs-fiverr-where-new-freelancers-start',
+            'ai-prompt-engineering-faster-design-workflow',
+        ];
+
+        $blogRes = $this->get(route('blog.index'));
+        $blogRes->assertStatus(200);
+
+        foreach ($expectedSlugs as $slug) {
+            $post = BlogPost::where('slug', $slug)->first();
+            $this->assertNotNull($post, "Missing PDF blog post: {$slug}");
+            $this->assertTrue((bool) $post->is_published);
+            $this->assertFileExists(public_path(ltrim((string) $post->thumbnail, '/')));
+
+            $blogRes->assertSee($post->title);
+            $this->get(route('blog.show', $slug))
+                ->assertStatus(200)
+                ->assertSee($post->title);
+        }
+
+        // 2. Verify all 3 PDF Seminar Topics are active upcoming and prioritized, and no Oct 2 seminar is active publicly
+        $staleActiveOctCount = Seminar::where('is_active', true)
+            ->where('start_at', '<', '2026-11-01 00:00:00')
+            ->count();
+        $this->assertSame(0, $staleActiveOctCount);
+
+        $pdfSeminarsRes = $this->get(route('seminars.index'));
+        $pdfSeminarsRes->assertStatus(200);
+
+        foreach ([
+            'ফ্রিল্যান্সিং শুরু করার আগে যা জানা দরকার',
+            'লোগো ডিজাইন দিয়ে প্রথম ইনকাম (Live Demo)',
+            'ভর্তি-পূর্ব ফ্রি ক্লাস: Photoshop-এ গোল্ড টেক্সট ইফেক্ট',
+        ] as $title) {
+            $seminar = Seminar::where('title', $title)->first();
+            $this->assertNotNull($seminar, "Missing PDF seminar: {$title}");
+            $this->assertTrue((bool) $seminar->is_active);
+            $this->assertTrue((bool) $seminar->is_featured);
+            $this->assertFileExists(public_path(ltrim((string) $seminar->thumbnail, '/')));
+            $pdfSeminarsRes->assertSee($title);
+        }
+    }
 }

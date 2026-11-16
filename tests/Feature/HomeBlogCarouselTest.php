@@ -81,8 +81,8 @@ class HomeBlogCarouselTest extends TestCase
 
     public function test_three_core_blogs_and_individual_blog_switching_work_properly(): void
     {
-        // Only the 3 core blogs should be present from migrations
-        $this->assertEquals(3, BlogPost::where('is_published', true)->count());
+        // All 3 core blogs + 6 course/reel-aligned tutorial guides should be published from migrations
+        $this->assertEquals(9, BlogPost::where('is_published', true)->count());
 
         $this->get(route('blog.index'))
             ->assertOk()
