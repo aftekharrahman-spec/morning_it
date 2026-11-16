@@ -156,69 +156,7 @@
     </div>
     @endif
 
-    <!-- 2. Financial Intelligence & Business Cashflow Overview Card -->
-    <div class="bg-gradient-to-br from-[#0A1128] via-[#141E38] to-[#0A1128] rounded-3xl p-6 sm:p-8 text-white border-2 border-slate-800 shadow-2xl space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
-            <div class="space-y-1">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 text-xs font-extrabold">
-                    <svg class="w-4 h-4 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>FINANCIAL &amp; REVENUE INTELLIGENCE</span>
-                </div>
-                <h3 class="font-heading font-black text-xl sm:text-2xl text-white">রাজস্ব, ইনভয়েস ও পে-আউট হিসাব</h3>
-                <p class="text-xs text-slate-300">কোর্স ফি এনরোলমেন্ট রাজস্ব, মানি রিসিট এবং স্টুডেন্ট পে-আউটের সার্বিক সারসংক্ষেপ।</p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2.5">
-                <a href="{{ route('admin.invoices.index') }}" class="px-4 py-2.5 rounded-xl bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-xs transition-transform hover:scale-105 shadow-lg shadow-pink-500/30 flex items-center gap-1.5">
-                    <span>ইনভয়েস সমূহ →</span>
-                </a>
-                <a href="{{ route('admin.payouts.index') }}" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-xs transition-colors border border-white/15">
-                    পে-আউট পরিচালনা →
-                </a>
-            </div>
-        </div>
-
-        <!-- 3-Col Financial Breakdown Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <!-- Box 1: Total Revenue -->
-            <div class="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2 hover:bg-white/10 transition-colors">
-                <div class="flex items-center justify-between text-xs text-emerald-400 font-bold">
-                    <span>মোট কোর্স ফি রাজস্ব (Revenue)</span>
-                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                </div>
-                <p class="font-heading font-black text-2xl sm:text-3xl text-emerald-400 tracking-tight">
-                    ৳ {{ number_format($stats['total_revenue'], 0) }}
-                </p>
-                <p class="text-[11px] text-slate-400">অনুমোদিত অ্যাডমিশন: {{ $stats['approved_enrollments'] }} টি</p>
-            </div>
-
-            <!-- Box 2: Net Balance / Approved Enrollments -->
-            <div class="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2 hover:bg-white/10 transition-colors">
-                <div class="flex items-center justify-between text-xs text-amber-300 font-bold">
-                    <span>নীট রাজস্ব ও পেমেন্ট ব্যালেন্স</span>
-                    <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-                <p class="font-heading font-black text-2xl sm:text-3xl text-[#FFB800] tracking-tight">
-                    ৳ {{ number_format(max(0, $stats['total_revenue'] - $stats['total_paid_out']), 0) }}
-                </p>
-                <p class="text-[11px] text-slate-400">পে-আউট পরবর্তী মোট উদ্বৃত্ত</p>
-            </div>
-
-            <!-- Box 3: Student Payouts -->
-            <div class="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2 hover:bg-white/10 transition-colors">
-                <div class="flex items-center justify-between text-xs text-cyan-300 font-bold">
-                    <span>শিক্ষার্থী পে-আউট বিতরণ (Disbursed)</span>
-                    <svg class="w-5 h-5 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                </div>
-                <p class="font-heading font-black text-2xl sm:text-3xl text-cyan-300 tracking-tight">
-                    ৳ {{ number_format($stats['total_paid_out'], 0) }}
-                </p>
-                <p class="text-[11px] text-slate-400">বকেয়া উইথড্র: ৳ {{ number_format($stats['pending_payouts_amount'], 0) }}</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- 3. Primary Operations Columns (Admissions vs Task Proofs) -->
+    <!-- Primary Operations Columns (Admissions vs Task Proofs) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
         
         @if(auth()->user()->isAdmin())

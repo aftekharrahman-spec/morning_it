@@ -28,14 +28,30 @@ class AdminSecurityAndSidebarUpgradeTest extends TestCase
     public function test_expenses_option_is_removed_from_admin_sidebar_dashboard_roles_and_routes(): void
     {
         $admin = $this->createUser('admin', 'admin@morningit.org', '01700000101');
+        $manager = $this->createUser('manager', 'manager.dash@morningit.org', '01700000109');
 
         $dashboardRes = $this->actingAs($admin)->get('/admin/dashboard');
         $dashboardRes->assertStatus(200)
             ->assertDontSee('<span>Expenses</span>', false)
             ->assertDontSee('/admin/expenses', false)
             ->assertDontSee('Expense &amp; Accounts', false)
+            ->assertDontSee('FINANCIAL &amp; REVENUE INTELLIGENCE', false)
+            ->assertDontSee('রাজস্ব, ইনভয়েস ও পে-আউট হিসাব', false)
+            ->assertSee('Students')
+            ->assertSee('Teachers')
+            ->assertSee('Admissions')
+            ->assertSee('Micro Job Proofs')
+            ->assertSee('Payouts')
+            ->assertSee('Revenue')
+            ->assertSee('Invoices &amp; Receipts', false)
             ->assertSee('Change Password', false)
             ->assertSee('/admin/change-password', false);
+
+        $this->actingAs($manager)
+            ->get('/admin/dashboard')
+            ->assertStatus(200)
+            ->assertDontSee('FINANCIAL &amp; REVENUE INTELLIGENCE', false)
+            ->assertDontSee('রাজস্ব, ইনভয়েস ও পে-আউট হিসাব', false);
 
         $rolesRes = $this->actingAs($admin)->get('/admin/roles');
         $rolesRes->assertStatus(200)
