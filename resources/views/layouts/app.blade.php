@@ -113,7 +113,7 @@
                     <iframe class="w-full h-full" :src="videoSrc" title="Video Player" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
                 </template>
                 <template x-if="videoModal && (!videoSrc || (!videoSrc.includes('youtube.com') && !videoSrc.includes('youtube-nocookie.com') && !videoSrc.includes('vimeo.com')))">
-                    <video class="w-full h-full object-contain bg-black" controls autoplay muted playsinline poster="{{ asset('images/course-motion-graphics-sample.jpg') }}" :src="videoSrc || '{{ asset('videos/sample-course-motion.mp4') }}'">
+                    <video class="w-full h-full object-contain bg-black" controls autoplay muted playsinline poster="{{ asset('images/course-motion-graphics-sample.jpg') }}" :src="videoSrc || '{{ asset('videos/micro-jobs-promo-video.mp4') }}'">
                         Your browser does not support video playback.
                     </video>
                 </template>

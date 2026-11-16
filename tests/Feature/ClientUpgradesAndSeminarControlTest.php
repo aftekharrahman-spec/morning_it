@@ -69,7 +69,10 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
 
     public function test_migration_fixes_legacy_typos_video_setting_and_seeds_fresh_active_seminars(): void
     {
-        $this->assertSame('/videos/sample-course-motion.mp4', SiteSetting::get('scholarship_media_video'));
+        $this->assertSame('/videos/micro-jobs-promo-video.mp4', SiteSetting::get('hero_media_video'));
+        $this->assertSame('video', SiteSetting::get('hero_media_type'));
+        $this->assertSame('/videos/micro-jobs-promo-video.mp4', SiteSetting::get('scholarship_media_video'));
+        $this->assertSame('video', SiteSetting::get('scholarship_media_type'));
         $this->assertSame('Micro Jobs Program', SiteSetting::get('scholarship_program_title'));
         $this->assertStringContainsString('24/7', (string) SiteSetting::get('sec2_desc'));
         $this->assertStringNotContainsString('20/7', (string) SiteSetting::get('sec2_desc'));
@@ -118,7 +121,7 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
         $homeRes->assertSee('24/7', false);
         $homeRes->assertDontSee('20/7', false);
 
-        $homeRes->assertSee('/videos/sample-course-motion.mp4', false);
+        $homeRes->assertSee('/videos/micro-jobs-promo-video.mp4', false);
         $homeRes->assertDontSee('media_1789826099_missing404.mp4', false);
         $homeRes->assertDontSee('dQw4w9WgXcQ', false);
 
@@ -498,5 +501,74 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
         $showRes->assertStatus(200);
         $showRes->assertSee('Admission Open', false);
         $showRes->assertDontSee('0+ Students', false);
+    }
+
+    public function test_hero_and_micro_jobs_play_promo_video_and_admin_can_upload_replace_and_sync(): void
+    {
+        // 1. Live homepage defaults play micro-jobs-promo-video.mp4 in BOTH top Hero and bottom Micro Jobs Program
+        $homeRes = $this->get(route('home'));
+        $homeRes->assertStatus(200);
+        $homeHtml = $homeRes->getContent();
+        $homeRes->assertSee('data-cms-video="hero_media_video"', false);
+        $homeRes->assertSee('data-cms-video="scholarship_media_video"', false);
+        $this->assertGreaterThanOrEqual(2, substr_count($homeHtml, 'micro-jobs-promo-video.mp4'));
+
+        // 2. Admin Panel renders Hero Video & Micro Jobs Video controls
+        $admin = $this->createAdmin();
+        $cmsRes = $this->actingAs($admin)->get(route('admin.content.index'));
+        $cmsRes->assertStatus(200);
+        $cmsRes->assertSee('কার্ড ০: হিরো সেকশন ভিডিও, ব্যানার ও হেডলাইন', false);
+        $cmsRes->assertSee('name="hero_media_video"', false);
+        $cmsRes->assertSee('name="scholarship_media_video"', false);
+        $cmsRes->assertSee('মাইক্রো-জবস প্রোমো ভিডিও সেট করুন', false);
+
+        // 3. Admin uploads a replacement MP4 file via upload-media endpoint and syncs to both sections
+        $mp4Bytes = hex2bin('000000206674797069736f6d0000020069736f6d69736f32617663316d703431') . str_repeat("\0", 512);
+        $fakeVideo = UploadedFile::fake()->createWithContent('updated-promo.mp4', $mp4Bytes);
+        $uploadedFullPath = null;
+
+        try {
+            $uploadRes = $this->actingAs($admin)->postJson(route('admin.content.upload-media'), [
+                'file' => $fakeVideo,
+            ]);
+            $uploadRes->assertStatus(200)->assertJson(['success' => true]);
+            $uploadedUrl = (string) $uploadRes->json('url');
+            $this->assertStringContainsString('uploads/cms/media_', $uploadedUrl);
+            $uploadedFullPath = public_path(ltrim($uploadedUrl, '/'));
+            $this->assertFileExists($uploadedFullPath);
+
+            // Admin updates Hero and syncs same video to Micro Jobs Program
+            $this->actingAs($admin)->post(route('admin.content.update'), [
+                'group' => 'home',
+                'tab' => 'home',
+                'hero_media_type' => 'video',
+                'hero_media_video' => $uploadedUrl,
+                'sync_to_micro_jobs' => '1',
+            ])->assertRedirect();
+
+            $this->assertSame($uploadedUrl, SiteSetting::get('hero_media_video'));
+            $this->assertSame($uploadedUrl, SiteSetting::get('scholarship_media_video'));
+
+            $updatedHome = $this->get(route('home'))->assertStatus(200)->getContent();
+            $this->assertGreaterThanOrEqual(2, substr_count($updatedHome, ltrim($uploadedUrl, '/')));
+
+            // Admin can switch Hero back to Image mode independently
+            $this->actingAs($admin)->post(route('admin.content.update'), [
+                'group' => 'home',
+                'tab' => 'home',
+                'hero_media_type' => 'image',
+                'hero_image_url' => '/images/hero-real-students.jpg',
+            ])->assertRedirect();
+
+            $this->get(route('home'))
+                ->assertStatus(200)
+                ->assertDontSee('data-cms-video="hero_media_video"', false)
+                ->assertSee('data-cms-image="hero_image_url"', false)
+                ->assertSee('data-cms-video="scholarship_media_video"', false);
+        } finally {
+            if ($uploadedFullPath && file_exists($uploadedFullPath)) {
+                @unlink($uploadedFullPath);
+            }
+        }
     }
 }

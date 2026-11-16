@@ -58,11 +58,15 @@ class SiteSetting extends Model
      */
     public static function resolvePlayableVideoUrl(
         string $key = 'scholarship_media_video',
-        string $fallback = '/videos/sample-course-motion.mp4'
+        string $fallback = '/videos/micro-jobs-promo-video.mp4'
     ): string {
-        $raw = trim((string) self::get($key, $fallback));
+        $resolvedFallback = file_exists(public_path(ltrim($fallback, '/')))
+            ? $fallback
+            : '/videos/sample-course-motion.mp4';
+
+        $raw = trim((string) self::get($key, $resolvedFallback));
         if ($raw === '') {
-            return asset(ltrim($fallback, '/'));
+            return asset(ltrim($resolvedFallback, '/'));
         }
 
         if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
@@ -72,7 +76,7 @@ class SiteSetting extends Model
             if ($parsedPath && $host && $appHost && strcasecmp($host, $appHost) === 0) {
                 $localCandidate = ltrim($parsedPath, '/');
                 if (!file_exists(public_path($localCandidate))) {
-                    return asset(ltrim($fallback, '/'));
+                    return asset(ltrim($resolvedFallback, '/'));
                 }
             }
             return $raw;
@@ -83,7 +87,7 @@ class SiteSetting extends Model
             return asset($cleanRelative);
         }
 
-        return asset(ltrim($fallback, '/'));
+        return asset(ltrim($resolvedFallback, '/'));
     }
 
     /**

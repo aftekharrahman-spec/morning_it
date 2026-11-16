@@ -95,8 +95,8 @@
 
                         <div class="rounded-2xl overflow-hidden shadow-lg border border-slate-200 aspect-video relative bg-slate-950" x-data="{ mediaError: false }">
                             @php
-                                $courseMediaUrl = \App\Models\SiteSetting::resolvePlayableVideoUrl('scholarship_media_video', '/videos/sample-course-motion.mp4');
-                                $courseFallbackUrl = asset('videos/sample-course-motion.mp4');
+                                $courseMediaUrl = \App\Models\SiteSetting::resolvePlayableVideoUrl('scholarship_media_video', '/videos/micro-jobs-promo-video.mp4');
+                                $courseFallbackUrl = asset('videos/micro-jobs-promo-video.mp4');
                                 $courseImg = \App\Models\SiteSetting::get('scholarship_media_image', '/images/course-motion-graphics-sample.jpg');
                                 $courseMediaType = \App\Models\SiteSetting::get('scholarship_media_type', 'video');
                             @endphp

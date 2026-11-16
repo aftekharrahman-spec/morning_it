@@ -22,8 +22,18 @@ class AdminContentController extends Controller
         $group = $request->input('group', 'general');
         $prevDirections = SiteSetting::get('contact_map_directions_url');
 
-        foreach ($request->except(['_token', 'group', 'tab']) as $key => $value) {
+        foreach ($request->except(['_token', 'group', 'tab', 'sync_to_micro_jobs', 'sync_to_hero']) as $key => $value) {
             SiteSetting::set($key, $value ?? '', $group);
+        }
+
+        // Optional 1-click cross-section video sync between Hero Banner & Micro Jobs Program
+        if ($request->boolean('sync_to_micro_jobs') && $request->filled('hero_media_video')) {
+            SiteSetting::set('scholarship_media_video', $request->input('hero_media_video'), $group);
+            SiteSetting::set('scholarship_media_type', $request->input('hero_media_type', 'video'), $group);
+        }
+        if ($request->boolean('sync_to_hero') && $request->filled('scholarship_media_video')) {
+            SiteSetting::set('hero_media_video', $request->input('scholarship_media_video'), $group);
+            SiteSetting::set('hero_media_type', $request->input('scholarship_media_type', 'video'), $group);
         }
 
         // Auto-normalize Contact Map input if raw <iframe ...> or share URL was saved from Contact CMS tab
@@ -121,10 +131,10 @@ class AdminContentController extends Controller
     public function uploadMedia(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|mimes:jpeg,png,jpg,webp,gif,svg,mp4,webm,pdf|max:20480', // 20MB max
+            'file' => 'required|file|mimes:jpeg,png,jpg,webp,gif,svg,mp4,webm,pdf|max:51200', // 50MB max
         ], [
             'file.mimes' => 'শুধুমাত্র ইমেজ (JPG, PNG, WEBP, GIF, SVG), ভিডিও (MP4, WEBM) অথবা PDF ফাইল আপলোড করা যাবে।',
-            'file.max' => 'ফাইলের সাইজ সর্বোচ্চ ২০ মেগাবাইট হতে পারবে।',
+            'file.max' => 'ফাইলের সাইজ সর্বোচ্চ ৫০ মেগাবাইট হতে পারবে।',
         ]);
 
         if ($request->hasFile('file')) {

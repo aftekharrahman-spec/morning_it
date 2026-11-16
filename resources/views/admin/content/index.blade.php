@@ -355,6 +355,173 @@
                 @endforeach
             </div>
 
+            <!-- Section 0: Hero Showcase Video, Banner & Headlines Manager -->
+            <div class="p-6 sm:p-8 rounded-3xl bg-white border-2 border-slate-200/90 shadow-sm space-y-6"
+                 x-data="{
+                     hero_type: {{ json_encode($settings['hero_media_type'] ?? 'video') }},
+                     hero_video: {{ json_encode($settings['hero_media_video'] ?? '/videos/micro-jobs-promo-video.mp4') }},
+                     hero_image: {{ json_encode($settings['hero_image_url'] ?? '/images/hero-real-students.jpg') }},
+                     hero_badge: {{ json_encode($settings['hero_badge_text'] ?? 'ADMISSION OPEN — 2026-27') }},
+                     h1: {{ json_encode($settings['hero_headline_1'] ?? 'Looking For') }},
+                     h2: {{ json_encode($settings['hero_headline_2'] ?? 'Best IT Course') }},
+                     h3: {{ json_encode($settings['hero_headline_3'] ?? 'In Rajshahi, Chapainawabganj?') }},
+                     h_sub: {{ json_encode($settings['hero_subtitle'] ?? 'Master in-demand freelancing & IT skills in Chapainawabganj Sadar & Online from Morning-IT with 100% practical project training.') }},
+                     uploadingHeroVideo: false,
+                     uploadingHeroImage: false
+                 }">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200/80">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#E11D74] to-amber-500 text-white flex items-center justify-center font-black shadow-lg shadow-pink-500/20">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-heading font-black text-lg text-slate-950">কার্ড ০: হিরো সেকশন ভিডিও, ব্যানার ও হেডলাইন (Hero Showcase Video Manager)</h3>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-700">#hero</span>
+                            </div>
+                            <p class="text-xs text-slate-500">হোমপেজের একদম উপরের ডান পাশের প্রধান ভিজ্যুয়াল কার্ডে ভিডিও বা ছবি এখান থেকে ১ ক্লিকেই আপলোড ও পরিবর্তন করুন।</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form action="{{ route('admin.content.update') }}" method="POST" class="space-y-6">
+                    @csrf
+                    <input type="hidden" name="group" value="home">
+                    <input type="hidden" name="tab" value="home">
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <!-- Controls (7 Cols) -->
+                        <div class="lg:col-span-7 space-y-5">
+                            <!-- Media Type Switch -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <span class="text-xs font-black text-slate-900 block">হিরো মিডিয়া টাইপ</span>
+                                    <span class="text-[11px] text-slate-500">প্রমোশনাল ভিডিও নাকি স্ট্যাটিক ফটো দেখাবেন?</span>
+                                </div>
+                                <div class="inline-flex rounded-xl bg-slate-200/80 p-1">
+                                    <label class="cursor-pointer px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5"
+                                           :class="hero_type === 'video' ? 'bg-pink-600 text-white shadow-md' : 'text-slate-700'">
+                                        <input type="radio" name="hero_media_type" value="video" x-model="hero_type" class="sr-only">
+                                        <span>🎬 ভিডিও প্লেয়ার (Video)</span>
+                                    </label>
+                                    <label class="cursor-pointer px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5"
+                                           :class="hero_type === 'image' ? 'bg-pink-600 text-white shadow-md' : 'text-slate-700'">
+                                        <input type="radio" name="hero_media_type" value="image" x-model="hero_type" class="sr-only">
+                                        <span>🖼️ স্ট্যাটিক ছবি (Image)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Video Upload + Preset + Direct URL -->
+                            <div x-show="hero_type === 'video'" class="p-4 rounded-2xl bg-pink-50/40 border border-pink-200/80 space-y-3">
+                                <label class="block text-xs font-black text-slate-900">হিরো প্রোমো ভিডিও ফাইল আপলোড বা লিংক (MP4 / WebM — ৫০MB পর্যন্ত)</label>
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <label class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-pink-600 text-white font-bold text-xs cursor-pointer transition-all inline-flex items-center gap-2 shadow-sm">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                        <span x-text="uploadingHeroVideo ? 'ভিডিও আপলোড হচ্ছে...' : 'নতুন ভিডিও আপলোড করুন'"></span>
+                                        <input type="file" accept="video/mp4,video/webm,video/ogg" class="hidden" :disabled="uploadingHeroVideo"
+                                               @change="morningUploadCmsMedia($event.target.files[0], (v) => uploadingHeroVideo = v, (url) => { hero_video = url; hero_type = 'video'; })">
+                                    </label>
+                                    <button type="button" @click="hero_video = '/videos/micro-jobs-promo-video.mp4'; hero_type = 'video';"
+                                            class="px-3 py-2 rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-800 font-bold text-[11px] border border-pink-300 cursor-pointer">
+                                        মাইক্রো-জবস প্রোমো ভিডিও সেট করুন
+                                    </button>
+                                    <button type="button" @click="hero_video = '/videos/sample-course-motion.mp4'; hero_type = 'video';"
+                                            class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-[11px] border border-slate-200 cursor-pointer">
+                                        স্যাম্পল মোশন ভিডিও
+                                    </button>
+                                </div>
+                                <input type="text" name="hero_media_video" x-model="hero_video"
+                                       placeholder="/videos/micro-jobs-promo-video.mp4"
+                                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 font-mono text-xs text-slate-800 bg-white outline-none">
+
+                                <label class="inline-flex items-center gap-2 pt-1 cursor-pointer text-xs font-bold text-slate-800">
+                                    <input type="checkbox" name="sync_to_micro_jobs" value="1" class="w-4 h-4 text-pink-600 rounded border-slate-300">
+                                    <span>সেভ করার সময় এই একই ভিডিও নিচের <strong>Micro Jobs Program</strong> সেকশনেও সিঙ্ক করুন</span>
+                                </label>
+                            </div>
+
+                            <!-- Fallback Poster / Hero Photo -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                                <label class="block text-xs font-bold text-slate-800">হিরো ব্যানার ইমেজ / ভিডিও পোস্টার থাম্বনেইল (Poster Fallback Image)</label>
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <label class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-pink-600 text-white font-bold text-xs cursor-pointer transition-all inline-flex items-center gap-2">
+                                        <span x-text="uploadingHeroImage ? 'ছবি আপলোড হচ্ছে...' : 'থাম্বনেইল ফটো আপলোড'"></span>
+                                        <input type="file" accept="image/*" class="hidden" :disabled="uploadingHeroImage"
+                                               @change="morningUploadCmsMedia($event.target.files[0], (v) => uploadingHeroImage = v, (url) => { hero_image = url; })">
+                                    </label>
+                                    <input type="text" name="hero_image_url" x-model="hero_image"
+                                           class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-200 font-mono text-xs text-slate-800 bg-white outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Headlines & Badge -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">টপ এডমিশন ব্যাজ (Hero Badge)</label>
+                                    <input type="text" name="hero_badge_text" x-model="hero_badge"
+                                           class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-pink-600 bg-white outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">হেডলাইন লাইন ১</label>
+                                    <input type="text" name="hero_headline_1" x-model="h1"
+                                           class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">হেডলাইন লাইন ২</label>
+                                    <input type="text" name="hero_headline_2" x-model="h2"
+                                           class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">হেডলাইন লাইন ৩ (হাইলাইট)</label>
+                                    <input type="text" name="hero_headline_3" x-model="h3"
+                                           class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-pink-700 bg-white outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">হিরো সাব-টাইটেল (Hero Subtitle)</label>
+                                <textarea name="hero_subtitle" x-model="h_sub" rows="2"
+                                          class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white outline-none"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Live Hero Visual Preview (5 Cols) -->
+                        <div class="lg:col-span-5 space-y-2.5">
+                            <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                                <span class="flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span>লাইভ হিরো মিডিয়া প্রিভিউ</span>
+                                </span>
+                                <span class="text-[10px] font-mono text-slate-400" x-text="hero_type.toUpperCase()"></span>
+                            </div>
+
+                            <div class="relative rounded-3xl overflow-hidden shadow-xl border-2 border-slate-200 bg-slate-950 h-[270px]">
+                                <template x-if="hero_type === 'video'">
+                                    <video autoplay loop muted playsinline controls preload="metadata"
+                                           :poster="hero_image"
+                                           :src="hero_video"
+                                           class="w-full h-full object-cover"></video>
+                                </template>
+                                <template x-if="hero_type !== 'video'">
+                                    <img :src="hero_image" alt="Hero Preview" class="w-full h-full object-cover">
+                                </template>
+                                <div class="pointer-events-none absolute top-3 left-3 px-3 py-1 rounded-full bg-[#E11D74] text-white text-[10px] font-black shadow" x-text="hero_badge"></div>
+                            </div>
+
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+                                <div class="font-bold text-slate-800 truncate" x-text="`${h1} ${h2} ${h3}`"></div>
+                                <div class="line-clamp-2 text-slate-500" x-text="h_sub"></div>
+                            </div>
+
+                            <button type="submit"
+                                    class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#E11D74] to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-black text-xs shadow-lg shadow-pink-500/25 transition-all cursor-pointer flex items-center justify-center gap-2">
+                                <span>হিরো ভিডিও ও সেটিংস সেভ করুন (Save Hero Changes)</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
             <!-- Section 1A: Core Skills & Apps Manager (Add / Edit / Remove) Card -->
             @php
                 $currentSkills = json_decode($settings['core_skills_list'] ?? '[]', true);
@@ -1308,90 +1475,33 @@
 
             </div>
 
-            <!-- Section 1C: Special Course Spotlight & Motion Video Editor Card -->
+            <!-- Section 1C: Micro Jobs Program Spotlight & Motion Video Editor Card -->
             <div class="p-6 sm:p-8 rounded-3xl bg-white border-2 border-slate-200/90 shadow-sm space-y-8"
                  x-data="{
                      media_type: {{ json_encode($settings['scholarship_media_type'] ?? 'video') }},
-                     media_video: {{ json_encode($settings['scholarship_media_video'] ?? '/videos/sample-course-motion.mp4') }},
+                     media_video: {{ json_encode($settings['scholarship_media_video'] ?? '/videos/micro-jobs-promo-video.mp4') }},
                      media_image: {{ json_encode($settings['scholarship_media_image'] ?? '/images/course-motion-graphics-sample.jpg') }},
                      badge_ribbon: {{ json_encode($settings['scholarship_badge_ribbon'] ?? 'SPECIAL ADMISSION') }},
-                     badge_open: {{ json_encode($settings['scholarship_badge_open'] ?? 'ADMISSION OPEN') }},
-                     prog_tag: {{ json_encode($settings['scholarship_program_tag'] ?? 'Flagship Master Program') }},
-                     prog_title: {{ json_encode($settings['scholarship_program_title'] ?? 'All In One Freelancing Course (৬-ইন-১)') }},
-                     fee: {{ json_encode($settings['scholarship_fee'] ?? '৳ ২১,০০০') }},
-                     fee_period: {{ json_encode($settings['scholarship_fee_period'] ?? '/ ১ বছর সম্পূর্ণ কোর্স') }},
-                     hl_text: {{ json_encode($settings['scholarship_highlight_text'] ?? 'ল্যাব + অনলাইন লাইভ + মেন্টরশিপ') }},
-                     hl_badge: {{ json_encode($settings['scholarship_highlight_badge'] ?? 'ভর্তি চলছে') }},
-                     head_tag: {{ json_encode($settings['scholarship_heading_tag'] ?? 'মর্নিং-আইটি ফ্ল্যাগশিপ ক্যারিয়ার প্রোগ্রাম') }},
-                     head_title: {{ json_encode($settings['scholarship_heading_title'] ?? 'একটি কমপ্লিট কোর্সেই শিখুন ফ্রিল্যান্সিংয়ের টপ ৬টি স্কিল') }},
-                     head_desc: {{ json_encode($settings['scholarship_heading_desc'] ?? 'লোগো ডিজাইন, গ্রাফিক্স ডিজাইন, ডিজিটাল মার্কেটিং, ভিডিও এডিটিং, ভয়েস ওভার এবং ক্লায়েন্ট কমিউনিকেশনের জন্য বেসিক ইংলিশের সম্পূর্ণ প্র্যাকটিক্যাল কোর্স।') }},
-                     chk_1: {{ json_encode($settings['scholarship_check_1'] ?? '১০০% প্র্যাকটিক্যাল লাইভ প্রজেক্ট') }},
-                     chk_2: {{ json_encode($settings['scholarship_check_2'] ?? 'দৈনিক ল্যাব স্টেশন ও ওয়াইফাই এক্সেস') }},
-                     chk_3: {{ json_encode($settings['scholarship_check_3'] ?? '১-টু-১ ডিরেক্ট মেন্টর সাপোর্ট') }},
-                     chk_4: {{ json_encode($settings['scholarship_check_4'] ?? 'ভেরিফাইড ইনস্টিটিউট সার্টিফিকেট') }},
-                     btn_pri_text: {{ json_encode($settings['scholarship_btn_primary_text'] ?? 'Pay Now (ভর্তি হন) →') }},
-                     btn_pri_url: {{ json_encode($settings['scholarship_btn_primary_url'] ?? '/courses#enrollNow') }},
+                     badge_open: {{ json_encode($settings['scholarship_badge_open'] ?? 'NO ADMISSION FEE') }},
+                     prog_tag: {{ json_encode($settings['scholarship_program_tag'] ?? 'Student Micro Earning Hub') }},
+                     prog_title: {{ json_encode($settings['scholarship_program_title'] ?? 'Micro Jobs Program') }},
+                     fee: {{ json_encode($settings['scholarship_fee'] ?? '') }},
+                     fee_period: {{ json_encode($settings['scholarship_fee_period'] ?? '') }},
+                     hl_text: {{ json_encode($settings['scholarship_highlight_text'] ?? 'জিরো অ্যাডমিশন ফি • ১০০% ফ্রি জয়েনিং') }},
+                     hl_badge: {{ json_encode($settings['scholarship_highlight_badge'] ?? 'সবার জন্য উন্মুক্ত') }},
+                     head_tag: {{ json_encode($settings['scholarship_heading_tag'] ?? 'মর্নিং-আইটি মাইক্রো জবস প্রোগ্রাম') }},
+                     head_title: {{ json_encode($settings['scholarship_heading_title'] ?? 'Start your income journey by completing small tasks without any admission fee or admission.') }},
+                     head_desc: {{ json_encode($settings['scholarship_heading_desc'] ?? 'এখানে ডিজিটাল মার্কেটিং, সোশ্যাল প্রমোশন, ওয়েবসাইট বা সফটওয়্যার প্রমোশন, ই-কমার্স প্রডাক্ট সার্ভিস রিভিউ, গুগল ম্যাপ রিভিউ এর মত ছোট ছোট কাজগুলো করতে পারবেন, কোন প্রকার শর্ত ছাড়া।') }},
+                     chk_1: {{ json_encode($settings['scholarship_check_1'] ?? '১০০% পেমেন্ট গ্যারান্টি') }},
+                     chk_2: {{ json_encode($settings['scholarship_check_2'] ?? 'দৈনিক সর্বোচ্চ ২ বার টাকা তোলা যায়') }},
+                     chk_3: {{ json_encode($settings['scholarship_check_3'] ?? 'আবেদনের সর্বোচ্চ ৭ ঘণ্টার ভিতর ব্যালেন্স ট্রান্সফারের নিশ্চয়তা') }},
+                     chk_4: {{ json_encode($settings['scholarship_check_4'] ?? '') }},
+                     btn_pri_text: {{ json_encode($settings['scholarship_btn_primary_text'] ?? 'See Micro Jobs') }},
+                     btn_pri_url: {{ json_encode($settings['scholarship_btn_primary_url'] ?? '/micro-job-panel') }},
                      btn_sec_text: {{ json_encode($settings['scholarship_btn_secondary_text'] ?? 'সিলেবাস ও বিস্তারিত দেখুন') }},
                      btn_sec_url: {{ json_encode($settings['scholarship_btn_secondary_url'] ?? '/courses') }},
                      uploadingVideo: false,
-                     uploadingImage: false,
-                     async uploadVideo(event) {
-                         const file = event.target.files[0];
-                         if (!file) return;
-                         this.uploadingVideo = true;
-                         const formData = new FormData();
-                         formData.append('file', file);
-                         try {
-                             const res = await fetch('{{ route('admin.content.upload-media') }}', {
-                                 method: 'POST',
-                                 headers: {
-                                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                                     'Accept': 'application/json'
-                                 },
-                                 body: formData
-                             });
-                             const data = await res.json();
-                             if (data.success && data.url) {
-                                 this.media_video = data.url;
-                                 this.media_type = 'video';
-                             } else {
-                                 alert(data.message || 'Video upload failed');
-                             }
-                         } catch(e) {
-                             console.error(e);
-                             alert('Video upload failed');
-                         } finally {
-                             this.uploadingVideo = false;
-                         }
-                     },
-                     async uploadImage(event) {
-                         const file = event.target.files[0];
-                         if (!file) return;
-                         this.uploadingImage = true;
-                         const formData = new FormData();
-                         formData.append('file', file);
-                         try {
-                             const res = await fetch('{{ route('admin.content.upload-media') }}', {
-                                 method: 'POST',
-                                 headers: {
-                                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                                     'Accept': 'application/json'
-                                 },
-                                 body: formData
-                             });
-                             const data = await res.json();
-                             if (data.success && data.url) {
-                                 this.media_image = data.url;
-                             } else {
-                                 alert(data.message || 'Image upload failed');
-                             }
-                         } catch(e) {
-                             console.error(e);
-                             alert('Image upload failed');
-                         } finally {
-                             this.uploadingImage = false;
-                         }
-                     }
+                     uploadingImage: false
                  }">
                 
                 <!-- Section Header -->
@@ -1402,10 +1512,10 @@
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
-                                <h3 class="font-heading font-black text-lg text-slate-950">কার্ড ৩: বিশেষ কোর্স স্পটলাইট ও মোশন ভিডিও (Motion Video & Course Spotlight)</h3>
+                                <h3 class="font-heading font-black text-lg text-slate-950">কার্ড ৩: মাইক্রো জবস প্রোগ্রাম স্পটলাইট ও ভিডিও (Micro Jobs Program Video)</h3>
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-700">#scholarship</span>
                             </div>
-                            <p class="text-xs text-slate-500">হোমপেজের 'একটি কমপ্লিট কোর্সেই শিখুন ফ্রিল্যান্সিংয়ের টপ ৬টি স্কিল' সেকশনে মোশন ভিডিও বা ইমেজ পরিবর্তন করুন।</p>
+                            <p class="text-xs text-slate-500">হোমপেজের নিচের 'Micro Jobs Program' কার্ড ও কোর্স পেজের প্রোমো ভিডিও এবং কনটেন্ট এখান থেকে সহজেই পরিবর্তন করুন।</p>
                         </div>
                     </div>
                 </div>
@@ -1447,22 +1557,30 @@
                                 <label class="block text-xs font-bold text-slate-800">
                                     মোশন ভিডিও ফাইল আপলোড (MP4 / WebM)
                                 </label>
-                                <div class="flex items-center gap-3">
+                                <div class="flex flex-wrap items-center gap-2.5">
                                     <label class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-pink-600 text-white font-bold text-xs cursor-pointer transition-all flex items-center gap-2 shadow-sm shrink-0">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
                                         <span x-text="uploadingVideo ? 'ভিডিও আপলোড হচ্ছে...' : 'নতুন ভিডিও আপলোড করুন'"></span>
-                                        <input type="file" @change="uploadVideo($event)" accept="video/mp4,video/webm,video/ogg" class="hidden" :disabled="uploadingVideo">
+                                        <input type="file" @change="morningUploadCmsMedia($event.target.files[0], (v) => uploadingVideo = v, (url) => { media_video = url; media_type = 'video'; })" accept="video/mp4,video/webm,video/ogg" class="hidden" :disabled="uploadingVideo">
                                     </label>
-                                    <button type="button" @click="media_video = '/videos/sample-course-motion.mp4'" 
+                                    <button type="button" @click="media_video = '/videos/micro-jobs-promo-video.mp4'; media_type = 'video';" 
                                             class="px-3 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 font-bold text-[11px] border border-pink-200 transition-colors cursor-pointer">
-                                        স্যাম্পল ভিডিও সেট করুন
+                                        মাইক্রো-জবস প্রোমো ভিডিও সেট করুন
+                                    </button>
+                                    <button type="button" @click="media_video = '/videos/sample-course-motion.mp4'; media_type = 'video';" 
+                                            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition-colors cursor-pointer">
+                                        স্যাম্পল ভিডিও
                                     </button>
                                 </div>
-                                <div class="space-y-1">
+                                <div class="space-y-1.5">
                                     <span class="text-[11px] text-slate-500 font-medium">অথবা সরাসরি ভিডিও লিংক (URL) লিখুন:</span>
                                     <input type="text" name="scholarship_media_video" x-model="media_video"
-                                           placeholder="যেমন: /videos/sample-course-motion.mp4 বা সরাসরি MP4 লিংক"
+                                           placeholder="যেমন: /videos/micro-jobs-promo-video.mp4 বা সরাসরি MP4 লিংক"
                                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 font-mono text-xs text-slate-800 bg-white outline-none">
+                                    <label class="inline-flex items-center gap-2 pt-1 cursor-pointer text-[11px] font-bold text-slate-700">
+                                        <input type="checkbox" name="sync_to_hero" value="1" class="w-4 h-4 text-pink-600 rounded border-slate-300">
+                                        <span>সেভ করার সময় একই ভিডিও উপরের <strong>Hero Showcase</strong>-এও সিঙ্ক করুন</span>
+                                    </label>
                                 </div>
                             </div>
 
@@ -1474,7 +1592,7 @@
                                     <label class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-pink-600 text-white font-bold text-xs cursor-pointer transition-all flex items-center gap-2 shadow-sm shrink-0">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                         <span x-text="uploadingImage ? 'ছবি আপলোড হচ্ছে...' : 'পোস্টার ফটো আপলোড'"></span>
-                                        <input type="file" @change="uploadImage($event)" accept="image/*" class="hidden" :disabled="uploadingImage">
+                                        <input type="file" @change="morningUploadCmsMedia($event.target.files[0], (v) => uploadingImage = v, (url) => { media_image = url; })" accept="image/*" class="hidden" :disabled="uploadingImage">
                                     </label>
                                     <button type="button" @click="media_image = '/images/course-motion-graphics-sample.jpg'" 
                                             class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] border border-indigo-200 transition-colors cursor-pointer">
@@ -1499,7 +1617,7 @@
                                 <label class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-pink-600 text-white font-bold text-xs cursor-pointer transition-all flex items-center gap-2 shadow-sm">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                     <span x-text="uploadingImage ? 'ছবি আপলোড হচ্ছে...' : 'ছবি আপলোড করুন'"></span>
-                                    <input type="file" @change="uploadImage($event)" accept="image/*" class="hidden" :disabled="uploadingImage">
+                                    <input type="file" @change="morningUploadCmsMedia($event.target.files[0], (v) => uploadingImage = v, (url) => { media_image = url; })" accept="image/*" class="hidden" :disabled="uploadingImage">
                                 </label>
                                 <button type="button" @click="media_image = '/images/course-motion-graphics-sample.jpg'" 
                                         class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] border border-indigo-200 transition-colors cursor-pointer">
@@ -1541,9 +1659,7 @@
                                             <div class="relative h-40 overflow-hidden bg-slate-950">
                                                 <template x-if="media_type === 'video'">
                                                     <div class="w-full h-full relative">
-                                                        <video autoplay loop muted playsinline :poster="media_image" class="w-full h-full object-cover">
-                                                            <source :src="media_video" type="video/mp4">
-                                                        </video>
+                                                        <video autoplay loop muted playsinline controls preload="metadata" :poster="media_image" :src="media_video" class="w-full h-full object-cover"></video>
                                                         <div class="absolute bottom-2 right-2 bg-black/70 backdrop-blur-md text-white font-bold text-[9px] px-2 py-0.5 rounded-md flex items-center gap-1">
                                                             <span class="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse"></span>
                                                             <span>Motion Video Playing</span>
@@ -5129,6 +5245,35 @@
 </div>
 
 <script>
+window.morningUploadCmsMedia = async function (file, setLoading, onUrl) {
+    if (!file) return;
+    setLoading(true);
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+        const res = await fetch('{{ route('admin.content.upload-media') }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            },
+            body: formData
+        });
+        let data = {};
+        try { data = await res.json(); } catch (e) {}
+        if (res.ok && data.success && data.url) {
+            onUrl(data.url);
+        } else {
+            alert(data.message || 'মিডিয়া আপলোড ব্যর্থ হয়েছে। অনুগ্রহ করে ফাইলের ফরম্যাট ও সাইজ (সর্বোচ্চ ৫০MB) যাচাই করুন।');
+        }
+    } catch (e) {
+        console.error(e);
+        alert('নেটওয়ার্ক ত্রুটি হয়েছে, অনুগ্রহ করে আবার চেষ্টা করুন।');
+    } finally {
+        setLoading(false);
+    }
+};
+
 function adminContentManager() {
     return {
         activeTab: '{{ $tab ?? 'home' }}',
