@@ -259,6 +259,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/content/visual-save', [\App\Http\Controllers\Admin\AdminContentController::class, 'visualSave'])->name('content.visual-save');
     Route::post('/content/upload-media', [\App\Http\Controllers\Admin\AdminContentController::class, 'uploadMedia'])->name('content.upload-media');
 
+    // Interactive Campus Map & Location Studio (গুগল ম্যাপ ও ক্যাম্পাস লোকেশন কন্ট্রোল)
+    Route::get('/map-location', [\App\Http\Controllers\Admin\AdminMapController::class, 'index'])->name('map.index');
+    Route::post('/map-location', [\App\Http\Controllers\Admin\AdminMapController::class, 'update'])->name('map.update');
+    Route::post('/map-location/parse', [\App\Http\Controllers\Admin\AdminMapController::class, 'parsePreview'])->name('map.parse');
+
     // Customer & Social Reviews Management (Google, Facebook, Trustpilot)
     Route::get('/reviews', [\App\Http\Controllers\Admin\AdminReviewController::class, 'index'])->name('reviews.index');
     Route::post('/reviews', [\App\Http\Controllers\Admin\AdminReviewController::class, 'store'])->name('reviews.store');

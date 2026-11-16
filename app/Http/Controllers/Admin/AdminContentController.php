@@ -20,9 +20,38 @@ class AdminContentController extends Controller
     public function update(Request $request)
     {
         $group = $request->input('group', 'general');
+        $prevDirections = SiteSetting::get('contact_map_directions_url');
 
         foreach ($request->except(['_token', 'group', 'tab']) as $key => $value) {
             SiteSetting::set($key, $value ?? '', $group);
+        }
+
+        // Auto-normalize Contact Map input if raw <iframe ...> or share URL was saved from Contact CMS tab
+        if ($request->has('contact_map_embed_url') || $request->has('contact_map_query')) {
+            $submittedDirections = $request->input('contact_map_directions_url');
+            $directionsOverride = ($submittedDirections && $submittedDirections !== $prevDirections)
+                ? $submittedDirections
+                : null;
+
+            $normalizedMap = SiteSetting::normalizeCampusMapLocation([
+                'raw_input' => $request->input('contact_map_embed_url'),
+                'query' => $request->input('contact_map_query'),
+                'latitude' => $request->input('contact_map_lat'),
+                'longitude' => $request->input('contact_map_lng'),
+                'zoom' => $request->input('contact_map_zoom', SiteSetting::get('contact_map_zoom', '15')),
+                'map_type' => $request->input('contact_map_type', SiteSetting::get('contact_map_type', 'roadmap')),
+                'directions_url' => $directionsOverride,
+                'mode' => 'auto',
+            ]);
+            SiteSetting::set('contact_map_embed_url', $normalizedMap['embed_url'], $group);
+            SiteSetting::set('contact_map_directions_url', $normalizedMap['directions_url'], $group);
+            if ($normalizedMap['latitude'] && $normalizedMap['longitude']) {
+                SiteSetting::set('contact_map_lat', $normalizedMap['latitude'], $group);
+                SiteSetting::set('contact_map_lng', $normalizedMap['longitude'], $group);
+            }
+            if ($normalizedMap['query']) {
+                SiteSetting::set('contact_map_query', $normalizedMap['query'], $group);
+            }
         }
 
         $tab = $request->input('tab', 'home');
