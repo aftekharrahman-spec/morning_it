@@ -64,9 +64,19 @@ class SiteSetting extends Model
             ? $fallback
             : '/videos/sample-course-motion.mp4';
 
+        $versionedLocalUrl = static function (string $relativePath): string {
+            $clean = ltrim(explode('?', $relativePath)[0], '/');
+            $abs = public_path($clean);
+            if (!file_exists($abs)) {
+                return asset($clean);
+            }
+            $ver = @filesize($abs) ?: @filemtime($abs);
+            return $ver ? asset($clean) . '?v=' . $ver : asset($clean);
+        };
+
         $raw = trim((string) self::get($key, $resolvedFallback));
         if ($raw === '') {
-            return asset(ltrim($resolvedFallback, '/'));
+            return $versionedLocalUrl($resolvedFallback);
         }
 
         if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
@@ -76,7 +86,7 @@ class SiteSetting extends Model
             if ($parsedPath && $host && $appHost && strcasecmp($host, $appHost) === 0) {
                 $localCandidate = ltrim($parsedPath, '/');
                 if (!file_exists(public_path($localCandidate))) {
-                    return asset(ltrim($resolvedFallback, '/'));
+                    return $versionedLocalUrl($resolvedFallback);
                 }
             }
             return $raw;
@@ -84,10 +94,10 @@ class SiteSetting extends Model
 
         $cleanRelative = ltrim(explode('?', $raw)[0], '/');
         if (file_exists(public_path($cleanRelative))) {
-            return asset($cleanRelative);
+            return $versionedLocalUrl($cleanRelative);
         }
 
-        return asset(ltrim($resolvedFallback, '/'));
+        return $versionedLocalUrl($resolvedFallback);
     }
 
     /**
