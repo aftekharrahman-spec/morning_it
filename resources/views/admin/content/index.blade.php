@@ -3211,7 +3211,7 @@
                      stat1_lbl: '{{ $settings['about_stat_1_label'] ?? 'Students Trained' }}',
                      stat2_num: '{{ $settings['about_stat_2_number'] ?? '98%' }}',
                      stat2_lbl: '{{ $settings['about_stat_2_label'] ?? 'Placement Success' }}',
-                     stat3_num: '{{ $settings['about_stat_3_number'] ?? '1,850+' }}',
+                     stat3_num: '{{ $settings['about_stat_3_number'] ?? '2,400+' }}',
                      stat3_lbl: '{{ $settings['about_stat_3_label'] ?? 'Successful Graduates' }}',
                      stat4_num: '{{ $settings['about_stat_4_number'] ?? '24/7' }}',
                      stat4_lbl: '{{ $settings['about_stat_4_label'] ?? 'Mentor Support' }}'
@@ -3277,7 +3277,7 @@
                         </div>
                         <!-- Preview Card 3 -->
                         <div class="p-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm text-center">
-                            <p class="font-heading font-extrabold text-2xl sm:text-3xl text-amber-500 font-mono" x-text="stat3_num || '1,850+'"></p>
+                            <p class="font-heading font-extrabold text-2xl sm:text-3xl text-amber-500 font-mono" x-text="stat3_num || '2,400+'"></p>
                             <p class="text-[11px] text-slate-500 font-bold mt-1" x-text="stat3_lbl || 'Successful Graduates'"></p>
                         </div>
                         <!-- Preview Card 4 -->
@@ -3359,8 +3359,8 @@
                                 <div>
                                     <label class="block text-xs font-bold text-amber-900 mb-1">কাউন্টার মান (Number)</label>
                                     <input type="text" name="about_stat_3_number" x-model="stat3_num"
-                                           value="{{ $settings['about_stat_3_number'] ?? '1,850+' }}"
-                                           placeholder="1,850+"
+                                           value="{{ $settings['about_stat_3_number'] ?? '2,400+' }}"
+                                           placeholder="2,400+"
                                            class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 text-sm font-black text-amber-600 font-mono bg-white outline-none transition-all">
                                 </div>
                                 <div>

@@ -1727,10 +1727,13 @@ window.blogArticlesCarousel = function() {
                         $sec2DescRaw = \App\Models\SiteSetting::get('sec2_desc', 'Practical project-based curriculum designed for global freelancing. Attend live Google Meet classes or sit at our modern computer lab in Chapainawabganj Sadar with 1-on-1 mentor guidance.');
                         $sec2DescClean = str_replace('20/7', '24/7', $sec2DescRaw);
                         $homeStat1 = \App\Models\SiteSetting::get('home_stat_1_number', '2,400+');
+                        if (trim((string) $homeStat1) === '2400+') {
+                            $homeStat1 = '2,400+';
+                        }
                         $homeStat2 = \App\Models\SiteSetting::get('home_stat_2_number', '98%');
-                        $homeStat3 = \App\Models\SiteSetting::get('home_stat_3_number', '1,850+');
-                        if (in_array(trim((string) $homeStat3), ['2400+', '2,400+'], true) && trim((string) $homeStat1) === trim((string) $homeStat3)) {
-                            $homeStat3 = '1,850+';
+                        $homeStat3 = \App\Models\SiteSetting::get('home_stat_3_number', '2,400+');
+                        if (in_array(trim((string) $homeStat3), ['1850+', '1,850+', '1875+', '1,875+', '2400+'], true)) {
+                            $homeStat3 = '2,400+';
                         }
                         $homeStat4 = str_replace('20/7', '24/7', (string) \App\Models\SiteSetting::get('home_stat_4_number', '24/7'));
                     @endphp

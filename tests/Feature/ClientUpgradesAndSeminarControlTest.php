@@ -78,7 +78,7 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
         $this->assertStringNotContainsString('20/7', (string) SiteSetting::get('sec2_desc'));
         $this->assertStringNotContainsString('Confirm There Maximum Growth', (string) SiteSetting::get('hero_subtitle'));
         $this->assertSame('2,400+', SiteSetting::get('home_stat_1_number'));
-        $this->assertSame('1,850+', SiteSetting::get('home_stat_3_number'));
+        $this->assertSame('2,400+', SiteSetting::get('home_stat_3_number'));
         $this->assertSame('2,400+', SiteSetting::get('about_stat_3_number'));
         $this->assertSame('', (string) SiteSetting::get('contact_hero_city', ''));
 
@@ -99,7 +99,7 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
         $publicSeminarsRes->assertSee($seminars->first()->title, false);
     }
 
-    public function test_homepage_and_video_modal_self_heal_typos_duplicate_2400_and_missing_video_paths(): void
+    public function test_homepage_and_video_modal_self_heal_typos_stats_and_missing_video_paths(): void
     {
         // Simulate legacy broken CMS settings in DB
         SiteSetting::set('hero_subtitle', 'Helping Students & Organizations Confirm There Maximum Growth With Practical Skills.', 'home');
@@ -107,7 +107,7 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
         SiteSetting::set('scholarship_program_title', 'Micro Jobs Progrum', 'home');
         SiteSetting::set('scholarship_media_video', '/uploads/cms/media_1789826099_missing404.mp4', 'home');
         SiteSetting::set('home_stat_1_number', '2,400+', 'home');
-        SiteSetting::set('home_stat_3_number', '2,400+', 'home');
+        SiteSetting::set('home_stat_3_number', '1,850+', 'home');
         SiteSetting::set('home_stat_4_number', '20/7', 'home');
 
         $homeRes = $this->get(route('home'));
@@ -126,8 +126,10 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
         $homeRes->assertDontSee('media_1789826099_missing404.mp4', false);
         $homeRes->assertDontSee('dQw4w9WgXcQ', false);
 
-        // Stat cards must never duplicate 2,400+ in stat 3
-        $homeRes->assertSee('1,850+', false);
+        // Both Students Trained and Successful Graduates stats align cleanly to 2,400+
+        $homeRes->assertDontSee('>1,850+<', false);
+        $homeRes->assertDontSee('>1,875+<', false);
+        $this->assertSame(2, substr_count($homeRes->getContent(), '>2,400+<'));
     }
 
     public function test_about_page_aligns_student_and_graduate_stats_to_2400_plus(): void
