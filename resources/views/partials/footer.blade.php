@@ -8,19 +8,19 @@
     $waCurrentPath = trim((string) parse_url(request()->getRequestUri(), PHP_URL_PATH), '/');
     $hideWhatsappSocial = $waCurrentPath !== '' && in_array($waCurrentPath, $waHiddenRoutes, true);
 @endphp
-<footer class="bg-[#070B19] text-slate-400 pt-16 pb-12 border-t border-slate-800">
+<footer class="bg-[#070B19] text-slate-400 pt-12 sm:pt-16 pb-24 md:pb-12 border-t border-slate-800">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- Main Footer Links Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 {{ $showCourses ? 'lg:grid-cols-5' : 'lg:grid-cols-4' }} gap-10 pb-12 border-b border-slate-800">
+        <div class="grid grid-cols-1 md:grid-cols-2 {{ $showCourses ? 'lg:grid-cols-5' : 'lg:grid-cols-4' }} gap-8 sm:gap-10 pb-10 sm:pb-12 border-b border-slate-800">
             
             <!-- Column 1: Brand & Official Social Icons (2 Cols) -->
             <div class="lg:col-span-2 space-y-5">
                 <a href="{{ route('home') }}" class="inline-block">
-                    <img src="{{ asset('images/logo-white.png') }}?v=4" alt="Morning-IT Logo" class="h-11 w-auto object-contain">
+                    <img src="{{ asset('images/logo-white.png') }}?v=4" alt="Morning-IT Logo" class="h-10 sm:h-11 w-auto object-contain">
                 </a>
                 
-                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed pr-6" data-cms-text="footer_description">
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed md:pr-6" data-cms-text="footer_description">
                     {!! \App\Models\SiteSetting::get('footer_description', '<strong>Morning-IT®</strong> is the prominent IT training institute and digital solutions firm based in <strong>Chapainawabganj Sadar, Bangladesh</strong>. Empowering students with project-based freelancing skills and helping local enterprises grow online.') !!}
                 </p>
 
@@ -200,8 +200,8 @@
                 </p>
                 <div class="pt-1 space-y-1.5 text-xs text-slate-400">
                     <p><span class="text-slate-500">Hotline:</span> <a href="tel:{{ preg_replace('/[^0-9+]/', '', \App\Models\SiteSetting::get('site_phone', '+880 1707-240307')) }}" class="text-white font-bold hover:text-pink-400" data-cms-text="site_phone">{{ \App\Models\SiteSetting::get('site_phone', '+880 1707-240307') }}</a></p>
-                    <p><span class="text-slate-500">Email:</span> <a href="mailto:{{ \App\Models\SiteSetting::get('site_email', 'support@morning-it.com') }}" class="text-slate-300 hover:text-pink-400" data-cms-text="site_email">{{ \App\Models\SiteSetting::get('site_email', 'support@morning-it.com') }}</a></p>
-                    <p><span class="text-slate-500">Website:</span> <a href="{{ \App\Models\SiteSetting::get('site_website', 'https://mitlance.com') }}" target="_blank" rel="noopener noreferrer" class="text-pink-400 hover:underline font-bold" data-cms-text="site_website">{{ \App\Models\SiteSetting::get('site_website', 'https://mitlance.com') }}</a></p>
+                    <p><span class="text-slate-500">Email:</span> <a href="mailto:{{ \App\Models\SiteSetting::get('site_email', 'support@morning-it.com') }}" class="text-slate-300 hover:text-pink-400 break-all" data-cms-text="site_email">{{ \App\Models\SiteSetting::get('site_email', 'support@morning-it.com') }}</a></p>
+                    <p><span class="text-slate-500">Website:</span> <a href="{{ \App\Models\SiteSetting::get('site_website', 'https://mitlance.com') }}" target="_blank" rel="noopener noreferrer" class="text-pink-400 hover:underline font-bold break-all" data-cms-text="site_website">{{ \App\Models\SiteSetting::get('site_website', 'https://mitlance.com') }}</a></p>
                 </div>
             </div>
 

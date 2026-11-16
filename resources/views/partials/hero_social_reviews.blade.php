@@ -155,7 +155,7 @@
 
     <!-- Animated Dynamic Review Rotating Ticker Card -->
     <template x-if="reviews.length > 0">
-        <div class="relative bg-gradient-to-r from-slate-50 via-white to-pink-50/30 rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group/card"
+        <div class="relative bg-gradient-to-r from-slate-50 via-white to-pink-50/30 rounded-2xl p-3 sm:p-4 border border-slate-200/90 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group/card"
              @mouseenter="pauseAutoplay()"
              @mouseleave="startAutoplay()">
             
@@ -163,16 +163,16 @@
             <div class="absolute top-0 left-0 h-[2.5px] bg-gradient-to-r from-pink-500 via-amber-400 to-emerald-400 transition-all duration-100 ease-linear rounded-t-2xl"
                  :style="`width: ${progressPercent}%`"></div>
 
-            <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start justify-between gap-2 sm:gap-3">
                 
                 <!-- Left: Reviewer Avatar & Details -->
-                <div class="flex items-start gap-3 min-w-0">
+                <div class="flex items-start gap-2.5 sm:gap-3 min-w-0">
                     
                     <!-- Avatar with Verified Tick Badge -->
                     <div class="relative shrink-0 mt-0.5">
                         <img :src="currentReview.avatar" 
                              :alt="currentReview.name" 
-                             class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-white shadow-sm ring-1 ring-slate-200/80">
+                             class="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-white shadow-sm ring-1 ring-slate-200/80">
                         
                         <!-- Mini Platform Badge Overlay -->
                         <div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white shadow-md flex items-center justify-center p-0.5 border border-slate-100">

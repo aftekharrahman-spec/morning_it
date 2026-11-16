@@ -145,21 +145,21 @@
     $isBuilderAdmin = auth()->check() && (auth()->user()->isAdmin() || in_array(auth()->user()->role, ['admin', 'superadmin'])) && request()->has('editor');
 @endphp
 @if($heroEnabled || $isBuilderAdmin)
-<section data-section-id="hero" data-section-name="1. Hero Banner" data-section-key="section_hero_enabled" class="relative pt-8 pb-16 md:pt-12 md:pb-24 overflow-hidden bg-white {{ (!$heroEnabled && $isBuilderAdmin) ? 'cms-hidden' : '' }}">
+<section data-section-id="hero" data-section-name="1. Hero Banner" data-section-key="section_hero_enabled" class="relative pt-5 pb-10 sm:pt-8 sm:pb-16 md:pt-12 md:pb-24 overflow-hidden bg-white {{ (!$heroEnabled && $isBuilderAdmin) ? 'cms-hidden' : '' }}">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-center">
             
             <!-- Left Hero Content (6 Cols) - Enlarged Typography & Elements -->
-            <div class="lg:col-span-6 space-y-6 text-left">
+            <div class="lg:col-span-6 space-y-4 sm:space-y-6 text-left min-w-0">
                 
                 <!-- Clean Top Status Badge (Outside Video) -->
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold bg-pink-50 text-[#E11D74] border border-pink-200/80 shadow-xs uppercase tracking-wider">
-                    <span class="w-2 h-2 rounded-full bg-[#E11D74] animate-ping"></span>
-                    <span data-cms-text="hero_badge_text">{{ \App\Models\SiteSetting::get('hero_badge_text', 'ADMISSION OPEN — 2026-27') }}</span>
+                <div class="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold bg-pink-50 text-[#E11D74] border border-pink-200/80 shadow-xs uppercase tracking-wider max-w-full">
+                    <span class="w-2 h-2 rounded-full bg-[#E11D74] animate-ping shrink-0"></span>
+                    <span class="truncate" data-cms-text="hero_badge_text">{{ \App\Models\SiteSetting::get('hero_badge_text', 'ADMISSION OPEN — 2026-27') }}</span>
                 </div>
 
                 <!-- 3-Line Bold Impact Headline -->
-                <h1 class="font-heading font-extrabold text-[28px] xs:text-3xl sm:text-5xl lg:text-[48px] xl:text-[54px] text-slate-950 leading-[1.15] tracking-tight break-words">
+                <h1 class="font-heading font-extrabold text-[26px] xs:text-3xl sm:text-5xl lg:text-[48px] xl:text-[54px] text-slate-950 leading-[1.15] tracking-tight break-words">
                     <span data-cms-text="hero_headline_1">{{ \App\Models\SiteSetting::get('hero_headline_1', 'Looking For') }}</span><br>
                     <span data-cms-text="hero_headline_2" class="text-slate-950">{{ \App\Models\SiteSetting::get('hero_headline_2', 'Best IT Course') }}</span><br>
                     <span data-cms-text="hero_headline_3" class="text-pink-600">{{ \App\Models\SiteSetting::get('hero_headline_3', 'In Rajshahi, Chapainawabganj?') }}</span>
@@ -174,13 +174,13 @@
                         $heroSubtitleRaw
                     );
                 @endphp
-                <p data-cms-text="hero_subtitle" class="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed font-normal">
+                <p data-cms-text="hero_subtitle" class="text-[15px] sm:text-lg text-slate-600 max-w-xl leading-relaxed font-normal">
                     {{ $heroSubtitleClean }}
                 </p>
 
                 <!-- Key Course Highlights (Cleanly Positioned Outside Video Screen) -->
-                <div class="flex flex-wrap items-center gap-3 pt-1">
-                    <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-2xs">
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+                    <div class="flex items-center gap-2.5 px-3 sm:px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-2xs">
                         <div class="w-7 h-7 rounded-xl bg-gradient-to-tr from-pink-500 to-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm">
                             <svg class="w-3.5 h-3.5 text-white fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                         </div>
@@ -190,8 +190,8 @@
                         </div>
                     </div>
 
-                    <div class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#0A1128] text-white border border-slate-800 shadow-sm">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <div class="inline-flex items-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-2xl bg-[#0A1128] text-white border border-slate-800 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                         <span class="text-xs font-extrabold">১২ মাস মাস্টারকোর্স</span>
                     </div>
                 </div>
@@ -212,24 +212,28 @@
                     ? asset('images/micro-jobs-video-poster.jpg')
                     : $heroImageUrl;
             @endphp
-            <div class="lg:col-span-6 relative flex items-center justify-center">
-                <div class="w-full p-2 sm:p-3 rounded-[28px] bg-white border-2 border-slate-200/90 shadow-[0_24px_60px_rgba(15,23,42,0.12)]">
-                    <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950" x-data="{ mediaError: false, buffering: false }">
+            <div class="lg:col-span-6 relative flex items-center justify-center min-w-0">
+                <div class="w-full p-1.5 sm:p-3 rounded-2xl sm:rounded-[28px] bg-white border-2 border-slate-200/90 shadow-[0_24px_60px_rgba(15,23,42,0.12)]">
+                    <div class="relative w-full aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-slate-950" x-data="{ mediaError: false, buffering: false }">
                         @if($heroMediaType === 'video' && !empty($heroVideoUrl))
-                            <video autoplay loop muted playsinline controls controlsList="nodownload" preload="auto"
+                            <video autoplay loop muted playsinline webkit-playsinline controls controlsList="nodownload" preload="auto"
                                    x-show="!mediaError"
                                    poster="{{ $heroVideoPosterUrl }}"
                                    src="{{ $heroVideoUrl }}"
                                    x-on:waiting="buffering = true"
                                    x-on:playing="buffering = false"
                                    x-on:canplay="buffering = false"
+                                   x-on:loadeddata="buffering = false"
+                                   x-on:pause="buffering = false"
+                                   x-on:stalled="buffering = false"
+                                   x-on:ended="buffering = false"
                                    x-on:error="buffering = false; if ($el.src !== '{{ $heroFallbackVideoUrl }}') { $el.src = '{{ $heroFallbackVideoUrl }}'; $el.load(); } else { mediaError = true; }"
                                    data-cms-video="hero_media_video"
                                    class="w-full h-full object-cover bg-slate-950 block">
                                 <source src="{{ $heroVideoUrl }}" type="video/mp4">
                             </video>
                             <div x-show="buffering && !mediaError" x-cloak class="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/35">
-                                <div class="w-10 h-10 rounded-full border-3 border-white/30 border-t-pink-500 animate-spin"></div>
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-3 border-white/30 border-t-pink-500 animate-spin"></div>
                             </div>
                             <img x-show="mediaError" x-cloak
                                  src="{{ $heroImageUrl }}"
@@ -284,19 +288,19 @@
         : route('micro-job-panel');
 @endphp
 @if($scholarshipEnabled || $isBuilderAdmin)
-<section data-section-id="scholarship" data-section-name="2. Micro Jobs Program" data-section-key="section_scholarship_enabled" class="py-10 md:py-14 bg-[#FAFAFC] border-y border-slate-200/80 {{ !$scholarshipEnabled ? 'cms-hidden' : '' }}">
+<section data-section-id="scholarship" data-section-name="2. Micro Jobs Program" data-section-key="section_scholarship_enabled" class="py-8 sm:py-10 md:py-14 bg-[#FAFAFC] border-y border-slate-200/80 {{ !$scholarshipEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white rounded-3xl p-5 sm:p-8 md:p-12 border border-slate-200 shadow-xl relative overflow-hidden">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-8 md:p-12 border border-slate-200 shadow-xl relative overflow-hidden">
             
             @if(!empty(trim($scholarshipRibbon)))
             <!-- Top Right Ribbon -->
-            <div class="absolute -right-12 top-7 bg-gradient-to-r from-pink-600 to-rose-600 text-white font-extrabold text-[10px] uppercase tracking-widest py-1.5 px-14 rotate-45 shadow-md"
+            <div class="absolute -right-14 sm:-right-12 top-5 sm:top-7 bg-gradient-to-r from-pink-600 to-rose-600 text-white font-extrabold text-[9px] sm:text-[10px] uppercase tracking-widest py-1 sm:py-1.5 px-14 rotate-45 shadow-md z-10 pointer-events-none"
                  data-cms-text="scholarship_badge_ribbon">
                 {{ $scholarshipRibbon }}
             </div>
             @endif
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
                 
                 <!-- Left Course Spotlight Visual (5 Cols) - Clean Framed Video Without Screen Overlays -->
                 @php
@@ -304,13 +308,13 @@
                         ? asset('images/micro-jobs-video-poster.jpg')
                         : asset(ltrim($scholarshipImage, '/'));
                 @endphp
-                <div class="lg:col-span-5 flex justify-center">
-                    <div class="w-full max-w-[400px] bg-white rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-200/90 flex flex-col justify-between p-2.5 sm:p-3 gap-3">
+                <div class="lg:col-span-5 flex justify-center min-w-0">
+                    <div class="w-full sm:max-w-[440px] lg:max-w-[400px] bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-200/90 flex flex-col justify-between p-2 sm:p-3 gap-2.5 sm:gap-3">
                         
                         <!-- Framed Video Screen (16:9, Zero Overlay Clutter) -->
-                        <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950" x-data="{ mediaError: false, buffering: false }">
+                        <div class="relative w-full aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-slate-950" x-data="{ mediaError: false, buffering: false }">
                             @if($scholarshipMediaType === 'video' && !empty($scholarshipVideoUrl))
-                                <video loop muted playsinline controls controlsList="nodownload" preload="none"
+                                <video loop muted playsinline webkit-playsinline controls controlsList="nodownload" preload="none"
                                        data-lazy-autoplay="true"
                                        x-show="!mediaError"
                                        poster="{{ $scholarshipPosterUrl }}" 
@@ -319,6 +323,10 @@
                                        x-on:waiting="buffering = true"
                                        x-on:playing="buffering = false"
                                        x-on:canplay="buffering = false"
+                                       x-on:loadeddata="buffering = false"
+                                       x-on:pause="buffering = false"
+                                       x-on:stalled="buffering = false"
+                                       x-on:ended="buffering = false"
                                        x-on:error="buffering = false; if ($el.src !== '{{ $scholarshipFallbackVideoUrl }}') { $el.src = '{{ $scholarshipFallbackVideoUrl }}'; $el.load(); } else { mediaError = true; }"
                                        data-cms-video="scholarship_media_video">
                                     <source src="{{ $scholarshipVideoUrl }}" type="video/mp4">
@@ -336,7 +344,7 @@
                         </div>
 
                         <!-- Course Info & Program Title Box (Cleanly Outside Video Frame) -->
-                        <div class="px-3 pb-3 pt-1 space-y-3 text-slate-800">
+                        <div class="px-1.5 sm:px-3 pb-2 sm:pb-3 pt-1 space-y-3 text-slate-800">
                             <div>
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                                     @if(!empty(trim($scholarshipProgTag)))
@@ -344,18 +352,18 @@
                                           data-cms-text="scholarship_program_tag">{{ $scholarshipProgTag }}</span>
                                     @endif
                                     @if(!empty(trim($scholarshipOpenBadge)))
-                                    <span class="bg-pink-50 text-pink-700 border border-pink-200 font-extrabold text-[10px] uppercase px-2.5 py-0.5 rounded-full"
+                                    <span class="bg-pink-50 text-pink-700 border border-pink-200 font-extrabold text-[10px] uppercase px-2.5 py-0.5 rounded-full shrink-0"
                                           data-cms-text="scholarship_badge_open">{{ $scholarshipOpenBadge }}</span>
                                     @endif
                                 </div>
-                                <h4 class="font-heading font-black text-2xl sm:text-3xl text-slate-950 leading-tight"
+                                <h4 class="font-heading font-black text-xl xs:text-2xl sm:text-3xl text-slate-950 leading-tight"
                                     data-cms-text="scholarship_program_title">{{ $scholarshipProgTitle }}</h4>
                             </div>
 
                             <!-- Pricing (Only shown if fee configured) -->
                             @if(!empty(trim($scholarshipFee)))
                             <div class="flex items-baseline gap-3">
-                                <span class="font-heading text-3xl font-black text-slate-950 tracking-tight"
+                                <span class="font-heading text-2xl sm:text-3xl font-black text-slate-950 tracking-tight"
                                       data-cms-text="scholarship_fee">{{ $scholarshipFee }}</span>
                                 @if(!empty(trim($scholarshipFeePeriod)))
                                 <span class="text-xs text-slate-500 font-bold"
@@ -366,10 +374,10 @@
 
                             <!-- Highlights -->
                             @if(!empty(trim($scholarshipHighlight)))
-                            <div class="p-3 bg-pink-50/60 rounded-2xl border border-dashed border-pink-300 text-xs font-bold text-pink-700 flex items-center justify-between">
-                                <span data-cms-text="scholarship_highlight_text">{{ $scholarshipHighlight }}</span>
+                            <div class="p-2.5 sm:p-3 bg-pink-50/60 rounded-2xl border border-dashed border-pink-300 text-[11px] sm:text-xs font-bold text-pink-700 flex flex-wrap items-center justify-between gap-2">
+                                <span class="min-w-0 leading-snug" data-cms-text="scholarship_highlight_text">{{ $scholarshipHighlight }}</span>
                                 @if(!empty(trim($scholarshipHighlightBadge)))
-                                <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-extrabold"
+                                <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-extrabold shrink-0"
                                       data-cms-text="scholarship_highlight_badge">{{ $scholarshipHighlightBadge }}</span>
                                 @endif
                             </div>
@@ -380,51 +388,51 @@
                 </div>
 
                 <!-- Right Offer Details & CTA (7 Cols) -->
-                <div class="lg:col-span-7 space-y-6 text-left">
+                <div class="lg:col-span-7 space-y-5 sm:space-y-6 text-left min-w-0">
                     <div class="space-y-3">
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pink-50 text-pink-700 text-xs font-bold uppercase tracking-wider border border-pink-200/60 shadow-2xs">
-                            <svg class="w-3.5 h-3.5 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
+                        <span class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-pink-50 text-pink-700 text-[11px] sm:text-xs font-bold uppercase tracking-wider border border-pink-200/60 shadow-2xs">
+                            <svg class="w-3.5 h-3.5 text-pink-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
                             <span data-cms-text="scholarship_heading_tag">{{ $scholarshipHeadingTag }}</span>
                         </span>
-                        <h3 class="font-heading font-black text-2xl sm:text-3xl lg:text-[38px] text-slate-900 leading-[1.2] tracking-tight"
+                        <h3 class="font-heading font-black text-xl xs:text-2xl sm:text-3xl lg:text-[38px] text-slate-900 leading-[1.22] tracking-tight"
                             data-cms-text="scholarship_heading_title">
                             {{ $scholarshipHeadingTitle }}
                         </h3>
-                        <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed font-normal"
+                        <p class="text-[13px] sm:text-[15px] text-slate-600 leading-relaxed font-normal"
                            data-cms-text="scholarship_heading_desc">
                             {{ $scholarshipHeadingDesc }}
                         </p>
                     </div>
 
                     <!-- Checklist -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm text-slate-700 font-semibold">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 text-xs sm:text-sm text-slate-700 font-semibold">
                         @if(!empty(trim($scholarshipCheck1)))
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 mt-0.5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             </span>
                             <span data-cms-text="scholarship_check_1">{{ $scholarshipCheck1 }}</span>
                         </div>
                         @endif
                         @if(!empty(trim($scholarshipCheck2)))
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 mt-0.5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             </span>
                             <span data-cms-text="scholarship_check_2">{{ $scholarshipCheck2 }}</span>
                         </div>
                         @endif
                         @if(!empty(trim($scholarshipCheck3)))
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 mt-0.5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             </span>
                             <span data-cms-text="scholarship_check_3">{{ $scholarshipCheck3 }}</span>
                         </div>
                         @endif
                         @if(!empty(trim($scholarshipCheck4)))
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 mt-0.5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             </span>
                             <span data-cms-text="scholarship_check_4">{{ $scholarshipCheck4 }}</span>
@@ -479,10 +487,10 @@
     }
 @endphp
 @if($agencyServicesEnabled || $isBuilderAdmin)
-<section data-section-id="agency_services" data-section-name="3. Agency Services Showcase" data-section-key="section_categories_enabled" class="py-14 sm:py-20 bg-[#FAFAFC] border-y border-slate-100 {{ !$agencyServicesEnabled ? 'cms-hidden' : '' }}">
+<section data-section-id="agency_services" data-section-name="3. Agency Services Showcase" data-section-key="section_categories_enabled" class="py-12 sm:py-16 md:py-20 bg-[#FAFAFC] border-y border-slate-100 {{ !$agencyServicesEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-            <div class="relative overflow-hidden rounded-[2rem] bg-[#0A1128] p-5 sm:p-8 md:p-9 lg:col-span-4 flex flex-col justify-between min-h-[360px]">
+            <div class="relative overflow-hidden rounded-2xl sm:rounded-[2rem] bg-[#0A1128] p-5 sm:p-8 md:p-9 lg:col-span-4 flex flex-col justify-between min-h-[300px] sm:min-h-[360px]">
                 <div class="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-pink-500/20 blur-3xl" aria-hidden="true"></div>
                 <div class="absolute -bottom-24 -left-20 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl" aria-hidden="true"></div>
                 <div class="relative space-y-5">
@@ -519,12 +527,12 @@
             </div>
 
             <div class="lg:col-span-8">
-                <div class="mb-5 flex items-end justify-between gap-4">
-                    <div>
+                <div class="mb-4 sm:mb-5 flex flex-wrap items-end justify-between gap-2 sm:gap-4">
+                    <div class="min-w-0">
                         <p class="text-[10px] font-black uppercase tracking-[0.18em] text-pink-600">Built for your next big idea</p>
                         <h3 class="mt-1 font-heading text-xl sm:text-2xl font-extrabold text-slate-900">আমাদের এজেন্সি সার্ভিসসমূহ</h3>
                     </div>
-                    <a href="{{ route('services') }}" class="inline-flex items-center gap-1 text-xs font-extrabold text-pink-600 transition hover:text-pink-700">
+                    <a href="{{ route('services') }}" class="inline-flex items-center gap-1 text-xs font-extrabold text-pink-600 transition hover:text-pink-700 shrink-0">
                         সবগুলো দেখুন <span aria-hidden="true">→</span>
                     </a>
                 </div>
@@ -700,15 +708,15 @@
 <!-- 5. "Popular Courses" Section (Spotlighting the Flagship All In One Freelancing Course) -->
 @php $popularEnabled = \App\Models\SiteSetting::get('section_popular_courses_enabled', '1') !== '0'; @endphp
 @if($popularEnabled || $isBuilderAdmin)
-<section data-section-id="popular_courses" data-section-name="5. All In One Course Spotlight" data-section-key="section_popular_courses_enabled" class="py-20 bg-[#0A1128] text-white {{ !$popularEnabled ? 'cms-hidden' : '' }}">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+<section data-section-id="popular_courses" data-section-name="5. All In One Course Spotlight" data-section-key="section_popular_courses_enabled" class="py-12 sm:py-16 md:py-20 bg-[#0A1128] text-white {{ !$popularEnabled ? 'cms-hidden' : '' }}">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
         
         <div class="text-center space-y-3 max-w-2xl mx-auto">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/20 border border-pink-500/40 text-pink-300 text-xs font-black uppercase tracking-wider">
-                <svg class="w-3.5 h-3.5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <div class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-pink-500/20 border border-pink-500/40 text-pink-300 text-[11px] sm:text-xs font-black uppercase tracking-wider">
+                <svg class="w-3.5 h-3.5 text-pink-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                 <span>MORNING-IT FLAGSHIP CAREER PROGRAM</span>
             </div>
-            <h2 class="font-heading font-black text-3xl sm:text-4xl text-white">
+            <h2 class="font-heading font-black text-2xl xs:text-3xl sm:text-4xl text-white leading-tight">
                 All In One Freelancing Course (অল ইন ওয়ান ফ্রিল্যান্সিং কোর্স)
             </h2>
             <p class="text-xs sm:text-sm text-slate-300">
@@ -717,25 +725,25 @@
         </div>
 
         <!-- Flagship Hero Card for All In One Course -->
-        <div class="p-4 sm:p-8 md:p-12 rounded-3xl bg-white/5 border-2 border-white/10 backdrop-blur-md shadow-2xl space-y-8 sm:space-y-10 shimmer-card interactive-card">
+        <div class="p-4 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl bg-white/5 border-2 border-white/10 backdrop-blur-md shadow-2xl space-y-6 sm:space-y-10 shimmer-card interactive-card">
             
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
                 <!-- Left Details (7 Cols) -->
-                <div class="lg:col-span-7 space-y-6">
-                    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                        <span class="px-3.5 py-1.5 rounded-full bg-pink-500 text-white text-xs font-black shadow-md glow-breathe" data-cms-text="flagship_badge_admission">
+                <div class="lg:col-span-7 space-y-5 sm:space-y-6 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <span class="px-3 sm:px-3.5 py-1.5 rounded-full bg-pink-500 text-white text-[11px] sm:text-xs font-black shadow-md glow-breathe" data-cms-text="flagship_badge_admission">
                             {{ \App\Models\SiteSetting::get('flagship_badge_admission', 'সরাসরি ভর্তি চলছে') }}
                         </span>
-                        <span class="px-3.5 py-1.5 rounded-full bg-[#FFB800] text-slate-950 text-xs font-black shadow-md" data-cms-text="flagship_badge_duration">
+                        <span class="px-3 sm:px-3.5 py-1.5 rounded-full bg-[#FFB800] text-slate-950 text-[11px] sm:text-xs font-black shadow-md" data-cms-text="flagship_badge_duration">
                             {{ \App\Models\SiteSetting::get('flagship_badge_duration', '১ বছর (১২ মাস)') }}
                         </span>
-                        <span class="px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-1">
-                            <svg class="w-3.5 h-3.5 text-emerald-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <span class="px-3 sm:px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] sm:text-xs font-bold flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 text-emerald-400 fill-current shrink-0" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                             <span data-cms-text="flagship_badge_rating">{{ \App\Models\SiteSetting::get('flagship_badge_rating', '4.9 (২,৪০০+ সফল শিক্ষার্থী)') }}</span>
                         </span>
                     </div>
 
-                    <h3 class="font-heading font-black text-2xl sm:text-3xl text-white leading-tight" data-cms-text="flagship_skills_title">
+                    <h3 class="font-heading font-black text-xl sm:text-3xl text-white leading-tight" data-cms-text="flagship_skills_title">
                         {{ \App\Models\SiteSetting::get('flagship_skills_title', '৬টি হাই-ইনকাম স্কিল + আন্তর্জাতিক মার্কেটপ্লেস ও ডিরেক্ট ক্লায়েন্ট অনবোর্ডিং') }}
                     </h3>
 
@@ -846,8 +854,8 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-3">
-                            <a href="{{ route('courses.index') }}#enrollNow" class="w-full sm:w-auto text-center justify-center px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#E11D74] to-[#C51162] hover:from-[#C51162] hover:to-[#A00D50] text-white font-black text-xs sm:text-sm shadow-xl shadow-pink-500/30 transition-all hover:scale-105 glow-breathe">
+                        <div class="w-full sm:w-auto flex items-center gap-3">
+                            <a href="{{ route('courses.index') }}#enrollNow" class="w-full sm:w-auto inline-flex items-center justify-center text-center px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#E11D74] to-[#C51162] hover:from-[#C51162] hover:to-[#A00D50] text-white font-black text-xs sm:text-sm shadow-xl shadow-pink-500/30 transition-all hover:scale-105 glow-breathe">
                                 <span data-cms-text="flagship_cta_text">{{ \App\Models\SiteSetting::get('flagship_cta_text', 'Pay Now (ফি ৳ ২১,০০০) →') }}</span>
                             </a>
                         </div>
@@ -1019,8 +1027,8 @@
         : \App\Models\Seminar::active()->ordered()->take(6)->get();
 @endphp
 @if($seminarsEnabled || $isBuilderAdmin)
-<section data-section-id="seminars" data-section-name="6. Free Seminars" data-section-key="section_seminars_enabled" class="py-20 md:py-24 bg-white border-t border-slate-100 {{ !$seminarsEnabled ? 'cms-hidden' : '' }}">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+<section data-section-id="seminars" data-section-name="6. Free Seminars" data-section-key="section_seminars_enabled" class="py-12 sm:py-16 md:py-24 bg-white border-t border-slate-100 {{ !$seminarsEnabled ? 'cms-hidden' : '' }}">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
         
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div class="space-y-2">
@@ -1043,9 +1051,9 @@
 
         @if($displaySeminars->isNotEmpty())
         <!-- Dynamic Seminar Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             @foreach($displaySeminars as $seminar)
-            <div class="bg-white rounded-3xl overflow-hidden border-2 border-slate-200/90 shadow-sm hover:shadow-xl hover:border-pink-400 transition-all flex flex-col justify-between group">
+            <div class="bg-white rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-slate-200/90 shadow-sm hover:shadow-xl hover:border-pink-400 transition-all flex flex-col justify-between group">
                 <div>
                     <div class="relative aspect-[16/10] overflow-hidden bg-slate-950">
                         @php
@@ -1056,26 +1064,26 @@
                         <img src="{{ $thumb }}" alt="{{ $seminar->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none"></div>
                         @if($seminar->is_live)
-                        <div class="absolute top-3.5 left-3.5 bg-rose-600 text-white text-[11px] font-black px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5 animate-pulse">
-                            <span class="w-2 h-2 rounded-full bg-white"></span>
-                            <span>LIVE NOW</span>
+                        <div class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 max-w-[48%] truncate bg-rose-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 sm:px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5 animate-pulse">
+                            <span class="w-2 h-2 rounded-full bg-white shrink-0"></span>
+                            <span class="truncate">LIVE NOW</span>
                         </div>
                         @elseif(!empty($seminar->banner_badge))
-                        <div class="absolute top-3.5 left-3.5 bg-[#E11D74] text-white text-[11px] font-black px-3 py-1 rounded-full shadow-lg">
+                        <div class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 max-w-[48%] truncate bg-[#E11D74] text-white text-[10px] sm:text-[11px] font-black px-2.5 sm:px-3 py-1 rounded-full shadow-lg">
                             {{ $seminar->banner_badge }}
                         </div>
                         @else
-                        <div class="absolute top-3.5 left-3.5 bg-emerald-600 text-white text-[11px] font-black px-3 py-1 rounded-full shadow-lg">
+                        <div class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 max-w-[48%] truncate bg-emerald-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 sm:px-3 py-1 rounded-full shadow-lg">
                             FREE SEMINAR
                         </div>
                         @endif
 
-                        <div class="absolute top-3.5 right-3.5 bg-black/75 backdrop-blur-sm text-white text-[10px] font-bold px-3 py-1 rounded-full border border-white/20">
+                        <div class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 max-w-[46%] truncate bg-black/75 backdrop-blur-sm text-white text-[10px] font-bold px-2.5 sm:px-3 py-1 rounded-full border border-white/20">
                             {{ $seminar->category ?: 'Career Workshop' }}
                         </div>
 
                         @if(!empty($seminar->max_seats))
-                        <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-[10px] font-bold text-white/95">
+                        <div class="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3 sm:left-3.5 sm:right-3.5 flex flex-wrap items-center justify-between gap-1.5 text-[10px] font-bold text-white/95">
                             <span class="bg-black/60 backdrop-blur-sm px-2.5 py-0.5 rounded-full border border-white/15">
                                 👥 {{ $seminar->registered_count ?? 0 }}/{{ $seminar->max_seats }} রেজিস্টার্ড
                             </span>
@@ -1083,7 +1091,7 @@
                         </div>
                         @endif
                     </div>
-                    <div class="p-6 space-y-3">
+                    <div class="p-4 sm:p-6 space-y-2.5 sm:space-y-3">
                         <div class="flex items-center justify-between text-xs gap-2">
                             <span class="inline-flex items-center gap-1.5 text-emerald-600 font-bold truncate">
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
@@ -1093,7 +1101,7 @@
                                 {{ $seminar->start_at ? \Carbon\Carbon::parse($seminar->start_at)->format('d M, h:i A') : 'শীঘ্রই আসছে' }}
                             </span>
                         </div>
-                        <h3 class="font-heading font-bold text-lg text-slate-900 group-hover:text-pink-600 transition-colors leading-snug line-clamp-2">
+                        <h3 class="font-heading font-bold text-base sm:text-lg text-slate-900 group-hover:text-pink-600 transition-colors leading-snug line-clamp-2">
                             {{ $seminar->title }}
                         </h3>
                         <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
@@ -1106,8 +1114,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="p-6 pt-0">
-                    <a href="{{ route('seminars.join', $seminar->id) }}" target="_blank" class="block w-full py-3.5 rounded-2xl bg-[#10B981] hover:bg-emerald-700 text-white font-black text-xs text-center shadow-md transition-all">
+                <div class="p-4 sm:p-6 pt-0">
+                    <a href="{{ route('seminars.join', $seminar->id) }}" target="_blank" class="block w-full py-3 sm:py-3.5 rounded-2xl bg-[#10B981] hover:bg-emerald-700 text-white font-black text-xs text-center shadow-md transition-all">
                         ফ্রি রেজিস্ট্রেশন করুন (Join Live) →
                     </a>
                 </div>
@@ -1231,7 +1239,7 @@
 <!-- 8. "Admission is going on" Wave Banner -->
 @php $bannerEnabled = \App\Models\SiteSetting::get('section_admission_banner_enabled', '1') !== '0'; @endphp
 @if($bannerEnabled || $isBuilderAdmin)
-<section data-section-id="admission_banner" data-section-name="8. Admission Wave Banner" data-section-key="section_admission_banner_enabled" class="py-20 md:py-24 bg-[#0A1128] text-white relative overflow-hidden {{ !$bannerEnabled ? 'cms-hidden' : '' }}">
+<section data-section-id="admission_banner" data-section-name="8. Admission Wave Banner" data-section-key="section_admission_banner_enabled" class="py-12 sm:py-16 md:py-24 bg-[#0A1128] text-white relative overflow-hidden {{ !$bannerEnabled ? 'cms-hidden' : '' }}">
     
     <!-- Decorative Subtle Wave Line at Bottom -->
     <div class="absolute bottom-0 inset-x-0 pointer-events-none opacity-25">
@@ -1241,8 +1249,8 @@
         </svg>
     </div>
 
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6 relative z-10">
-        <h2 class="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5 sm:space-y-6 relative z-10">
+        <h2 class="font-heading font-extrabold text-2xl xs:text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight">
             Admission is going on
         </h2>
         <p class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
@@ -1266,11 +1274,11 @@
 @if($blogEnabled || $isBuilderAdmin)
 <section data-section-id="blog" data-section-name="9. Blog Articles" data-section-key="section_blog_enabled" 
     x-data="blogArticlesCarousel()" 
-    class="py-16 md:py-20 bg-white {{ !$blogEnabled ? 'cms-hidden' : '' }}">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    class="py-12 sm:py-16 md:py-20 bg-white {{ !$blogEnabled ? 'cms-hidden' : '' }}">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         
-        <div class="flex items-center justify-between gap-4">
-            <div>
+        <div class="flex flex-wrap sm:flex-nowrap items-end sm:items-center justify-between gap-3 sm:gap-4">
+            <div class="min-w-0">
                 <h2 data-cms-text="sec_blog_title" class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-900">
                     {{ \App\Models\SiteSetting::get('sec_blog_title', 'Blog & Knowledge Base') }}
                 </h2>
@@ -1300,7 +1308,7 @@
              @mouseleave="resume()" 
              @touchstart.passive="pause()" 
              @touchend.passive="setTimeout(() => resume(), 2000)"
-             class="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+             class="flex snap-x snap-mandatory gap-4 sm:gap-6 overflow-x-auto scroll-smooth pb-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             @forelse($latestBlogPosts as $post)
             @php
                 $catColor = match(trim($post->category ?? '')) {
@@ -1312,7 +1320,7 @@
                     default => 'bg-pink-50 text-pink-700'
                 };
             @endphp
-            <a href="{{ route('blog.show', $post->slug) }}" class="w-[85%] shrink-0 snap-start rounded-3xl border-2 border-slate-200/90 bg-white p-5 shadow-sm transition-all duration-500 group hover:border-pink-400 hover:shadow-xl hover:-translate-y-1.5 sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] flex flex-col justify-between space-y-4 cursor-pointer">
+            <a href="{{ route('blog.show', $post->slug) }}" class="w-[82%] shrink-0 snap-start rounded-2xl sm:rounded-3xl border-2 border-slate-200/90 bg-white p-4 sm:p-5 shadow-sm transition-all duration-500 group hover:border-pink-400 hover:shadow-xl hover:-translate-y-1.5 sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] flex flex-col justify-between space-y-4 cursor-pointer">
                 <div class="space-y-3">
                     <div class="aspect-[4/3] rounded-2xl overflow-hidden bg-slate-950 relative">
                         <img src="{{ $post->thumbnail_url }}" alt="{{ $post->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
@@ -1394,7 +1402,9 @@ window.blogArticlesCarousel = function() {
             if (!track) return 360;
             const firstCard = track.querySelector('a');
             if (!firstCard) return 360;
-            return firstCard.offsetWidth + 24;
+            const style = getComputedStyle(track);
+            const gap = parseFloat(style.columnGap || style.gap) || 24;
+            return firstCard.offsetWidth + gap;
         },
         autoAdvance() {
             const track = this.$refs.track;
@@ -1576,16 +1586,16 @@ window.blogArticlesCarousel = function() {
     }
 @endphp
 @if($partnersEnabled || $isBuilderAdmin)
-<section data-section-id="partners" data-section-name="10. Partner Marketplaces" data-section-key="section_partners_enabled" class="relative py-16 md:py-24 bg-slate-50/70 border-t border-slate-200/80 overflow-hidden {{ !$partnersEnabled ? 'cms-hidden' : '' }}">
+<section data-section-id="partners" data-section-name="10. Partner Marketplaces" data-section-key="section_partners_enabled" class="relative py-12 sm:py-16 md:py-24 bg-slate-50/70 border-t border-slate-200/80 overflow-hidden {{ !$partnersEnabled ? 'cms-hidden' : '' }}">
     <!-- Atmospheric Ambient Wind Flow Glow -->
     <div class="pointer-events-none absolute inset-0 overflow-hidden select-none">
         <div class="absolute -top-32 left-1/4 w-[500px] h-[500px] bg-gradient-to-tr from-emerald-400/10 via-cyan-400/10 to-indigo-500/10 rounded-full blur-3xl animate-pulse" style="animation-duration: 8s;"></div>
         <div class="absolute -bottom-32 right-1/4 w-[500px] h-[500px] bg-gradient-to-tr from-blue-400/10 via-purple-400/10 to-pink-500/10 rounded-full blur-3xl animate-pulse" style="animation-duration: 10s; animation-delay: 2s;"></div>
     </div>
 
-    <div class="relative max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+    <div class="relative max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6 sm:space-y-8">
         <div class="space-y-2 max-w-2xl mx-auto">
-            <h3 class="font-heading font-extrabold text-3xl sm:text-4xl text-slate-900" data-cms-text="partners_title">
+            <h3 class="font-heading font-extrabold text-2xl xs:text-3xl sm:text-4xl text-slate-900" data-cms-text="partners_title">
                 {{ $partnersTitle }}
             </h3>
             <p class="text-xs sm:text-sm text-slate-500" data-cms-text="partners_subtitle">
@@ -1594,12 +1604,12 @@ window.blogArticlesCarousel = function() {
         </div>
 
         <!-- 2-Row Smooth Floating & Rotating Carousel Track (4 per row, 8 total) -->
-        <div class="space-y-8 sm:space-y-10 pt-2">
+        <div class="space-y-4 sm:space-y-10 pt-2">
             <!-- Row 1: Cards Leftward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+            <div class="partner-marquee-container relative overflow-hidden py-4 sm:py-10 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
                 <div class="partner-marquee-left flex items-center gap-4 sm:gap-8 md:gap-12 lg:gap-16">
                     @foreach(array_merge($workRow1, $workRow1, $workRow1, $workRow1) as $idx => $partner)
-                    <div class="w-[240px] xs:w-[280px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
+                    <div class="w-[220px] xs:w-[270px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx, 'gradientPrefix' => 'work1'])
                     </div>
                     @endforeach
@@ -1607,10 +1617,10 @@ window.blogArticlesCarousel = function() {
             </div>
 
             <!-- Row 2: Cards Rightward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+            <div class="partner-marquee-container relative overflow-hidden py-4 sm:py-10 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
                 <div class="partner-marquee-right flex items-center gap-4 sm:gap-8 md:gap-12 lg:gap-16">
                     @foreach(array_merge($workRow2, $workRow2, $workRow2, $workRow2) as $idx => $partner)
-                    <div class="w-[240px] xs:w-[280px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
+                    <div class="w-[220px] xs:w-[270px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx + 4, 'gradientPrefix' => 'work2'])
                     </div>
                     @endforeach
@@ -1647,16 +1657,16 @@ window.blogArticlesCarousel = function() {
     }
 @endphp
 @if($trainingPartnersEnabled || $isBuilderAdmin)
-<section data-section-id="training_partners" data-section-name="11. Training Marketplaces" data-section-key="section_training_partners_enabled" class="relative py-16 md:py-24 bg-white border-t border-slate-200/80 overflow-hidden {{ !$trainingPartnersEnabled ? 'cms-hidden' : '' }}">
+<section data-section-id="training_partners" data-section-name="11. Training Marketplaces" data-section-key="section_training_partners_enabled" class="relative py-12 sm:py-16 md:py-24 bg-white border-t border-slate-200/80 overflow-hidden {{ !$trainingPartnersEnabled ? 'cms-hidden' : '' }}">
     <!-- Atmospheric Ambient Wind Flow Glow -->
     <div class="pointer-events-none absolute inset-0 overflow-hidden select-none">
         <div class="absolute -top-32 right-1/4 w-[500px] h-[500px] bg-gradient-to-tr from-pink-400/10 via-rose-400/10 to-amber-500/10 rounded-full blur-3xl animate-pulse" style="animation-duration: 9s;"></div>
         <div class="absolute -bottom-32 left-1/4 w-[500px] h-[500px] bg-gradient-to-tr from-cyan-400/10 via-indigo-400/10 to-emerald-500/10 rounded-full blur-3xl animate-pulse" style="animation-duration: 11s; animation-delay: 2s;"></div>
     </div>
 
-    <div class="relative max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+    <div class="relative max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6 sm:space-y-8">
         <div class="space-y-2 max-w-2xl mx-auto">
-            <h3 class="font-heading font-extrabold text-3xl sm:text-4xl text-slate-900" data-cms-text="training_partners_title">
+            <h3 class="font-heading font-extrabold text-2xl xs:text-3xl sm:text-4xl text-slate-900" data-cms-text="training_partners_title">
                 {{ $trainingPartnersTitle }}
             </h3>
             <p class="text-xs sm:text-sm text-slate-500" data-cms-text="training_partners_subtitle">
@@ -1665,12 +1675,12 @@ window.blogArticlesCarousel = function() {
         </div>
 
         <!-- 2-Row Smooth Floating & Rotating Carousel Track (4 per row, 8 total) -->
-        <div class="space-y-8 sm:space-y-10 pt-2">
+        <div class="space-y-4 sm:space-y-10 pt-2">
             <!-- Row 1: Cards Leftward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+            <div class="partner-marquee-container relative overflow-hidden py-4 sm:py-10 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
                 <div class="partner-marquee-left flex items-center gap-4 sm:gap-8 md:gap-12 lg:gap-16">
                     @foreach(array_merge($trainRow1, $trainRow1, $trainRow1, $trainRow1) as $idx => $partner)
-                    <div class="w-[240px] xs:w-[280px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
+                    <div class="w-[220px] xs:w-[270px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ ($idx % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx, 'gradientPrefix' => 'train1'])
                     </div>
                     @endforeach
@@ -1678,10 +1688,10 @@ window.blogArticlesCarousel = function() {
             </div>
 
             <!-- Row 2: Cards Rightward Smooth Carousel -->
-            <div class="partner-marquee-container relative overflow-hidden py-8 sm:py-12 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+            <div class="partner-marquee-container relative overflow-hidden py-4 sm:py-10 md:py-14 [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
                 <div class="partner-marquee-right flex items-center gap-4 sm:gap-8 md:gap-12 lg:gap-16">
                     @foreach(array_merge($trainRow2, $trainRow2, $trainRow2, $trainRow2) as $idx => $partner)
-                    <div class="w-[240px] xs:w-[280px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
+                    <div class="w-[220px] xs:w-[270px] sm:w-[360px] md:w-[420px] shrink-0 flex items-center justify-center p-float-{{ (($idx + 2) % 4) + 1 }}">
                         @include('partials.partner_logo_card', ['partner' => $partner, 'index' => $idx + 4, 'gradientPrefix' => 'train2'])
                     </div>
                     @endforeach
@@ -1696,20 +1706,20 @@ window.blogArticlesCarousel = function() {
 <!-- 11. "Online and Offline Courses With Live Projects" Showcase (Moved From Top to Above Newsletter) -->
 @php $labEnabled = \App\Models\SiteSetting::get('section_lab_enabled', '1') !== '0'; @endphp
 @if($labEnabled || $isBuilderAdmin)
-<section data-section-id="lab" data-section-name="11. Lab & Live Classes" data-section-key="section_lab_enabled" class="py-12 md:py-16 bg-[#FAFAFC] border-t border-slate-200/80 {{ !$labEnabled ? 'cms-hidden' : '' }}">
+<section data-section-id="lab" data-section-name="11. Lab & Live Classes" data-section-key="section_lab_enabled" class="py-10 sm:py-12 md:py-16 bg-[#FAFAFC] border-t border-slate-200/80 {{ !$labEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         
-        <div class="bg-white rounded-3xl p-5 sm:p-8 md:p-10 border border-slate-200/90 shadow-xl">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 md:p-10 border border-slate-200/90 shadow-xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
                 
                 <!-- Left Authentic Real Computer Training Lab Photo -->
-                <div class="lg:col-span-5 relative rounded-2xl overflow-hidden shadow-lg border border-slate-200 group">
-                    <img data-cms-image="sec2_image_url" src="{{ asset(ltrim(\App\Models\SiteSetting::get('sec2_image_url', 'images/offline-class.jpg'), '/')) }}" alt="Morning-IT Offline Classroom Computer Lab in Chapainawabganj" class="w-full h-[220px] xs:h-[260px] sm:h-[300px] object-cover group-hover:scale-105 transition-transform duration-500">
+                <div class="lg:col-span-5 relative rounded-xl sm:rounded-2xl overflow-hidden shadow-lg border border-slate-200 group">
+                    <img data-cms-image="sec2_image_url" src="{{ asset(ltrim(\App\Models\SiteSetting::get('sec2_image_url', 'images/offline-class.jpg'), '/')) }}" alt="Morning-IT Offline Classroom Computer Lab in Chapainawabganj" class="w-full h-[210px] xs:h-[260px] sm:h-[300px] object-cover group-hover:scale-105 transition-transform duration-500">
                 </div>
 
                 <!-- Right Content & Stats -->
-                <div class="lg:col-span-7 space-y-4">
-                    <h2 data-cms-text="sec2_title" class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-900">
+                <div class="lg:col-span-7 space-y-4 min-w-0">
+                    <h2 data-cms-text="sec2_title" class="font-heading font-extrabold text-xl xs:text-2xl sm:text-3xl text-slate-900 leading-snug">
                         {{ \App\Models\SiteSetting::get('sec2_title', 'Online and Offline Courses With Live Projects') }}
                     </h2>
 
@@ -1759,9 +1769,9 @@ window.blogArticlesCarousel = function() {
 <!-- 13. "Subscribe Our Newsletter" (Vibrant Golden Amber Card) -->
 @php $newsletterEnabled = \App\Models\SiteSetting::get('section_newsletter_enabled', '1') !== '0'; @endphp
 @if($newsletterEnabled || $isBuilderAdmin)
-<section data-section-id="newsletter" data-section-name="12. Newsletter Box" data-section-key="section_newsletter_enabled" class="py-16 md:py-20 bg-white {{ !$newsletterEnabled ? 'cms-hidden' : '' }}">
+<section data-section-id="newsletter" data-section-name="12. Newsletter Box" data-section-key="section_newsletter_enabled" class="py-12 sm:py-16 md:py-20 bg-white {{ !$newsletterEnabled ? 'cms-hidden' : '' }}">
     <div class="max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-[#FFB800] rounded-3xl p-6 sm:p-10 md:p-12 text-slate-950 shadow-xl text-center space-y-5">
+        <div class="bg-[#FFB800] rounded-2xl sm:rounded-3xl p-5 sm:p-10 md:p-12 text-slate-950 shadow-xl text-center space-y-4 sm:space-y-5">
             
             <div class="w-12 h-12 rounded-full bg-black/10 text-slate-950 flex items-center justify-center mx-auto">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -64,5 +64,46 @@ class HomeMobileResponsivenessTest extends TestCase
         // Newsletter form stacks on mobile and inlines on desktop
         $response->assertSee('flex flex-col sm:flex-row items-stretch sm:items-center', false);
     }
+
+    public function test_homepage_videos_have_mobile_inline_playback_and_stuck_spinner_guards(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+
+        // iOS / in-app WebView inline playback + responsive video container & poster
+        $response->assertSee('playsinline webkit-playsinline', false);
+        $response->assertSee('x-on:loadeddata="buffering = false"', false);
+        $response->assertSee('x-on:pause="buffering = false"', false);
+        $response->assertSee('p-1.5 sm:p-3 rounded-2xl sm:rounded-[28px]', false);
+
+        // Micro Jobs video card does not cramp narrow 320px/360px mobile screens
+        $response->assertSee('p-3.5 sm:p-8 md:p-12', false);
+        $response->assertSee('w-full sm:max-w-[440px] lg:max-w-[400px]', false);
+        $response->assertSee('flex flex-wrap items-center justify-between gap-2', false);
+    }
+
+    public function test_mobile_navbar_footer_and_marquees_prevent_overflow_or_overlap(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+
+        // Mobile navbar drawer & accessible controls
+        $response->assertSee('aria-label="Toggle Navigation Menu"', false);
+        $response->assertSee('aria-label="Toggle Search"', false);
+        $response->assertSee('h-16 sm:h-20', false);
+
+        // Blog mobile card peeks next slide and Seminar badges truncate before overlapping
+        $response->assertSee('w-[82%] shrink-0 snap-start', false);
+        $response->assertSee('max-w-[48%] truncate', false);
+        $response->assertSee('max-w-[46%] truncate', false);
+
+        // Partners marquee scales slots cleanly for 320px/360px viewports
+        $response->assertSee('w-[220px] xs:w-[270px] sm:w-[360px]', false);
+
+        // Footer reserves bottom spacing on mobile so fixed WhatsApp widget does not obscure links
+        $response->assertSee('pb-24 md:pb-12', false);
+    }
 }
 

@@ -1,10 +1,10 @@
-<header x-data="{ mobileOpen: false, searchOpen: false }" class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.04)]">
+<header x-data="{ mobileOpen: false, searchOpen: false }" @click.away="mobileOpen = false" class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.04)]">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-20 gap-4">
+        <div class="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
             
             <!-- Left: Official Morning-IT Logo -->
             <a href="{{ route('home') }}" class="flex items-center shrink-0 group py-1" title="Morning-IT Training Institute & Digital Agency">
-                <img src="{{ asset('images/logo.png') }}?v=4" alt="Morning-IT Logo" class="h-10 sm:h-11 md:h-12 w-auto object-contain">
+                <img src="{{ asset('images/logo.png') }}?v=4" alt="Morning-IT Logo" class="h-9 sm:h-11 md:h-12 w-auto object-contain">
             </a>
 
             <!-- Center: Navigation Links -->
@@ -86,13 +86,14 @@
             </div>
 
             <!-- Mobile Menu Toggle & Search -->
-            <div class="flex items-center gap-2 lg:hidden">
-                <button type="button" @click="searchOpen = !searchOpen; if(searchOpen) $nextTick(() => $refs.searchInput.focus())" 
+            <div class="flex items-center gap-1.5 sm:gap-2 lg:hidden">
+                <button type="button" aria-label="Toggle Search" @click="searchOpen = !searchOpen; if(searchOpen) $nextTick(() => $refs.searchInput.focus())" 
                         class="p-2 rounded-xl text-slate-600 hover:bg-slate-100">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </button>
-                <button @click="mobileOpen = !mobileOpen" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                <button type="button" aria-label="Toggle Navigation Menu" @click="mobileOpen = !mobileOpen" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                    <svg x-show="!mobileOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    <svg x-show="mobileOpen" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
 
@@ -108,14 +109,14 @@
          x-transition:leave-start="opacity-100 translate-y-0"
          x-transition:leave-end="opacity-0 -translate-y-3"
          @click.away="searchOpen = false"
-         class="border-t border-slate-100 bg-white shadow-xl py-6 px-4 sm:px-6 lg:px-8">
+         class="border-t border-slate-100 bg-white shadow-xl py-4 sm:py-6 px-4 sm:px-6 lg:px-8">
         <div class="max-w-[800px] mx-auto space-y-4">
             
             <form action="{{ route('courses.index') }}" method="GET" class="relative flex items-center">
-                <input type="text" name="search" x-ref="searchInput" value="{{ request('search') }}"
-                       class="w-full pl-6 pr-28 py-3.5 rounded-full bg-slate-50 border-2 border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-pink-500 outline-none shadow-inner transition-all">
+                <input type="text" name="search" x-ref="searchInput" aria-label="Search courses" value="{{ request('search') }}"
+                       class="w-full pl-4 sm:pl-6 pr-24 sm:pr-28 py-3 sm:py-3.5 rounded-full bg-slate-50 border-2 border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-pink-500 outline-none shadow-inner transition-all">
                 
-                <button type="submit" class="absolute right-2 px-6 py-2 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-bold text-xs shadow-md shadow-pink-500/25 transition-all flex items-center gap-1.5">
+                <button type="submit" class="absolute right-1.5 sm:right-2 px-4 sm:px-6 py-2 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-bold text-xs shadow-md shadow-pink-500/25 transition-all flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     <span>Search</span>
                 </button>
