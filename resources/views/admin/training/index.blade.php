@@ -445,9 +445,9 @@
                     </div>
 
                     <div class="space-y-1.5 md:col-span-2">
-                        <label class="block text-xs font-bold text-slate-700">ইন্টারেক্টিভ ৮-মডিউল সিলেবাস প্রদর্শন করবেন কি?</label>
+                        <label class="block text-xs font-bold text-slate-700">ইন্টারেক্টিভ মডিউলভিত্তিক সিলেবাস প্রদর্শন করবেন কি?</label>
                         <select name="training_spotlight_modules_enabled" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs font-bold focus:border-pink-500 focus:outline-none">
-                            <option value="1" {{ ($settings['training_spotlight_modules_enabled'] ?? '1') == '1' ? 'selected' : '' }}>হ্যাঁ, ৮টি মডিউলের আকর্ষণীয় অ্যাকর্ডিয়ন শো করুন (Recommended)</option>
+                            <option value="1" {{ ($settings['training_spotlight_modules_enabled'] ?? '1') == '1' ? 'selected' : '' }}>হ্যাঁ, সবগুলো মডিউলের আকর্ষণীয় অ্যাকর্ডিয়ন শো করুন (Recommended)</option>
                             <option value="0" {{ ($settings['training_spotlight_modules_enabled'] ?? '1') == '0' ? 'selected' : '' }}>না, সংক্ষেপ করুন</option>
                         </select>
                     </div>

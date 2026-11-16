@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Contact Us & Campus Location — Morning-IT (Chapainawabganj)')
-@section('meta_description', 'Get in touch with Morning-IT Training Center & Digital Agency in Chapainawabganj Sadar for admissions, live class schedules, and digital services.')
+@section('title', 'Contact Us & Campus Location — Morning-IT')
+@section('meta_description', 'Get in touch with Morning-IT Training Center & Digital Agency for admissions, live class schedules, and digital services.')
 
 @section('content')
 <div class="space-y-16 pb-20">
@@ -17,13 +17,18 @@
 
             @php
                 $contactPrefix = \App\Models\SiteSetting::get('contact_hero_title_prefix', 'Visit Our');
-                $contactCity = \App\Models\SiteSetting::get('contact_hero_city', 'Chapainawabganj');
+                $contactCity = trim((string) \App\Models\SiteSetting::get('contact_hero_city', ''));
+                if (in_array(strtolower($contactCity), ['chapainawabganj', 'চাঁপাইনবাবগঞ্জ'], true)) {
+                    $contactCity = '';
+                }
                 $contactMiddle = \App\Models\SiteSetting::get('contact_hero_title_middle', 'Campus or');
                 $contactHighlight = \App\Models\SiteSetting::get('contact_hero_title_highlight', 'Connect Online');
             @endphp
             <h1 class="font-heading font-black text-3xl sm:text-5xl lg:text-[52px] text-slate-950 tracking-tight leading-[1.15] max-w-4xl mx-auto">
                 <span data-cms-text="contact_hero_title_prefix">{{ $contactPrefix }}</span>
+                @if($contactCity !== '')
                 <span data-cms-text="contact_hero_city">{{ $contactCity }}</span>
+                @endif
                 <span data-cms-text="contact_hero_title_middle">{{ $contactMiddle }}</span> <br class="hidden sm:inline">
                 <span class="text-pink-600" data-cms-text="contact_hero_title_highlight">{{ $contactHighlight }}</span>
             </h1>
@@ -209,8 +214,11 @@
                             <span>{{ $mapCfg['badge'] }}</span>
                         </span>
 
+                        @php
+                            $contactMapTitleDisplay = trim((string) preg_replace('/,?\s*(Chapainawabganj(\s+Sadar)?|চাঁপাইনবাবগঞ্জ(\s+সদর)?)/iu', '', (string) $mapCfg['title']));
+                        @endphp
                         <h2 class="font-heading font-black text-2xl sm:text-3xl text-white leading-snug" data-cms-text="contact_map_title">
-                            {{ $mapCfg['title'] }}
+                            {{ $contactMapTitleDisplay !== '' ? $contactMapTitleDisplay : 'Morning-IT Campus (ক্যাম্পাস ল্যাব ও স্টুডেন্ট সাপোর্ট সেন্টার)' }}
                         </h2>
 
                         <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" data-cms-text="contact_map_landmark">

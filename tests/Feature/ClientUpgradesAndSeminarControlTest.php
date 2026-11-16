@@ -79,7 +79,8 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
         $this->assertStringNotContainsString('Confirm There Maximum Growth', (string) SiteSetting::get('hero_subtitle'));
         $this->assertSame('2,400+', SiteSetting::get('home_stat_1_number'));
         $this->assertSame('1,850+', SiteSetting::get('home_stat_3_number'));
-        $this->assertSame('1,850+', SiteSetting::get('about_stat_3_number'));
+        $this->assertSame('2,400+', SiteSetting::get('about_stat_3_number'));
+        $this->assertSame('', (string) SiteSetting::get('contact_hero_city', ''));
 
         $activeUpcomingCount = Seminar::where('is_active', true)
             ->where('start_at', '>', now())
@@ -129,16 +130,75 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
         $homeRes->assertSee('1,850+', false);
     }
 
-    public function test_about_page_prevents_duplicate_2400_stat_across_cards(): void
+    public function test_about_page_aligns_student_and_graduate_stats_to_2400_plus(): void
     {
         SiteSetting::set('about_stat_1_number', '2,400+', 'about');
-        SiteSetting::set('about_stat_3_number', '2400+', 'about');
+        SiteSetting::set('about_stat_3_number', '1,850+', 'about');
 
         $aboutRes = $this->get(route('about'));
         $aboutRes->assertStatus(200);
         $aboutRes->assertSee('2,400+', false);
-        $aboutRes->assertSee('1,850+', false);
-        $aboutRes->assertDontSee('>2400+<', false);
+        $aboutRes->assertDontSee('>1,850+<', false);
+        $aboutRes->assertDontSee('>1,875+<', false);
+        $aboutRes->assertDontSee('>1875+<', false);
+
+        // Even legacy 1875+ or 2400+ overrides normalize cleanly to 2,400+
+        SiteSetting::set('about_stat_3_number', '1875+', 'about');
+        $aboutRes2 = $this->get(route('about'));
+        $aboutRes2->assertStatus(200);
+        $aboutRes2->assertDontSee('>1875+<', false);
+        $this->assertSame(2, substr_count($aboutRes2->getContent(), '>2,400+<'));
+    }
+
+    public function test_training_courses_and_contact_updates_render_accurately(): void
+    {
+        $mentor = $this->createInstructor();
+        $modules = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $modules[] = ['title' => "Module {$i}: Sample Skill", 'topics' => ['Topic A']];
+        }
+
+        $course = Course::create([
+            'title' => '12 Module Graphic Design Program',
+            'slug' => 'twelve-module-graphic-program',
+            'category' => 'Graphic Design',
+            'instructor_id' => $mentor->id,
+            'thumbnail' => 'images/graphic-design-brand-identity-training.jpg',
+            'short_description' => '12 modules program.',
+            'full_curriculum' => json_encode($modules),
+            'duration_weeks' => 52,
+            'price' => 21000,
+            'total_students' => 640,
+            'status' => 'approved',
+            'is_published' => true,
+        ]);
+
+        SiteSetting::set('training_featured_course_id', (string) $course->id, 'training');
+        SiteSetting::set('training_spotlight_modules_enabled', '1', 'training');
+
+        // Training page shows ১২টি পাওয়ারফুল মডিউল instead of ৮টি
+        $trainingRes = $this->get(route('training'));
+        $trainingRes->assertStatus(200);
+        $trainingRes->assertSee('১২টি পাওয়ারফুল মডিউল — কী কী শিখবেন ভেতরে', false);
+        $trainingRes->assertDontSee('৮টি পাওয়ারফুল মডিউল', false);
+
+        // Courses page shows ২,৪০০+ সফল শিক্ষার্থী instead of ১,৮৫০+
+        $coursesRes = $this->get(route('courses.index'));
+        $coursesRes->assertStatus(200);
+        $coursesRes->assertSee('২,৪০০+ সফল শিক্ষার্থী', false);
+        $coursesRes->assertDontSee('১,৮৫০+ সফল শিক্ষার্থী', false);
+
+        // Contact page removes Chapainawabganj from title, hero headline & map title while preserving campus address
+        SiteSetting::set('contact_hero_city', 'Chapainawabganj', 'contact');
+        SiteSetting::set('contact_map_title', 'Morning-IT Campus, Chapainawabganj Sadar (ক্যাম্পাস ল্যাব ও স্টুডেন্ট সাপোর্ট সেন্টার)', 'contact');
+        SiteSetting::set('site_address', 'Morning-IT Office, Rohanpur, Gomastapur, Chapainawabganj, Rajshahi Division, Bangladesh', 'contact');
+
+        $contactRes = $this->get(route('contact'));
+        $contactRes->assertStatus(200);
+        $contactRes->assertSee('<title>Contact Us &amp; Campus Location — Morning-IT</title>', false);
+        $contactRes->assertDontSee('data-cms-text="contact_hero_city"', false);
+        $contactRes->assertSee('Morning-IT Campus (ক্যাম্পাস ল্যাব ও স্টুডেন্ট সাপোর্ট সেন্টার)', false);
+        $contactRes->assertSee('Morning-IT Office, Rohanpur, Gomastapur, Chapainawabganj, Rajshahi Division, Bangladesh', false);
     }
 
     public function test_courses_catalog_never_shows_zero_students_and_auto_increments_on_enrollment_approval(): void

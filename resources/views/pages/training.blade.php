@@ -793,13 +793,20 @@
                     </div>
                 </div>
 
-                <!-- 8-MODULE INTERACTIVE ACCORDION (Curriculum Breakdown) -->
+                <!-- DYNAMIC MODULE INTERACTIVE ACCORDION (Curriculum Breakdown) -->
                 @if(count($curriculumModules) > 0)
+                @php
+                    $moduleCountBn = str_replace(
+                        ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+                        ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'],
+                        (string) count($curriculumModules)
+                    );
+                @endphp
                 <div class="mt-12 pt-10 border-t border-white/10">
                     <div class="text-center max-w-2xl mx-auto mb-8">
                         <span class="text-xs font-black uppercase text-amber-400 tracking-wider">সিলেবাস এক্সপ্লোরার</span>
                         <h4 class="text-xl sm:text-2xl font-black text-white mt-1 font-heading">
-                            ৮টি পাওয়ারফুল মডিউল — কী কী শিখবেন ভেতরে
+                            {{ $moduleCountBn }}টি পাওয়ারফুল মডিউল — কী কী শিখবেন ভেতরে
                         </h4>
                         <p class="text-xs text-slate-400 mt-1">প্রতিটি মডিউলের ওপর ক্লিক করে দেখুন কী কী প্র্যাকটিক্যাল বিষয় বিস্তারিত শিখানো হবে।</p>
                     </div>

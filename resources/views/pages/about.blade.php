@@ -31,9 +31,9 @@
         <!-- 4 Impact Counters -->
         @php
             $aboutStat1 = \App\Models\SiteSetting::get('about_stat_1_number', '2,400+');
-            $aboutStat3 = \App\Models\SiteSetting::get('about_stat_3_number', '1,850+');
-            if (in_array(trim((string) $aboutStat3), ['2400+', '2,400+'], true)) {
-                $aboutStat3 = '1,850+';
+            $aboutStat3 = \App\Models\SiteSetting::get('about_stat_3_number', '2,400+');
+            if (in_array(trim((string) $aboutStat3), ['1850+', '1,850+', '1875+', '1,875+', '2400+'], true)) {
+                $aboutStat3 = '2,400+';
             }
         @endphp
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 max-w-4xl mx-auto pt-4">
