@@ -150,8 +150,14 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             
             <!-- Left Hero Content (6 Cols) - Enlarged Typography & Elements -->
-            <div class="lg:col-span-6 space-y-7 text-left">
+            <div class="lg:col-span-6 space-y-6 text-left">
                 
+                <!-- Clean Top Status Badge (Outside Video) -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold bg-pink-50 text-[#E11D74] border border-pink-200/80 shadow-xs uppercase tracking-wider">
+                    <span class="w-2 h-2 rounded-full bg-[#E11D74] animate-ping"></span>
+                    <span data-cms-text="hero_badge_text">{{ \App\Models\SiteSetting::get('hero_badge_text', 'ADMISSION OPEN — 2026-27') }}</span>
+                </div>
+
                 <!-- 3-Line Bold Impact Headline -->
                 <h1 class="font-heading font-extrabold text-[28px] xs:text-3xl sm:text-5xl lg:text-[48px] xl:text-[54px] text-slate-950 leading-[1.15] tracking-tight break-words">
                     <span data-cms-text="hero_headline_1">{{ \App\Models\SiteSetting::get('hero_headline_1', 'Looking For') }}</span><br>
@@ -172,66 +178,69 @@
                     {{ $heroSubtitleClean }}
                 </p>
 
+                <!-- Key Course Highlights (Cleanly Positioned Outside Video Screen) -->
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-2xs">
+                        <div class="w-7 h-7 rounded-xl bg-gradient-to-tr from-pink-500 to-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <svg class="w-3.5 h-3.5 text-white fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-xs font-black text-slate-900 leading-tight">100% Practical</p>
+                            <p class="text-[10px] text-slate-500 font-bold">Live Marketplace Training</p>
+                        </div>
+                    </div>
+
+                    <div class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#0A1128] text-white border border-slate-800 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-xs font-extrabold">১২ মাস মাস্টারকোর্স</span>
+                    </div>
+                </div>
 
                 <!-- Dynamic Multi-Platform Reviews (Google Business, Facebook, Trustpilot) -->
                 @include('partials.hero_social_reviews')
 
             </div>
 
-            <!-- Right Hero Wide Showcase Media (6 Cols) - Dynamic Video or Workspace Photo -->
+            <!-- Right Hero Clean Cinema Showcase Frame (6 Cols) - Zero Tags Over Video -->
             @php
                 $heroMediaType = \App\Models\SiteSetting::get('hero_media_type', 'video');
                 $heroVideoUrl = \App\Models\SiteSetting::resolvePlayableVideoUrl('hero_media_video', '/videos/micro-jobs-promo-video.mp4');
                 $heroFallbackVideoUrl = asset('videos/micro-jobs-promo-video.mp4');
-                $heroPosterRaw = \App\Models\SiteSetting::get('hero_image_url', '/images/hero-real-students.jpg');
-                $heroPosterUrl = str_starts_with($heroPosterRaw, 'http') ? $heroPosterRaw : asset(ltrim($heroPosterRaw, '/'));
+                $heroImageRaw = \App\Models\SiteSetting::get('hero_image_url', '/images/hero-real-students.jpg');
+                $heroImageUrl = str_starts_with($heroImageRaw, 'http') ? $heroImageRaw : asset(ltrim($heroImageRaw, '/'));
+                $heroVideoPosterUrl = ($heroMediaType === 'video' && file_exists(public_path('images/micro-jobs-video-poster.jpg')))
+                    ? asset('images/micro-jobs-video-poster.jpg')
+                    : $heroImageUrl;
             @endphp
             <div class="lg:col-span-6 relative flex items-center justify-center">
-                <div class="relative w-full rounded-3xl overflow-hidden shadow-2xl border border-slate-200 group bg-slate-950" x-data="{ mediaError: false }">
-                    @if($heroMediaType === 'video' && !empty($heroVideoUrl))
-                        <video autoplay loop muted playsinline controls preload="metadata"
-                               x-show="!mediaError"
-                               poster="{{ $heroPosterUrl }}"
-                               src="{{ $heroVideoUrl }}"
-                               x-on:error="if ($el.src !== '{{ $heroFallbackVideoUrl }}') { $el.src = '{{ $heroFallbackVideoUrl }}'; $el.load(); } else { mediaError = true; }"
-                               data-cms-video="hero_media_video"
-                               class="w-full h-[240px] xs:h-[290px] sm:h-[420px] lg:h-[450px] object-cover bg-slate-950">
-                            <source src="{{ $heroVideoUrl }}" type="video/mp4">
-                        </video>
-                        <img x-show="mediaError" x-cloak
-                             src="{{ $heroPosterUrl }}"
-                             alt="Morning-IT Tech Workspace & Practical Lab in Chapainawabganj"
-                             class="w-full h-[240px] xs:h-[290px] sm:h-[420px] lg:h-[450px] object-cover">
-                    @else
-                        <img data-cms-image="hero_image_url" 
-                             src="{{ $heroPosterUrl }}" 
-                             alt="Morning-IT Tech Workspace & Practical Lab in Chapainawabganj" 
-                             class="w-full h-[240px] xs:h-[290px] sm:h-[420px] lg:h-[450px] object-cover group-hover:scale-105 transition-transform duration-700">
-                    @endif
-                    
-                    <!-- Top Admission Badge -->
-                    <div class="pointer-events-none absolute top-3 left-3 sm:top-5 sm:left-5">
-                        <span class="px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-extrabold bg-[#E11D74] text-white shadow-xl uppercase tracking-wider flex items-center gap-1.5 sm:gap-2 glow-breathe">
-                            <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white animate-ping"></span>
-                            <span data-cms-text="hero_badge_text">{{ \App\Models\SiteSetting::get('hero_badge_text', 'ADMISSION OPEN — 2026-27') }}</span>
-                        </span>
-                    </div>
-
-                    <!-- Floating Ambient Live Stats Pill 1 -->
-                    <div class="pointer-events-none absolute {{ $heroMediaType === 'video' ? 'bottom-12 left-3 sm:bottom-14 sm:left-5' : 'bottom-3 left-3 sm:bottom-5 sm:left-5' }} flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-xl sm:rounded-2xl bg-white/95 backdrop-blur-md border border-white/40 shadow-xl sm:shadow-2xl animate-float">
-                        <div class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-tr from-pink-500 to-rose-500 text-white flex items-center justify-center text-xs sm:text-sm font-black shadow-md">
-                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        </div>
-                        <div>
-                            <p class="text-[11px] sm:text-xs font-black text-slate-900 leading-tight">100% Practical</p>
-                            <p class="text-[9px] sm:text-[10px] text-slate-500 font-bold">Live Marketplace Training</p>
-                        </div>
-                    </div>
-
-                    <!-- Floating Ambient Live Stats Pill 2 -->
-                    <div class="pointer-events-none absolute top-3 right-3 sm:top-5 sm:right-5 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-2 rounded-xl sm:rounded-2xl bg-[#0A1128]/90 text-white backdrop-blur-md border border-white/20 shadow-xl sm:shadow-2xl animate-float-reverse">
-                        <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span class="text-[10px] sm:text-[11px] font-extrabold">১২ মাস মাস্টারকোর্স</span>
+                <div class="w-full p-2 sm:p-3 rounded-[28px] bg-white border-2 border-slate-200/90 shadow-[0_24px_60px_rgba(15,23,42,0.12)]">
+                    <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950" x-data="{ mediaError: false, buffering: false }">
+                        @if($heroMediaType === 'video' && !empty($heroVideoUrl))
+                            <video autoplay loop muted playsinline controls controlsList="nodownload" preload="auto"
+                                   x-show="!mediaError"
+                                   poster="{{ $heroVideoPosterUrl }}"
+                                   src="{{ $heroVideoUrl }}"
+                                   x-on:waiting="buffering = true"
+                                   x-on:playing="buffering = false"
+                                   x-on:canplay="buffering = false"
+                                   x-on:error="buffering = false; if ($el.src !== '{{ $heroFallbackVideoUrl }}') { $el.src = '{{ $heroFallbackVideoUrl }}'; $el.load(); } else { mediaError = true; }"
+                                   data-cms-video="hero_media_video"
+                                   class="w-full h-full object-cover bg-slate-950 block">
+                                <source src="{{ $heroVideoUrl }}" type="video/mp4">
+                            </video>
+                            <div x-show="buffering && !mediaError" x-cloak class="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/35">
+                                <div class="w-10 h-10 rounded-full border-3 border-white/30 border-t-pink-500 animate-spin"></div>
+                            </div>
+                            <img x-show="mediaError" x-cloak
+                                 src="{{ $heroImageUrl }}"
+                                 alt="Morning-IT Tech Workspace & Practical Lab in Chapainawabganj"
+                                 class="w-full h-full object-cover">
+                        @else
+                            <img data-cms-image="hero_image_url" 
+                                 src="{{ $heroImageUrl }}" 
+                                 alt="Morning-IT Tech Workspace & Practical Lab in Chapainawabganj" 
+                                 class="w-full h-full object-cover">
+                        @endif
                     </div>
                 </div>
             </div>
@@ -1596,49 +1605,56 @@ window.blogArticlesCarousel = function() {
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 
-                <!-- Left Course Spotlight Visual (5 Cols) -->
+                <!-- Left Course Spotlight Visual (5 Cols) - Clean Framed Video Without Screen Overlays -->
+                @php
+                    $scholarshipPosterUrl = ($scholarshipMediaType === 'video' && file_exists(public_path('images/micro-jobs-video-poster.jpg')))
+                        ? asset('images/micro-jobs-video-poster.jpg')
+                        : asset(ltrim($scholarshipImage, '/'));
+                @endphp
                 <div class="lg:col-span-5 flex justify-center">
-                    <div class="w-full max-w-[360px] bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-800 flex flex-col justify-between group">
+                    <div class="w-full max-w-[400px] bg-white rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-200/90 flex flex-col justify-between p-2.5 sm:p-3 gap-3">
                         
-                        <!-- Course Banner Media: Image or Motion Video -->
-                        <div class="relative h-52 overflow-hidden bg-slate-950" x-data="{ mediaError: false }">
+                        <!-- Framed Video Screen (16:9, Zero Overlay Clutter) -->
+                        <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950" x-data="{ mediaError: false, buffering: false }">
                             @if($scholarshipMediaType === 'video' && !empty($scholarshipVideoUrl))
-                                <video autoplay loop muted playsinline controls preload="metadata"
+                                <video loop muted playsinline controls controlsList="nodownload" preload="none"
+                                       data-lazy-autoplay="true"
                                        x-show="!mediaError"
-                                       poster="{{ asset(ltrim($scholarshipImage, '/')) }}" 
-                                       class="w-full h-full object-cover"
+                                       poster="{{ $scholarshipPosterUrl }}" 
+                                       class="w-full h-full object-cover block"
                                        src="{{ $scholarshipVideoUrl }}"
-                                       x-on:error="if ($el.src !== '{{ $scholarshipFallbackVideoUrl }}') { $el.src = '{{ $scholarshipFallbackVideoUrl }}'; $el.load(); } else { mediaError = true; }"
+                                       x-on:waiting="buffering = true"
+                                       x-on:playing="buffering = false"
+                                       x-on:canplay="buffering = false"
+                                       x-on:error="buffering = false; if ($el.src !== '{{ $scholarshipFallbackVideoUrl }}') { $el.src = '{{ $scholarshipFallbackVideoUrl }}'; $el.load(); } else { mediaError = true; }"
                                        data-cms-video="scholarship_media_video">
                                     <source src="{{ $scholarshipVideoUrl }}" type="video/mp4">
                                 </video>
-                                <img x-show="mediaError" x-cloak src="{{ asset(ltrim($scholarshipImage, '/')) }}" alt="Micro Jobs Program" class="w-full h-full object-cover">
-                                <div class="pointer-events-none absolute top-3 right-3 bg-black/60 backdrop-blur-md text-white font-bold text-[9px] px-2 py-0.5 rounded-md flex items-center gap-1">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse"></span>
-                                    <span>Promo Video</span>
+                                <div x-show="buffering && !mediaError" x-cloak class="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/35">
+                                    <div class="w-9 h-9 rounded-full border-3 border-white/30 border-t-pink-500 animate-spin"></div>
                                 </div>
+                                <img x-show="mediaError" x-cloak src="{{ asset(ltrim($scholarshipImage, '/')) }}" alt="Micro Jobs Program" class="w-full h-full object-cover">
                             @else
                                 <img src="{{ asset(ltrim($scholarshipImage, '/')) }}" 
                                      alt="Micro Jobs Program" 
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                     class="w-full h-full object-cover"
                                      data-cms-img="scholarship_media_image">
-                            @endif
-
-                            @if(!empty(trim($scholarshipOpenBadge)))
-                            <div class="pointer-events-none absolute top-3 left-3 bg-pink-600 text-white font-extrabold text-[10px] uppercase px-3 py-1 rounded-full shadow-md"
-                                 data-cms-text="scholarship_badge_open">
-                                {{ $scholarshipOpenBadge }}
-                            </div>
                             @endif
                         </div>
 
-                        <!-- Course Info & Program Title Box -->
-                        <div class="p-6 bg-white space-y-4 text-slate-800">
+                        <!-- Course Info & Program Title Box (Cleanly Outside Video Frame) -->
+                        <div class="px-3 pb-3 pt-1 space-y-3 text-slate-800">
                             <div>
-                                @if(!empty(trim($scholarshipProgTag)))
-                                <span class="text-[11px] font-bold text-pink-600 uppercase tracking-wider block mb-1.5"
-                                      data-cms-text="scholarship_program_tag">{{ $scholarshipProgTag }}</span>
-                                @endif
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                    @if(!empty(trim($scholarshipProgTag)))
+                                    <span class="text-[11px] font-bold text-pink-600 uppercase tracking-wider"
+                                          data-cms-text="scholarship_program_tag">{{ $scholarshipProgTag }}</span>
+                                    @endif
+                                    @if(!empty(trim($scholarshipOpenBadge)))
+                                    <span class="bg-pink-50 text-pink-700 border border-pink-200 font-extrabold text-[10px] uppercase px-2.5 py-0.5 rounded-full"
+                                          data-cms-text="scholarship_badge_open">{{ $scholarshipOpenBadge }}</span>
+                                    @endif
+                                </div>
                                 <h4 class="font-heading font-black text-2xl sm:text-3xl text-slate-950 leading-tight"
                                     data-cms-text="scholarship_program_title">{{ $scholarshipProgTitle }}</h4>
                             </div>
@@ -1804,3 +1820,36 @@ window.blogArticlesCarousel = function() {
 </section>
 @endif
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const lazyVideos = document.querySelectorAll('video[data-lazy-autoplay="true"]');
+        if (!lazyVideos.length) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    const video = entry.target;
+                    if (entry.isIntersecting) {
+                        if (video.preload === 'none') {
+                            video.preload = 'auto';
+                        }
+                        const p = video.play();
+                        if (p && typeof p.catch === 'function') p.catch(() => {});
+                    } else if (!video.paused && !video.hasAttribute('data-user-interacted')) {
+                        video.pause();
+                    }
+                });
+            }, { rootMargin: '250px 0px', threshold: 0.15 });
+
+            lazyVideos.forEach((v) => {
+                v.addEventListener('click', () => v.setAttribute('data-user-interacted', '1'), { once: true });
+                observer.observe(v);
+            });
+        } else {
+            lazyVideos.forEach((v) => { v.preload = 'auto'; v.play().catch(() => {}); });
+        }
+    })();
+</script>
+@endpush

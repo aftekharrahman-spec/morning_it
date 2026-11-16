@@ -505,12 +505,28 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
 
     public function test_hero_and_micro_jobs_play_promo_video_and_admin_can_upload_replace_and_sync(): void
     {
-        // 1. Live homepage defaults play micro-jobs-promo-video.mp4 in BOTH top Hero and bottom Micro Jobs Program
+        // 1. Live homepage defaults play micro-jobs-promo-video.mp4 cleanly inside frames without screen-clutter overlays
+        $videoPath = public_path('videos/micro-jobs-promo-video.mp4');
+        $this->assertFileExists($videoPath);
+        $this->assertLessThan(5 * 1024 * 1024, filesize($videoPath));
+
+        // Verify faststart optimization (moov atom must precede mdat atom so playback starts instantly)
+        $headChunk = file_get_contents($videoPath, false, null, 0, 128);
+        $moovPos = strpos($headChunk, 'moov');
+        $mdatPos = strpos($headChunk, 'mdat');
+        $this->assertNotFalse($moovPos);
+        $this->assertTrue($mdatPos === false || $moovPos < $mdatPos);
+        $this->assertFileExists(public_path('images/micro-jobs-video-poster.jpg'));
+
         $homeRes = $this->get(route('home'));
         $homeRes->assertStatus(200);
         $homeHtml = $homeRes->getContent();
         $homeRes->assertSee('data-cms-video="hero_media_video"', false);
         $homeRes->assertSee('data-cms-video="scholarship_media_video"', false);
+        $homeRes->assertSee('micro-jobs-video-poster.jpg', false);
+        $homeRes->assertSee('data-lazy-autoplay="true"', false);
+        $homeRes->assertDontSee('animate-float', false);
+        $homeRes->assertDontSee('>Promo Video<', false);
         $this->assertGreaterThanOrEqual(2, substr_count($homeHtml, 'micro-jobs-promo-video.mp4'));
 
         // 2. Admin Panel renders Hero Video & Micro Jobs Video controls

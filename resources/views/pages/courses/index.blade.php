@@ -93,30 +93,38 @@
                     <div class="p-6 sm:p-8 rounded-3xl bg-white text-slate-950 border-2 border-slate-200 shadow-2xl space-y-6 relative overflow-hidden">
                         <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-pink-500 via-amber-400 to-emerald-500"></div>
 
-                        <div class="rounded-2xl overflow-hidden shadow-lg border border-slate-200 aspect-video relative bg-slate-950" x-data="{ mediaError: false }">
-                            @php
-                                $courseMediaUrl = \App\Models\SiteSetting::resolvePlayableVideoUrl('scholarship_media_video', '/videos/micro-jobs-promo-video.mp4');
-                                $courseFallbackUrl = asset('videos/micro-jobs-promo-video.mp4');
-                                $courseImg = \App\Models\SiteSetting::get('scholarship_media_image', '/images/course-motion-graphics-sample.jpg');
-                                $courseMediaType = \App\Models\SiteSetting::get('scholarship_media_type', 'video');
-                            @endphp
-                            @if($courseMediaType === 'video' && !empty($courseMediaUrl))
-                                <video autoplay loop muted playsinline controls preload="metadata" x-show="!mediaError"
-                                       poster="{{ asset(ltrim($courseImg, '/')) }}"
-                                       src="{{ $courseMediaUrl }}"
-                                       x-on:error="if ($el.src !== '{{ $courseFallbackUrl }}') { $el.src = '{{ $courseFallbackUrl }}'; $el.load(); } else { mediaError = true; }"
-                                       class="w-full h-full object-cover">
-                                    <source src="{{ $courseMediaUrl }}" type="video/mp4">
-                                </video>
-                                <img x-show="mediaError" x-cloak src="{{ asset(ltrim($courseImg, '/')) }}" alt="All In One Freelancing Course" class="w-full h-full object-cover">
-                            @else
-                                <img src="{{ asset(ltrim($courseImg, '/')) }}" alt="All In One Freelancing Course" class="w-full h-full object-cover">
-                            @endif
-                            <div class="absolute bottom-3 left-3 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-white flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                <span>4.9</span>
-                                <span class="text-slate-300">• ১,৮৫০+ সফল শিক্ষার্থী</span>
+                        <div class="p-2 rounded-2xl bg-slate-950 border border-slate-200 shadow-lg">
+                            <div class="rounded-xl overflow-hidden aspect-video relative bg-slate-950" x-data="{ mediaError: false }">
+                                @php
+                                    $courseMediaUrl = \App\Models\SiteSetting::resolvePlayableVideoUrl('scholarship_media_video', '/videos/micro-jobs-promo-video.mp4');
+                                    $courseFallbackUrl = asset('videos/micro-jobs-promo-video.mp4');
+                                    $courseImg = \App\Models\SiteSetting::get('scholarship_media_image', '/images/micro-jobs-video-poster.jpg');
+                                    $coursePosterUrl = file_exists(public_path('images/micro-jobs-video-poster.jpg'))
+                                        ? asset('images/micro-jobs-video-poster.jpg')
+                                        : asset(ltrim($courseImg, '/'));
+                                    $courseMediaType = \App\Models\SiteSetting::get('scholarship_media_type', 'video');
+                                @endphp
+                                @if($courseMediaType === 'video' && !empty($courseMediaUrl))
+                                    <video autoplay loop muted playsinline controls controlsList="nodownload" preload="metadata" x-show="!mediaError"
+                                           poster="{{ $coursePosterUrl }}"
+                                           src="{{ $courseMediaUrl }}"
+                                           x-on:error="if ($el.src !== '{{ $courseFallbackUrl }}') { $el.src = '{{ $courseFallbackUrl }}'; $el.load(); } else { mediaError = true; }"
+                                           class="w-full h-full object-cover">
+                                        <source src="{{ $courseMediaUrl }}" type="video/mp4">
+                                    </video>
+                                    <img x-show="mediaError" x-cloak src="{{ asset(ltrim($courseImg, '/')) }}" alt="All In One Freelancing Course" class="w-full h-full object-cover">
+                                @else
+                                    <img src="{{ asset(ltrim($courseImg, '/')) }}" alt="All In One Freelancing Course" class="w-full h-full object-cover">
+                                @endif
                             </div>
+                        </div>
+
+                        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-bold text-slate-700">
+                            <div class="flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <span>4.9 Rating</span>
+                            </div>
+                            <span class="text-slate-500">১,৮৫০+ সফল শিক্ষার্থী</span>
                         </div>
 
                         <div class="space-y-3">

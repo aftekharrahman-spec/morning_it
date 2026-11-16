@@ -495,17 +495,18 @@
                                 <span class="text-[10px] font-mono text-slate-400" x-text="hero_type.toUpperCase()"></span>
                             </div>
 
-                            <div class="relative rounded-3xl overflow-hidden shadow-xl border-2 border-slate-200 bg-slate-950 h-[270px]">
-                                <template x-if="hero_type === 'video'">
-                                    <video autoplay loop muted playsinline controls preload="metadata"
-                                           :poster="hero_image"
-                                           :src="hero_video"
-                                           class="w-full h-full object-cover"></video>
-                                </template>
-                                <template x-if="hero_type !== 'video'">
-                                    <img :src="hero_image" alt="Hero Preview" class="w-full h-full object-cover">
-                                </template>
-                                <div class="pointer-events-none absolute top-3 left-3 px-3 py-1 rounded-full bg-[#E11D74] text-white text-[10px] font-black shadow" x-text="hero_badge"></div>
+                            <div class="p-2 rounded-3xl bg-white border-2 border-slate-200 shadow-xl">
+                                <div class="relative aspect-video rounded-2xl overflow-hidden bg-slate-950">
+                                    <template x-if="hero_type === 'video'">
+                                        <video autoplay loop muted playsinline controls preload="metadata"
+                                               poster="/images/micro-jobs-video-poster.jpg"
+                                               :src="hero_video"
+                                               class="w-full h-full object-cover"></video>
+                                    </template>
+                                    <template x-if="hero_type !== 'video'">
+                                        <img :src="hero_image" alt="Hero Preview" class="w-full h-full object-cover">
+                                    </template>
+                                </div>
                             </div>
 
                             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
@@ -1653,31 +1654,25 @@
                                     
                                     <!-- Left Course Spotlight Visual (5 Cols) -->
                                     <div class="lg:col-span-5 flex justify-center">
-                                        <div class="w-full max-w-[320px] bg-slate-900 rounded-3xl overflow-hidden shadow-xl border-2 border-slate-800 flex flex-col justify-between">
+                                        <div class="w-full max-w-[340px] bg-white rounded-3xl overflow-hidden shadow-xl border-2 border-slate-200 p-2.5 space-y-3 flex flex-col justify-between">
                                             
-                                            <!-- Media Area -->
-                                            <div class="relative h-40 overflow-hidden bg-slate-950">
+                                            <!-- Clean Framed Media Area -->
+                                            <div class="relative aspect-video rounded-2xl overflow-hidden bg-slate-950">
                                                 <template x-if="media_type === 'video'">
-                                                    <div class="w-full h-full relative">
-                                                        <video autoplay loop muted playsinline controls preload="metadata" :poster="media_image" :src="media_video" class="w-full h-full object-cover"></video>
-                                                        <div class="absolute bottom-2 right-2 bg-black/70 backdrop-blur-md text-white font-bold text-[9px] px-2 py-0.5 rounded-md flex items-center gap-1">
-                                                            <span class="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse"></span>
-                                                            <span>Motion Video Playing</span>
-                                                        </div>
-                                                    </div>
+                                                    <video autoplay loop muted playsinline controls preload="metadata" poster="/images/micro-jobs-video-poster.jpg" :src="media_video" class="w-full h-full object-cover"></video>
                                                 </template>
                                                 <template x-if="media_type === 'image'">
                                                     <img :src="media_image" alt="Course Spotlight" class="w-full h-full object-cover">
                                                 </template>
-
-                                                <div class="absolute top-3 left-3 bg-pink-600 text-white font-extrabold text-[10px] uppercase px-3 py-1 rounded-full shadow-md"
-                                                     x-text="badge_open">
-                                                </div>
                                             </div>
 
-                                            <!-- Course Info Box -->
-                                            <div class="p-5 bg-white space-y-3 text-slate-800">
+                                            <!-- Course Info Box (Cleanly Outside Video) -->
+                                            <div class="px-3 pb-2 space-y-3 text-slate-800">
                                                 <div>
+                                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                                        <span class="text-[10px] font-bold text-pink-600 uppercase tracking-wider" x-text="prog_tag"></span>
+                                                        <span class="bg-pink-50 text-pink-700 border border-pink-200 font-extrabold text-[9px] uppercase px-2 py-0.5 rounded-full" x-text="badge_open"></span>
+                                                    </div>
                                                     <span class="text-[10px] font-bold text-pink-600 uppercase tracking-wider block" x-text="prog_tag"></span>
                                                     <h4 class="font-heading font-extrabold text-sm text-slate-900 leading-snug" x-text="prog_title"></h4>
                                                 </div>

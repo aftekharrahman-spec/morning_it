@@ -162,8 +162,14 @@ class AdminContentController extends Controller
             }
 
             $file->move($destinationPath, $filename);
+            $localFullPath = public_path('uploads/cms/' . $filename);
             $url = '/uploads/cms/' . $filename;
             $fullUrl = asset('uploads/cms/' . $filename);
+
+            // Optimize uploaded MP4/WebM with moov-first faststart (and compact web bitrate) when ffmpeg is available
+            if (!app()->environment('testing') && in_array($extension, ['mp4', 'webm'], true) && file_exists($localFullPath)) {
+                $this->optimizeVideoForWebFaststart($localFullPath, $extension);
+            }
 
             // Persist uploaded CMS media (especially videos/banners) to Cloudinary CDN in production
             if (!app()->environment('testing')
@@ -201,5 +207,58 @@ class AdminContentController extends Controller
         }
 
         return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
+    }
+
+    /**
+     * Optimize uploaded MP4/WebM with moov-first faststart (and 720p bitrate cap when large)
+     * so browsers begin video playback immediately without buffering stalls.
+     */
+    protected function optimizeVideoForWebFaststart(string $filePath, string $extension): void
+    {
+        if ($extension !== 'mp4' || !function_exists('exec') || !file_exists($filePath)) {
+            return;
+        }
+
+        try {
+            $whichCmd = stripos(PHP_OS, 'WIN') === 0 ? 'where ffmpeg 2>NUL' : 'command -v ffmpeg 2>/dev/null';
+            $whichOut = [];
+            $whichRet = 1;
+            @exec($whichCmd, $whichOut, $whichRet);
+            if ($whichRet !== 0 || empty($whichOut)) {
+                return;
+            }
+
+            $ffmpegBin = trim($whichOut[0]);
+            $tmpOut = $filePath . '.faststart.mp4';
+            $sizeBytes = @filesize($filePath) ?: 0;
+
+            // If uploaded file is large (> 6MB), downscale safely to crisp 720p streaming MP4; otherwise instant lossless moov-shift
+            $cmd = $sizeBytes > 6 * 1024 * 1024
+                ? sprintf(
+                    '%s -y -i %s -vf %s -c:v libx264 -profile:v main -level:v 3.1 -preset fast -crf 24 -maxrate 950k -bufsize 1900k -g 60 -c:a aac -b:a 64k -movflags +faststart %s 2>&1',
+                    escapeshellarg($ffmpegBin),
+                    escapeshellarg($filePath),
+                    escapeshellarg("scale='min(1280,iw)':-2,format=yuv420p"),
+                    escapeshellarg($tmpOut)
+                )
+                : sprintf(
+                    '%s -y -i %s -c copy -movflags +faststart %s 2>&1',
+                    escapeshellarg($ffmpegBin),
+                    escapeshellarg($filePath),
+                    escapeshellarg($tmpOut)
+                );
+
+            $out = [];
+            $ret = 1;
+            @exec($cmd, $out, $ret);
+
+            if ($ret === 0 && file_exists($tmpOut) && filesize($tmpOut) > 1024) {
+                @rename($tmpOut, $filePath);
+            } elseif (file_exists($tmpOut)) {
+                @unlink($tmpOut);
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::info('Skipped ffmpeg video optimization: ' . $e->getMessage());
+        }
     }
 }
