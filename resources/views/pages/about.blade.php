@@ -29,9 +29,16 @@
         </p>
 
         <!-- 4 Impact Counters -->
+        @php
+            $aboutStat1 = \App\Models\SiteSetting::get('about_stat_1_number', '2,400+');
+            $aboutStat3 = \App\Models\SiteSetting::get('about_stat_3_number', '1,850+');
+            if (in_array(trim((string) $aboutStat3), ['2400+', '2,400+'], true)) {
+                $aboutStat3 = '1,850+';
+            }
+        @endphp
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 max-w-4xl mx-auto pt-4">
             <div class="p-6 bg-slate-50/80 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
-                <p class="font-heading font-extrabold text-3xl sm:text-4xl text-slate-950 font-mono" data-cms-text="about_stat_1_number">{{ \App\Models\SiteSetting::get('about_stat_1_number', '2400+') }}</p>
+                <p class="font-heading font-extrabold text-3xl sm:text-4xl text-slate-950 font-mono" data-cms-text="about_stat_1_number">{{ $aboutStat1 }}</p>
                 <p class="text-xs text-slate-500 font-bold mt-1" data-cms-text="about_stat_1_label">{{ \App\Models\SiteSetting::get('about_stat_1_label', 'Students Trained') }}</p>
             </div>
             <div class="p-6 bg-slate-50/80 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
@@ -39,7 +46,7 @@
                 <p class="text-xs text-slate-500 font-bold mt-1" data-cms-text="about_stat_2_label">{{ \App\Models\SiteSetting::get('about_stat_2_label', 'Placement Success') }}</p>
             </div>
             <div class="p-6 bg-slate-50/80 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
-                <p class="font-heading font-extrabold text-3xl sm:text-4xl text-amber-500 font-mono" data-cms-text="about_stat_3_number">{{ \App\Models\SiteSetting::get('about_stat_3_number', '2400+') }}</p>
+                <p class="font-heading font-extrabold text-3xl sm:text-4xl text-amber-500 font-mono" data-cms-text="about_stat_3_number">{{ $aboutStat3 }}</p>
                 <p class="text-xs text-slate-500 font-bold mt-1" data-cms-text="about_stat_3_label">{{ \App\Models\SiteSetting::get('about_stat_3_label', 'Successful Graduates') }}</p>
             </div>
             <div class="p-6 bg-slate-50/80 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all">

@@ -13,23 +13,53 @@ class Seminar extends Model
         'title',
         'category',
         'speaker_name',
+        'speaker_title',
         'platform',
+        'venue',
         'meet_link',
         'start_at',
         'end_at',
         'topic_outline',
         'thumbnail',
+        'banner_badge',
         'recording_url',
         'is_live',
+        'is_active',
+        'is_featured',
+        'sort_order',
         'registered_count',
+        'max_seats',
     ];
 
     protected $casts = [
         'start_at' => 'datetime',
         'end_at' => 'datetime',
         'is_live' => 'boolean',
+        'is_active' => 'boolean',
+        'is_featured' => 'boolean',
+        'sort_order' => 'integer',
         'registered_count' => 'integer',
+        'max_seats' => 'integer',
     ];
+
+    /**
+     * Scope: only active/published seminars.
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    /**
+     * Scope: ordered by live state, featured priority, custom sort order, then upcoming start time.
+     */
+    public function scopeOrdered($query)
+    {
+        return $query->orderByDesc('is_live')
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->orderBy('start_at', 'asc');
+    }
 
     /**
      * Compute current operational status: live, upcoming, starting_soon, past
@@ -63,6 +93,8 @@ class Seminar extends Model
         return $this->speaker_name ?: 'জাকির হোসাইন ও মেন্টর প্যানেল';
     }
 
+    protected $appends = ['thumbnail_url'];
+
     /**
      * Get the resolved public thumbnail URL with smart fallback
      */
@@ -76,27 +108,30 @@ class Seminar extends Model
                 return $path;
             }
 
-            // 2. Direct public uploads or images
-            if (str_starts_with($path, 'uploads/') || str_starts_with($path, 'images/')) {
-                return asset($path);
+            // 2. Direct public uploads or images (verified on disk so dead paths fall back cleanly)
+            $cleanRel = ltrim(explode('?', $path)[0], '/');
+            if ((str_starts_with($cleanRel, 'uploads/') || str_starts_with($cleanRel, 'images/')) && file_exists(public_path($cleanRel))) {
+                return asset($cleanRel);
             }
 
             // 3. Storage link
-            if (str_starts_with($path, 'storage/') || str_starts_with($path, '/storage/')) {
-                return asset(ltrim($path, '/'));
+            if (str_starts_with($cleanRel, 'storage/') && file_exists(public_path($cleanRel))) {
+                return asset($cleanRel);
             }
 
-            // 4. Check CloudStorageService or CDN
-            if (class_exists(\App\Services\CloudStorageService::class)) {
+            // 4. Check CloudStorageService or CDN if not purely a missing public upload
+            if (!str_starts_with($cleanRel, 'uploads/') && !str_starts_with($cleanRel, 'images/') && class_exists(\App\Services\CloudStorageService::class)) {
                 return \App\Services\CloudStorageService::getUrl($path);
             }
-
-            return asset(ltrim($path, '/'));
         }
 
         // Smart Category & Keyword Based Fallback
         $titleLower = mb_strtolower($this->title . ' ' . $this->category);
-        
+
+        if (str_contains($titleLower, 'web') || str_contains($titleLower, 'ওয়েব') || str_contains($titleLower, 'software') || str_contains($titleLower, 'সফটওয়্যার') || str_contains($titleLower, 'ai')) {
+            return asset('images/training/training-web-design-development.jpg');
+        }
+
         if (str_contains($titleLower, 'logo') || str_contains($titleLower, 'লোগো')) {
             return asset('images/seminar-logo-design.jpg');
         }
@@ -106,7 +141,7 @@ class Seminar extends Model
         }
 
         if (str_contains($titleLower, 'video') || str_contains($titleLower, 'ভিডিও') || str_contains($titleLower, 'motion') || str_contains($titleLower, 'মোশন') || str_contains($titleLower, 'animation') || str_contains($titleLower, '3d')) {
-            return asset('images/course-graphic-design-3d.jpg');
+            return asset('images/training/training-video-editing.jpg');
         }
 
         if (str_contains($titleLower, 'market') || str_contains($titleLower, 'মার্কেটিং') || str_contains($titleLower, 'seo') || str_contains($titleLower, 'digital') || str_contains($titleLower, 'ডিজিটাল')) {

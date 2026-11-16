@@ -101,15 +101,22 @@
 
     <!-- Video Modal Player -->
     <div x-show="videoModal" x-transition class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" style="display: none;">
-        <div class="relative bg-slate-900 rounded-3xl overflow-hidden max-w-3xl w-full border border-slate-700 shadow-2xl" @click.away="videoModal = false">
+        <div class="relative bg-slate-900 rounded-3xl overflow-hidden max-w-3xl w-full border border-slate-700 shadow-2xl" @click.away="videoModal = false; videoSrc = ''">
             <div class="p-4 bg-slate-800 flex items-center justify-between border-b border-slate-700">
-                <span class="text-sm font-bold text-white">Morning-IT — Student Success Feedback</span>
-                <button @click="videoModal = false" class="text-slate-400 hover:text-white p-1 rounded-lg transition-colors">
+                <span class="text-sm font-bold text-white">Morning-IT — Student & Course Video Preview</span>
+                <button @click="videoModal = false; videoSrc = ''" class="text-slate-400 hover:text-white p-1 rounded-lg transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
             <div class="aspect-video bg-black flex items-center justify-center">
-                <iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=0" title="Video Player" frameborder="0" allowfullscreen></iframe>
+                <template x-if="videoModal && videoSrc && (videoSrc.includes('youtube.com') || videoSrc.includes('youtube-nocookie.com') || videoSrc.includes('vimeo.com'))">
+                    <iframe class="w-full h-full" :src="videoSrc" title="Video Player" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                </template>
+                <template x-if="videoModal && (!videoSrc || (!videoSrc.includes('youtube.com') && !videoSrc.includes('youtube-nocookie.com') && !videoSrc.includes('vimeo.com')))">
+                    <video class="w-full h-full object-contain bg-black" controls autoplay muted playsinline poster="{{ asset('images/course-motion-graphics-sample.jpg') }}" :src="videoSrc || '{{ asset('videos/sample-course-motion.mp4') }}'">
+                        Your browser does not support video playback.
+                    </video>
+                </template>
             </div>
         </div>
     </div>

@@ -100,6 +100,23 @@ class Course extends Model
         return $this->hasMany(LiveClass::class, 'course_id');
     }
 
+    public function enrollments()
+    {
+        return $this->hasMany(Enrollment::class, 'course_id');
+    }
+
+    /**
+     * Get the authoritative enrolled/trained student count shown on public cards.
+     */
+    public function getDisplayStudentsCountAttribute(): int
+    {
+        $approvedCount = $this->relationLoaded('enrollments')
+            ? $this->enrollments->where('status', 'approved')->count()
+            : $this->enrollments()->where('status', 'approved')->count();
+
+        return max((int) $this->total_students, $approvedCount);
+    }
+
     /**
      * Decode curriculum if JSON or return structured array.
      */

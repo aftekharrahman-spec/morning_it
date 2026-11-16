@@ -96,6 +96,21 @@ class AdminCourseApprovalController extends Controller
     }
 
     /**
+     * Update enrolled/displayed student count for a course
+     */
+    public function updateStudents(Request $request, int $id)
+    {
+        $request->validate([
+            'total_students' => 'required|integer|min:0|max:500000',
+        ]);
+
+        $course = Course::findOrFail($id);
+        $course->update(['total_students' => (int) $request->total_students]);
+
+        return back()->with('success', "কোর্স '{$course->title}'-এর শিক্ষার্থী সংখ্যা আপডেট করা হয়েছে (" . number_format($course->total_students) . ")।");
+    }
+
+    /**
      * Delete course
      */
     public function destroy(int $id)

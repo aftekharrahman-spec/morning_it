@@ -135,8 +135,19 @@
                     <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 bg-slate-50 p-2.5 rounded-xl">
                         <span>📚 {{ $course->total_lessons }} টি পাঠ</span>
                         <span>⏳ {{ $course->duration_weeks }} সপ্তাহ</span>
-                        <span>👥 {{ $course->total_students }} শিক্ষার্থী</span>
+                        <span>👥 {{ $course->display_students_count }} শিক্ষার্থী</span>
                     </div>
+
+                    <!-- Quick Update Displayed Student Count -->
+                    <form action="{{ route('admin.courses.update-students', $course->id) }}" method="POST" class="flex items-center gap-2 pt-1">
+                        @csrf
+                        <label class="text-[10px] font-bold text-slate-500 shrink-0">শিক্ষার্থী সংখ্যা:</label>
+                        <input type="number" name="total_students" min="0" value="{{ $course->total_students }}"
+                               class="w-24 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono font-bold text-slate-900 focus:border-pink-500 outline-none">
+                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-pink-600 text-white text-[10px] font-bold transition-colors shrink-0">
+                            আপডেট
+                        </button>
+                    </form>
 
                     @if($course->admin_notes && $course->status === 'rejected')
                     <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] space-y-0.5">

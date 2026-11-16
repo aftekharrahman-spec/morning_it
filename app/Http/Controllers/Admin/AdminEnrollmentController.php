@@ -33,6 +33,7 @@ class AdminEnrollmentController extends Controller
     public function approve(int $id)
     {
         $enrollment = Enrollment::findOrFail($id);
+        $wasApproved = $enrollment->status === 'approved';
         $enrollment->status = 'approved';
 
         // Connect user account and activate if user exists
@@ -48,6 +49,10 @@ class AdminEnrollmentController extends Controller
         }
 
         $enrollment->save();
+
+        if (!$wasApproved && $enrollment->course_id) {
+            \App\Models\Course::where('id', $enrollment->course_id)->increment('total_students');
+        }
 
         // Automatically generate official invoice and dispatch email & whatsapp
         $invoice = \App\Services\InvoiceService::createFromEnrollment($enrollment, 'paid');

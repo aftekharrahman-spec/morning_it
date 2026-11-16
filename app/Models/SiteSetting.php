@@ -51,4 +51,38 @@ class SiteSetting extends Model
             ['value' => $value, 'group' => $group]
         );
     }
+
+    /**
+     * Resolve a playable video URL with local-file existence guard so broken / missing uploads
+     * fall back cleanly to the bundled sample MP4 asset instead of showing "Unable to play media".
+     */
+    public static function resolvePlayableVideoUrl(
+        string $key = 'scholarship_media_video',
+        string $fallback = '/videos/sample-course-motion.mp4'
+    ): string {
+        $raw = trim((string) self::get($key, $fallback));
+        if ($raw === '') {
+            return asset(ltrim($fallback, '/'));
+        }
+
+        if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
+            $parsedPath = parse_url($raw, PHP_URL_PATH);
+            $host = parse_url($raw, PHP_URL_HOST);
+            $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
+            if ($parsedPath && $host && $appHost && strcasecmp($host, $appHost) === 0) {
+                $localCandidate = ltrim($parsedPath, '/');
+                if (!file_exists(public_path($localCandidate))) {
+                    return asset(ltrim($fallback, '/'));
+                }
+            }
+            return $raw;
+        }
+
+        $cleanRelative = ltrim(explode('?', $raw)[0], '/');
+        if (file_exists(public_path($cleanRelative))) {
+            return asset($cleanRelative);
+        }
+
+        return asset(ltrim($fallback, '/'));
+    }
 }

@@ -98,11 +98,16 @@ class UddoktapayController extends Controller
                 }
 
                 if ($enrollment) {
+                    $wasApproved = $enrollment->status === 'approved';
                     $enrollment->update([
                         'status' => 'approved',
                         'transaction_id' => $data['transaction_id'] ?? $invoiceId,
                         'notes' => 'Paid via UddoktaPay (' . ($data['payment_method'] ?? 'Online') . '). Invoice: ' . $invoiceId,
                     ]);
+
+                    if (!$wasApproved && $enrollment->course_id) {
+                        \App\Models\Course::where('id', $enrollment->course_id)->increment('total_students');
+                    }
 
                     // Automatically approve student account and link user if exists
                     $studentUser = null;
@@ -192,11 +197,16 @@ class UddoktapayController extends Controller
                 if ($enrollmentId) {
                     $enrollment = Enrollment::find($enrollmentId);
                     if ($enrollment) {
+                        $wasApproved = $enrollment->status === 'approved';
                         $enrollment->update([
                             'status' => 'approved',
                             'transaction_id' => $data['transaction_id'] ?? $payload['invoice_id'],
                             'notes' => 'Webhook Approved via UddoktaPay. Method: ' . ($data['payment_method'] ?? 'Online'),
                         ]);
+
+                        if (!$wasApproved && $enrollment->course_id) {
+                            \App\Models\Course::where('id', $enrollment->course_id)->increment('total_students');
+                        }
 
                         // Automatically approve student account and link user if exists
                         if (!empty($enrollment->user_id)) {

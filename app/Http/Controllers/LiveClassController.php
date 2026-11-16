@@ -13,50 +13,84 @@ class LiveClassController extends Controller
         $tab = $request->get('tab', 'all'); // all, today, upcoming, past
         $category = $request->get('category', 'all');
 
-        $query = Seminar::orderBy('start_at', 'asc');
+        $query = Seminar::active()
+            ->orderByDesc('is_live')
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->orderByRaw('CASE WHEN start_at >= ? THEN 0 ELSE 1 END ASC', [now()])
+            ->orderBy('start_at', 'asc');
 
-        if ($category !== 'all') {
+        if ($category !== 'all' && $category !== 'All Categories') {
             $query->where('category', 'like', '%' . $category . '%');
         }
 
         if ($tab === 'today') {
             $query->whereDate('start_at', today());
         } elseif ($tab === 'upcoming') {
-            $query->where('start_at', '>', now());
+            $query->where(function ($q) {
+                $q->where('is_live', true)
+                  ->orWhere('start_at', '>=', now());
+            });
         } elseif ($tab === 'past') {
-            $query->where('end_at', '<', now());
+            $query->where('is_live', false)
+                  ->where(function ($q) {
+                      $q->where('end_at', '<', now())
+                        ->orWhere(function ($sq) {
+                            $sq->whereNull('end_at')->where('start_at', '<', now());
+                        });
+                  });
         }
 
         $classes = $query->get();
 
-        // Fallback to LiveClass if no seminars created yet
+        // Fallback to LiveClass only if no seminars created yet
         if ($classes->isEmpty() && Seminar::count() === 0) {
             $classes = LiveClass::orderBy('start_at', 'asc')->get();
         }
 
-        $activeLiveNow = Seminar::where('is_live', true)
-            ->orWhere(function ($q) {
-                $q->where('start_at', '<=', now())
-                  ->where('end_at', '>=', now());
+        $activeLiveNow = Seminar::active()
+            ->where(function ($q) {
+                $q->where('is_live', true)
+                  ->orWhere(function ($sq) {
+                      $sq->where('start_at', '<=', now())
+                         ->where('end_at', '>=', now());
+                  });
             })
+            ->orderByDesc('is_live')
+            ->orderByDesc('is_featured')
             ->first();
 
         if (!$activeLiveNow && Seminar::count() === 0) {
             $activeLiveNow = LiveClass::where('is_live', true)->first();
         }
 
-        $categories = [
-            'All Categories',
-            'ফ্রিল্যান্সিং ক্যারিয়ার',
-            'লোগো ডিজাইন ও ব্র্যান্ডিং',
+        $dynamicCategories = Seminar::active()
+            ->whereNotNull('category')
+            ->pluck('category')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $presetCategories = [
+            'ওয়েব ডেভেলপমেন্ট ও AI',
             'গ্রাফিক্স ও UI/UX ডিজাইন',
             'ডিজিটাল মার্কেটিং ও SEO',
+            'ফ্রিল্যান্সিং ক্যারিয়ার',
+            'লোগো ডিজাইন ও ব্র্যান্ডিং',
             'ভিডিও এডিটিং ও মোশন',
-            'ভয়েস ওভার ও অডিও',
-            'বেসিক ও স্পোকেন ইংলিশ'
         ];
 
-        return view('pages.live_classes.index', compact('classes', 'activeLiveNow', 'tab', 'category', 'categories'));
+        $categories = array_values(array_unique(array_merge(['All Categories'], $dynamicCategories, $presetCategories)));
+
+        $tabCounts = [
+            'all' => Seminar::active()->count(),
+            'today' => Seminar::active()->whereDate('start_at', today())->count(),
+            'upcoming' => Seminar::active()->where(fn($q) => $q->where('is_live', true)->orWhere('start_at', '>=', now()))->count(),
+            'past' => Seminar::active()->where('is_live', false)->where(fn($q) => $q->where('end_at', '<', now())->orWhere(fn($sq) => $sq->whereNull('end_at')->where('start_at', '<', now())))->count(),
+        ];
+
+        return view('pages.live_classes.index', compact('classes', 'activeLiveNow', 'tab', 'category', 'categories', 'tabCounts'));
     }
 
     public function join(int $id)

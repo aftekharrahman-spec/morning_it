@@ -124,11 +124,38 @@ class AdminContentController extends Controller
 
             $file->move($destinationPath, $filename);
             $url = '/uploads/cms/' . $filename;
+            $fullUrl = asset('uploads/cms/' . $filename);
+
+            // Persist uploaded CMS media (especially videos/banners) to Cloudinary CDN in production
+            if (!app()->environment('testing')
+                && class_exists(\App\Services\CloudStorageService::class)
+                && \App\Services\CloudStorageService::isCloudinaryConfigured()
+                && file_exists(public_path('uploads/cms/' . $filename))
+            ) {
+                try {
+                    $client = \App\Services\CloudStorageService::getClient();
+                    if ($client) {
+                        $resourceType = in_array($extension, ['mp4', 'webm'], true) ? 'video' : ($extension === 'pdf' ? 'raw' : 'image');
+                        $cloudRes = $client->uploadApi()->upload(public_path('uploads/cms/' . $filename), [
+                            'folder' => 'morning_it/cms',
+                            'public_id' => pathinfo($filename, PATHINFO_FILENAME),
+                            'resource_type' => $resourceType,
+                            'overwrite' => true,
+                        ]);
+                        if (!empty($cloudRes['secure_url'])) {
+                            $url = $cloudRes['secure_url'];
+                            $fullUrl = $cloudRes['secure_url'];
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('CMS Cloudinary upload fallback to local: ' . $e->getMessage());
+                }
+            }
 
             return response()->json([
                 'success' => true,
                 'url' => $url,
-                'full_url' => asset('uploads/cms/' . $filename),
+                'full_url' => $fullUrl,
                 'filename' => $filename,
                 'message' => 'Media uploaded successfully!',
             ]);

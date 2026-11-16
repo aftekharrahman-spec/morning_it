@@ -9,21 +9,55 @@ class BlogController extends Controller
 {
     public function index(Request $request)
     {
+        $search = trim((string) $request->input('search', ''));
+        $selectedCategory = trim((string) $request->input('category', 'all'));
+
         $query = BlogPost::where('is_published', true)->orderBy('created_at', 'desc')->orderBy('id', 'desc');
 
-        if ($request->filled('category') && $request->category !== 'all') {
-            $query->where('category', $request->category);
+        if ($selectedCategory !== '' && $selectedCategory !== 'all') {
+            $query->where('category', $selectedCategory);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('excerpt', 'like', "%{$search}%")
+                  ->orWhere('category', 'like', "%{$search}%")
+                  ->orWhere('content', 'like', "%{$search}%");
+            });
         }
 
         $articles = $query->get();
 
-        $categories = BlogPost::where('is_published', true)
-            ->whereNotNull('category')
-            ->distinct()
-            ->pluck('category')
-            ->filter();
+        $allPublished = BlogPost::where('is_published', true)
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->get();
 
-        return view('pages.blog.index', compact('articles', 'categories'));
+        $featuredArticle = ($search === '' && ($selectedCategory === '' || $selectedCategory === 'all'))
+            ? $allPublished->first()
+            : null;
+
+        $categories = $allPublished
+            ->pluck('category')
+            ->filter()
+            ->unique()
+            ->values();
+
+        $categoryCounts = $allPublished
+            ->filter(fn ($p) => !empty($p->category))
+            ->groupBy('category')
+            ->map->count();
+
+        return view('pages.blog.index', compact(
+            'articles',
+            'categories',
+            'categoryCounts',
+            'featuredArticle',
+            'search',
+            'selectedCategory',
+            'allPublished'
+        ));
     }
 
     public function show(string $slug)

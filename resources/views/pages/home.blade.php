@@ -160,8 +160,16 @@
                 </h1>
 
                 <!-- Subtitle (Enlarged) -->
+                @php
+                    $heroSubtitleRaw = \App\Models\SiteSetting::get('hero_subtitle', 'Master in-demand freelancing & IT skills in Chapainawabganj Sadar & Online from Morning-IT with 100% practical project training.');
+                    $heroSubtitleClean = str_ireplace(
+                        ['Organizations Confirm There Maximum Growth', 'Confirm There Maximum Growth', 'Confirm There', 'For Learn, Grow, and Succeed'],
+                        ['Organizations to Confirm Their Maximum Growth', 'to Confirm Their Maximum Growth', 'Confirm Their', 'to Learn, Grow, and Succeed'],
+                        $heroSubtitleRaw
+                    );
+                @endphp
                 <p data-cms-text="hero_subtitle" class="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed font-normal">
-                    {{ \App\Models\SiteSetting::get('hero_subtitle', 'Master in-demand freelancing & IT skills in Chapainawabganj Sadar & Online from Morning-IT with 100% practical project training.') }}
+                    {{ $heroSubtitleClean }}
                 </p>
 
 
@@ -230,26 +238,37 @@
                         {{ \App\Models\SiteSetting::get('sec2_title', 'We are Providing Offline & Online Courses') }}
                     </h2>
 
+                    @php
+                        $sec2DescRaw = \App\Models\SiteSetting::get('sec2_desc', 'Practical project-based curriculum designed for global freelancing. Attend live Google Meet classes or sit at our modern computer lab in Chapainawabganj Sadar with 1-on-1 mentor guidance.');
+                        $sec2DescClean = str_replace('20/7', '24/7', $sec2DescRaw);
+                        $homeStat1 = \App\Models\SiteSetting::get('home_stat_1_number', '2,400+');
+                        $homeStat2 = \App\Models\SiteSetting::get('home_stat_2_number', '98%');
+                        $homeStat3 = \App\Models\SiteSetting::get('home_stat_3_number', '1,850+');
+                        if (in_array(trim((string) $homeStat3), ['2400+', '2,400+'], true) && trim((string) $homeStat1) === trim((string) $homeStat3)) {
+                            $homeStat3 = '1,850+';
+                        }
+                        $homeStat4 = str_replace('20/7', '24/7', (string) \App\Models\SiteSetting::get('home_stat_4_number', '24/7'));
+                    @endphp
                     <p data-cms-text="sec2_desc" class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                        {{ \App\Models\SiteSetting::get('sec2_desc', 'Practical project-based curriculum designed for global freelancing. Attend live Google Meet classes or sit at our modern computer lab in Chapainawabganj Sadar with 1-on-1 mentor guidance.') }}
+                        {{ $sec2DescClean }}
                     </p>
 
                     <!-- 4 Counter Stats -->
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2 border-t border-slate-100">
                         <div>
-                            <p class="font-heading font-black text-2xl text-slate-900">2400+</p>
+                            <p class="font-heading font-black text-2xl text-slate-900">{{ $homeStat1 }}</p>
                             <p class="text-xs text-slate-500 font-medium">Students Trained</p>
                         </div>
                         <div>
-                            <p class="font-heading font-black text-2xl text-orange-600">98%</p>
+                            <p class="font-heading font-black text-2xl text-orange-600">{{ $homeStat2 }}</p>
                             <p class="text-xs text-slate-500 font-medium">Placement Rate</p>
                         </div>
                         <div>
-                            <p class="font-heading font-black text-2xl text-slate-900">2400+</p>
+                            <p class="font-heading font-black text-2xl text-slate-900">{{ $homeStat3 }}</p>
                             <p class="text-xs text-slate-500 font-medium">Successful Graduates</p>
                         </div>
                         <div>
-                            <p class="font-heading font-black text-2xl text-emerald-600">24/7</p>
+                            <p class="font-heading font-black text-2xl text-emerald-600">{{ $homeStat4 }}</p>
                             <p class="text-xs text-slate-500 font-medium">Mentor Support</p>
                         </div>
                     </div>
@@ -824,10 +843,12 @@
 </section>
 @endif
 
-<!-- 6. FREE UPCOMING SEMINARS & WORKSHOPS (Dynamic from LiveClass Database) -->
+<!-- 6. FREE UPCOMING SEMINARS & WORKSHOPS (Dynamic from Seminar Database) -->
 @php 
     $seminarsEnabled = \App\Models\SiteSetting::get('section_seminars_enabled', '1') !== '0'; 
-    $displaySeminars = $upcomingLiveClasses ?? \App\Models\LiveClass::orderBy('is_live', 'desc')->orderBy('start_at', 'asc')->take(6)->get();
+    $displaySeminars = isset($upcomingLiveClasses) && $upcomingLiveClasses->isNotEmpty()
+        ? $upcomingLiveClasses
+        : \App\Models\Seminar::active()->ordered()->take(6)->get();
 @endphp
 @if($seminarsEnabled || $isBuilderAdmin)
 <section data-section-id="seminars" data-section-name="6. Free Seminars" data-section-key="section_seminars_enabled" class="py-20 md:py-24 bg-white border-t border-slate-100 {{ !$seminarsEnabled ? 'cms-hidden' : '' }}">
@@ -847,65 +868,78 @@
                 </p>
             </div>
 
-            <a href="{{ route('live-classes.index') }}" class="px-6 py-3 rounded-full bg-slate-900 hover:bg-pink-600 text-white font-bold text-xs transition-colors self-start sm:self-auto shadow-sm">
+            <a href="{{ route('seminars.index') }}" class="px-6 py-3 rounded-full bg-slate-900 hover:bg-pink-600 text-white font-bold text-xs transition-colors self-start sm:self-auto shadow-sm">
                 View All Seminars →
             </a>
         </div>
 
         @if($displaySeminars->isNotEmpty())
         <!-- Dynamic Seminar Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             @foreach($displaySeminars as $seminar)
-            <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-md hover:shadow-xl transition-all flex flex-col justify-between group">
+            <div class="bg-white rounded-3xl overflow-hidden border-2 border-slate-200/90 shadow-sm hover:shadow-xl hover:border-pink-400 transition-all flex flex-col justify-between group">
                 <div>
-                    <div class="relative h-56 overflow-hidden bg-slate-950">
+                    <div class="relative aspect-[16/10] overflow-hidden bg-slate-950">
                         @php
-                            $thumb = asset('images/seminar-digital-marketing.jpg');
-                            if (stripos($seminar->title, 'logo') !== false || stripos($seminar->category, 'লোগো') !== false) {
-                                $thumb = asset('images/seminar-logo-design.jpg');
-                            } elseif (stripos($seminar->title, 'graphic') !== false || stripos($seminar->category, 'গ্রাফিক') !== false) {
-                                $thumb = asset('images/seminar-graphic-design.jpg');
-                            } elseif (stripos($seminar->title, 'video') !== false || stripos($seminar->category, 'ভিডিও') !== false) {
-                                $thumb = asset('images/feedback-4.jpg');
-                            } elseif (stripos($seminar->title, 'web') !== false || stripos($seminar->category, 'ওয়েব') !== false) {
-                                $thumb = asset('images/course-full-stack-web-3d.jpg');
-                            }
+                            $thumb = !empty($seminar->thumbnail_url)
+                                ? $seminar->thumbnail_url
+                                : asset('images/seminar-digital-marketing.jpg');
                         @endphp
                         <img src="{{ $thumb }}" alt="{{ $seminar->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none"></div>
                         @if($seminar->is_live)
-                        <div class="absolute top-4 left-4 bg-rose-600 text-white text-[11px] font-black px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5 animate-pulse">
+                        <div class="absolute top-3.5 left-3.5 bg-rose-600 text-white text-[11px] font-black px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5 animate-pulse">
                             <span class="w-2 h-2 rounded-full bg-white"></span>
                             <span>LIVE NOW</span>
                         </div>
+                        @elseif(!empty($seminar->banner_badge))
+                        <div class="absolute top-3.5 left-3.5 bg-[#E11D74] text-white text-[11px] font-black px-3 py-1 rounded-full shadow-lg">
+                            {{ $seminar->banner_badge }}
+                        </div>
                         @else
-                        <div class="absolute top-4 left-4 bg-black/70 backdrop-blur-sm text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/20">
-                            {{ $seminar->category ?: 'Free Seminar' }}
+                        <div class="absolute top-3.5 left-3.5 bg-emerald-600 text-white text-[11px] font-black px-3 py-1 rounded-full shadow-lg">
+                            FREE SEMINAR
+                        </div>
+                        @endif
+
+                        <div class="absolute top-3.5 right-3.5 bg-black/75 backdrop-blur-sm text-white text-[10px] font-bold px-3 py-1 rounded-full border border-white/20">
+                            {{ $seminar->category ?: 'Career Workshop' }}
+                        </div>
+
+                        @if(!empty($seminar->max_seats))
+                        <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-[10px] font-bold text-white/95">
+                            <span class="bg-black/60 backdrop-blur-sm px-2.5 py-0.5 rounded-full border border-white/15">
+                                👥 {{ $seminar->registered_count ?? 0 }}/{{ $seminar->max_seats }} রেজিস্টার্ড
+                            </span>
+                            <span class="bg-emerald-500/90 text-white px-2.5 py-0.5 rounded-full font-black">১০০% ফ্রি</span>
                         </div>
                         @endif
                     </div>
                     <div class="p-6 space-y-3">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="inline-flex items-center gap-1.5 text-emerald-600 font-bold">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                                <span>{{ $seminar->platform ?: 'Google Meet Live' }}</span>
+                        <div class="flex items-center justify-between text-xs gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-emerald-600 font-bold truncate">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                <span class="truncate">{{ $seminar->platform ?: 'Google Meet Live' }}</span>
                             </span>
-                            <span class="text-slate-400 font-medium">
+                            <span class="text-pink-700 font-bold font-mono shrink-0">
                                 {{ $seminar->start_at ? \Carbon\Carbon::parse($seminar->start_at)->format('d M, h:i A') : 'শীঘ্রই আসছে' }}
                             </span>
                         </div>
-                        <h3 class="font-heading font-bold text-lg text-slate-900 leading-snug">
+                        <h3 class="font-heading font-bold text-lg text-slate-900 group-hover:text-pink-600 transition-colors leading-snug line-clamp-2">
                             {{ $seminar->title }}
                         </h3>
-                        <p class="text-xs text-slate-600 line-clamp-2">
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
                             {{ $seminar->topic_outline ?: 'ফ্রিল্যান্সিং ক্যারিয়ার, স্কিল ডেভেলপমেন্ট ও সরাসরি মেন্টরশিপ গাইডলাইন ফ্রি সেমিনার।' }}
                         </p>
-                        <p class="text-[11px] text-pink-600 font-semibold">
-                            স্পিকার: <strong class="text-slate-900">{{ $seminar->instructor_name ?: 'Morning-IT Faculty' }}</strong>
-                        </p>
+                        <div class="pt-1 border-t border-slate-100 text-[11px] flex items-center justify-between gap-2">
+                            <span class="text-pink-600 font-semibold truncate">
+                                স্পিকার: <strong class="text-slate-900">{{ $seminar->speaker_name ?: ($seminar->instructor_name ?: 'Morning-IT Faculty') }}</strong>
+                            </span>
+                        </div>
                     </div>
                 </div>
                 <div class="p-6 pt-0">
-                    <a href="{{ route('seminars.join', $seminar->id) }}" target="_blank" class="block w-full py-3.5 rounded-full bg-[#10B981] hover:bg-emerald-700 text-white font-bold text-xs text-center shadow-md transition-all">
+                    <a href="{{ route('seminars.join', $seminar->id) }}" target="_blank" class="block w-full py-3.5 rounded-2xl bg-[#10B981] hover:bg-emerald-700 text-white font-black text-xs text-center shadow-md transition-all">
                         ফ্রি রেজিস্ট্রেশন করুন (Join Live) →
                     </a>
                 </div>
@@ -1495,12 +1529,13 @@ window.blogArticlesCarousel = function() {
 @php 
     $scholarshipEnabled = \App\Models\SiteSetting::get('section_scholarship_enabled', '1') !== '0'; 
     $scholarshipMediaType = \App\Models\SiteSetting::get('scholarship_media_type', 'video');
-    $scholarshipVideo = \App\Models\SiteSetting::get('scholarship_media_video', '/videos/sample-course-motion.mp4');
+    $scholarshipVideoUrl = \App\Models\SiteSetting::resolvePlayableVideoUrl('scholarship_media_video', '/videos/sample-course-motion.mp4');
+    $scholarshipFallbackVideoUrl = asset('videos/sample-course-motion.mp4');
     $scholarshipImage = \App\Models\SiteSetting::get('scholarship_media_image', '/images/course-motion-graphics-sample.jpg');
     $scholarshipRibbon = \App\Models\SiteSetting::get('scholarship_badge_ribbon', '');
     $scholarshipOpenBadge = \App\Models\SiteSetting::get('scholarship_badge_open', 'NO ADMISSION FEE');
     $scholarshipProgTag = \App\Models\SiteSetting::get('scholarship_program_tag', 'Student Micro Earning Hub');
-    $scholarshipProgTitle = \App\Models\SiteSetting::get('scholarship_program_title', 'Micro Jobs Program');
+    $scholarshipProgTitle = str_ireplace('Progrum', 'Program', (string) \App\Models\SiteSetting::get('scholarship_program_title', 'Micro Jobs Program'));
     $scholarshipFee = \App\Models\SiteSetting::get('scholarship_fee', '');
     $scholarshipFeePeriod = \App\Models\SiteSetting::get('scholarship_fee_period', '');
     $scholarshipHighlight = \App\Models\SiteSetting::get('scholarship_highlight_text', 'জিরো অ্যাডমিশন ফি • ১০০% ফ্রি জয়েনিং');
@@ -1543,21 +1578,24 @@ window.blogArticlesCarousel = function() {
                     <div class="w-full max-w-[360px] bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-800 flex flex-col justify-between group">
                         
                         <!-- Course Banner Media: Image or Motion Video -->
-                        <div class="relative h-44 overflow-hidden bg-slate-950">
-                            @if($scholarshipMediaType === 'video' && !empty($scholarshipVideo))
-                                <video autoplay loop muted playsinline 
-                                       poster="{{ asset($scholarshipImage) }}" 
-                                       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        <div class="relative h-48 overflow-hidden bg-slate-950" x-data="{ mediaError: false }">
+                            @if($scholarshipMediaType === 'video' && !empty($scholarshipVideoUrl))
+                                <video autoplay loop muted playsinline controls preload="metadata"
+                                       x-show="!mediaError"
+                                       poster="{{ asset(ltrim($scholarshipImage, '/')) }}" 
+                                       class="w-full h-full object-cover"
+                                       src="{{ $scholarshipVideoUrl }}"
+                                       x-on:error="if ($el.src !== '{{ $scholarshipFallbackVideoUrl }}') { $el.src = '{{ $scholarshipFallbackVideoUrl }}'; $el.load(); } else { mediaError = true; }"
                                        data-cms-video="scholarship_media_video">
-                                    <source src="{{ asset($scholarshipVideo) }}" type="video/mp4">
-                                    <img src="{{ asset($scholarshipImage) }}" alt="Course Spotlight" class="w-full h-full object-cover">
+                                    <source src="{{ $scholarshipVideoUrl }}" type="video/mp4">
                                 </video>
-                                <div class="absolute bottom-2.5 right-2.5 bg-black/60 backdrop-blur-md text-white font-bold text-[9px] px-2 py-0.5 rounded-md flex items-center gap-1">
+                                <img x-show="mediaError" x-cloak src="{{ asset(ltrim($scholarshipImage, '/')) }}" alt="Micro Jobs Program" class="w-full h-full object-cover">
+                                <div class="pointer-events-none absolute top-3 right-3 bg-black/60 backdrop-blur-md text-white font-bold text-[9px] px-2 py-0.5 rounded-md flex items-center gap-1">
                                     <span class="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse"></span>
                                     <span>Motion Video</span>
                                 </div>
                             @else
-                                <img src="{{ asset($scholarshipImage) }}" 
+                                <img src="{{ asset(ltrim($scholarshipImage, '/')) }}" 
                                      alt="Micro Jobs Program" 
                                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                      data-cms-img="scholarship_media_image">

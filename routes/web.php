@@ -305,6 +305,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/courses/{id}/approve', [\App\Http\Controllers\Admin\AdminCourseApprovalController::class, 'approve'])->name('courses.approve');
     Route::post('/courses/{id}/reject', [\App\Http\Controllers\Admin\AdminCourseApprovalController::class, 'reject'])->name('courses.reject');
     Route::post('/courses/{id}/toggle-featured', [\App\Http\Controllers\Admin\AdminCourseApprovalController::class, 'toggleFeatured'])->name('courses.toggle-featured');
+    Route::post('/courses/{id}/students', [\App\Http\Controllers\Admin\AdminCourseApprovalController::class, 'updateStudents'])->name('courses.update-students');
     Route::delete('/courses/{id}', [\App\Http\Controllers\Admin\AdminCourseApprovalController::class, 'destroy'])->name('courses.destroy');
 
     // Teacher / Instructor Management & Access
@@ -384,9 +385,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Free Public Seminars & Workshops (ফ্রি সেমিনার ও ক্যারিয়ার ওয়ার্কশপ)
     Route::get('/seminars', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'index'])->name('seminars.index');
     Route::post('/seminars', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'store'])->name('seminars.store');
+    Route::post('/seminars/settings', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'updateSettings'])->name('seminars.settings');
     Route::put('/seminars/{id}', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'update'])->name('seminars.update');
     Route::post('/seminars/{id}/update-link', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'updateLink'])->name('seminars.update-link');
     Route::post('/seminars/{id}/toggle-live', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'toggleLive'])->name('seminars.toggle-live');
+    Route::post('/seminars/{id}/toggle-active', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'toggleActive'])->name('seminars.toggle-active');
+    Route::post('/seminars/{id}/toggle-featured', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'toggleFeatured'])->name('seminars.toggle-featured');
+    Route::post('/seminars/{id}/duplicate', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'duplicate'])->name('seminars.duplicate');
     Route::delete('/seminars/{id}', [\App\Http\Controllers\Admin\AdminSeminarController::class, 'destroy'])->name('seminars.destroy');
 
     // Micro-Job Catalog Management

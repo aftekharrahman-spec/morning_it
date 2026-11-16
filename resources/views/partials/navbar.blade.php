@@ -8,9 +8,13 @@
             </a>
 
             <!-- Center: Navigation Links -->
-            <nav class="hidden lg:flex items-center space-x-5 xl:space-x-7 text-sm font-semibold text-slate-700">
+            <nav class="hidden lg:flex items-center space-x-3.5 xl:space-x-5 text-[13px] xl:text-sm font-semibold text-slate-700 whitespace-nowrap">
                 <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'text-pink-600 font-bold' : 'hover:text-pink-600' }} transition-colors">
                     Home
+                </a>
+
+                <a href="{{ route('courses.index') }}" class="{{ request()->routeIs('courses.*') ? 'text-pink-600 font-bold' : 'hover:text-pink-600' }} transition-colors">
+                    Courses
                 </a>
 
                 <!-- Micro Job Panel (Requires Login -> Student Task Console) -->
@@ -31,6 +35,14 @@
                 <a href="{{ route('training') }}" class="{{ request()->routeIs('training') ? 'text-pink-600 font-bold' : 'hover:text-pink-600' }} transition-colors flex items-center gap-1.5" title="Professional IT & Freelancing Training">
                     <span>Training</span>
                     <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-xs">PRO</span>
+                </a>
+
+                <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'text-pink-600 font-bold' : 'hover:text-pink-600' }} transition-colors">
+                    About
+                </a>
+
+                <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'text-pink-600 font-bold' : 'hover:text-pink-600' }} transition-colors">
+                    Contact
                 </a>
             </nav>
 
@@ -144,6 +156,7 @@
         </form>
 
         <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('home') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Home</a>
+        <a href="{{ route('courses.index') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('courses.*') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Courses</a>
         <a href="{{ route('micro-job-panel') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('micro-job-panel') || request()->routeIs('student.*') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Micro Job Panel</a>
         <a href="{{ route('seminars.index') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('seminars.*') || request()->routeIs('live-classes.*') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Seminars</a>
         <a href="{{ route('services') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('services') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Agency Services</a>
@@ -151,6 +164,8 @@
             <span>Training</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-700">PRO</span>
         </a>
+        <a href="{{ route('about') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('about') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">About</a>
+        <a href="{{ route('contact') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('contact') ? 'text-pink-600 bg-pink-50' : 'text-slate-800 hover:bg-slate-50' }}">Contact</a>
 
         @auth
             @php

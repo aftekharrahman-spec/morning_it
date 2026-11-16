@@ -219,7 +219,7 @@
             <div class="flex items-center space-x-5 text-xs">
                 <a href="{{ route('about') }}" class="hover:text-slate-300 transition-colors">About Us</a>
                 <a href="{{ route('terms') }}" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
-                <a href="{{ route('contact') }}" class="hover:text-slate-300 transition-colors">Campus Map</a>
+                <a href="{{ route('contact') }}#campus-map" class="hover:text-slate-300 transition-colors">Campus Map</a>
             </div>
 
         </div>

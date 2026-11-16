@@ -3089,11 +3089,11 @@
             <!-- Section 3B: About Us Content & 4 Impact Counters Form Card -->
             <div class="p-6 sm:p-8 rounded-3xl bg-white border-2 border-slate-200/90 shadow-sm space-y-8"
                  x-data="{
-                     stat1_num: '{{ $settings['about_stat_1_number'] ?? '2400+' }}',
+                     stat1_num: '{{ $settings['about_stat_1_number'] ?? '2,400+' }}',
                      stat1_lbl: '{{ $settings['about_stat_1_label'] ?? 'Students Trained' }}',
                      stat2_num: '{{ $settings['about_stat_2_number'] ?? '98%' }}',
                      stat2_lbl: '{{ $settings['about_stat_2_label'] ?? 'Placement Success' }}',
-                     stat3_num: '{{ $settings['about_stat_3_number'] ?? '2400+' }}',
+                     stat3_num: '{{ $settings['about_stat_3_number'] ?? '1,850+' }}',
                      stat3_lbl: '{{ $settings['about_stat_3_label'] ?? 'Successful Graduates' }}',
                      stat4_num: '{{ $settings['about_stat_4_number'] ?? '24/7' }}',
                      stat4_lbl: '{{ $settings['about_stat_4_label'] ?? 'Mentor Support' }}'
@@ -3149,7 +3149,7 @@
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto">
                         <!-- Preview Card 1 -->
                         <div class="p-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm text-center">
-                            <p class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-950 font-mono" x-text="stat1_num || '2400+'"></p>
+                            <p class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-950 font-mono" x-text="stat1_num || '2,400+'"></p>
                             <p class="text-[11px] text-slate-500 font-bold mt-1" x-text="stat1_lbl || 'Students Trained'"></p>
                         </div>
                         <!-- Preview Card 2 -->
@@ -3159,7 +3159,7 @@
                         </div>
                         <!-- Preview Card 3 -->
                         <div class="p-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm text-center">
-                            <p class="font-heading font-extrabold text-2xl sm:text-3xl text-amber-500 font-mono" x-text="stat3_num || '2400+'"></p>
+                            <p class="font-heading font-extrabold text-2xl sm:text-3xl text-amber-500 font-mono" x-text="stat3_num || '1,850+'"></p>
                             <p class="text-[11px] text-slate-500 font-bold mt-1" x-text="stat3_lbl || 'Successful Graduates'"></p>
                         </div>
                         <!-- Preview Card 4 -->
@@ -3197,8 +3197,8 @@
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">কাউন্টার মান (Number)</label>
                                     <input type="text" name="about_stat_1_number" x-model="stat1_num"
-                                           value="{{ $settings['about_stat_1_number'] ?? '2400+' }}"
-                                           placeholder="2400+"
+                                           value="{{ $settings['about_stat_1_number'] ?? '2,400+' }}"
+                                           placeholder="2,400+"
                                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 text-sm font-black text-slate-950 font-mono bg-white outline-none transition-all">
                                 </div>
                                 <div>
@@ -3241,8 +3241,8 @@
                                 <div>
                                     <label class="block text-xs font-bold text-amber-900 mb-1">কাউন্টার মান (Number)</label>
                                     <input type="text" name="about_stat_3_number" x-model="stat3_num"
-                                           value="{{ $settings['about_stat_3_number'] ?? '2400+' }}"
-                                           placeholder="2400+"
+                                           value="{{ $settings['about_stat_3_number'] ?? '1,850+' }}"
+                                           placeholder="1,850+"
                                            class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 text-sm font-black text-amber-600 font-mono bg-white outline-none transition-all">
                                 </div>
                                 <div>
@@ -3950,6 +3950,42 @@
                                            class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-pink-500 text-xs font-medium text-slate-700 bg-white outline-none">
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Group 3: Campus Google Map & Directions Settings -->
+                    <div class="space-y-4 pt-2">
+                        <div class="border-b border-slate-100 pb-2">
+                            <h4 class="font-heading font-extrabold text-base text-slate-900 flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-xs font-black">৩</span>
+                                <span>ক্যাম্পাস গুগল ম্যাপ ও লোকেশন সেটিংস (Campus Map & Directions)</span>
+                            </h4>
+                            <p class="text-xs text-slate-500 mt-0.5">কন্টাক্ট পেজের নিচে প্রদর্শিত ইন্টারেক্টিভ গুগল ম্যাপ, ডিরেকশন লিংক ও ল্যান্ডমার্ক বিবরণ নির্ধারণ করুন।</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Google Maps Embed URL (iframe src)</label>
+                                <input type="url" name="contact_map_embed_url"
+                                       value="{{ $settings['contact_map_embed_url'] ?? 'https://maps.google.com/maps?q=Chapainawabganj+Sadar,+Rajshahi,+Bangladesh&t=&z=14&ie=UTF8&iwloc=&output=embed' }}"
+                                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 text-xs font-mono text-slate-800 bg-white outline-none">
+                                <p class="text-[10px] text-slate-400 mt-1">Google Maps > Share > Embed Map থেকে src লিংক দিন।</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Google Maps Direct Pin / Directions Link</label>
+                                <input type="url" name="contact_map_directions_url"
+                                       value="{{ $settings['contact_map_directions_url'] ?? 'https://www.google.com/maps/search/?api=1&query=Chapainawabganj+Sadar,+Rajshahi,+Bangladesh' }}"
+                                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 text-xs font-mono text-slate-800 bg-white outline-none">
+                                <p class="text-[10px] text-slate-400 mt-1">"গুগল ম্যাপে ডিরেকশন দেখুন" বাটনের লিংক।</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ক্যাম্পাস ল্যান্ডমার্ক ও দিকনির্দেশনা (Campus Landmark)</label>
+                            <input type="text" name="contact_map_landmark"
+                                   value="{{ $settings['contact_map_landmark'] ?? 'Morning-IT Campus, Chapainawabganj Sadar (ক্যাম্পাস ল্যাব ও স্টুডেন্ট সাপোর্ট সেন্টার)' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 text-xs font-semibold text-slate-800 bg-white outline-none">
                         </div>
                     </div>
 

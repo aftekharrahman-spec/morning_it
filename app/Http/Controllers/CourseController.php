@@ -15,7 +15,7 @@ class CourseController extends Controller
                        ?? Course::where('status', 'approved')->first();
 
         $category = $request->input('category', 'all');
-        $query = Course::where('status', 'approved')->with('instructor')->latest('id');
+        $query = Course::where('status', 'approved')->with(['instructor', 'enrollments'])->latest('id');
 
         if ($category !== 'all') {
             $query->where('category', $category);

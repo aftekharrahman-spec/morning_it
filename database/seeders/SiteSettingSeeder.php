@@ -248,11 +248,11 @@ class SiteSettingSeeder extends Seeder
                     'url' => 'https://www.behance.net'
                 ],
             ], JSON_UNESCAPED_UNICODE),
-            'about_stat_1_number' => '2400+',
+            'about_stat_1_number' => '2,400+',
             'about_stat_1_label' => 'Students Trained',
             'about_stat_2_number' => '98%',
             'about_stat_2_label' => 'Placement Success',
-            'about_stat_3_number' => '2400+',
+            'about_stat_3_number' => '1,850+',
             'about_stat_3_label' => 'Successful Graduates',
             'about_stat_4_number' => '24/7',
             'about_stat_4_label' => 'Mentor Support',

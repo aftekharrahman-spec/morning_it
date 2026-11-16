@@ -55,11 +55,11 @@
                     </div>
                     <div class="space-y-0.5">
                         <span class="text-slate-400 block text-[11px] font-bold uppercase tracking-wider">Course Duration</span>
-                        <strong class="text-slate-900 text-xs sm:text-sm font-extrabold">১ বছর (১২ মাস / ৫২ সপ্তাহ)</strong>
+                        <strong class="text-slate-900 text-xs sm:text-sm font-extrabold">{{ $course->duration_weeks }} সপ্তাহ{{ $course->duration_weeks >= 48 ? ' (১ বছর সম্পূর্ণ)' : '' }}</strong>
                     </div>
                     <div class="space-y-0.5">
-                        <span class="text-slate-400 block text-[11px] font-bold uppercase tracking-wider">Total Classes</span>
-                        <strong class="text-slate-900 text-xs sm:text-sm font-extrabold font-mono">{{ $course->total_lessons }} Live Lessons</strong>
+                        <span class="text-slate-400 block text-[11px] font-bold uppercase tracking-wider">Total Classes & Trained</span>
+                        <strong class="text-slate-900 text-xs sm:text-sm font-extrabold font-mono">{{ $course->total_lessons }} Lessons • {{ $course->display_students_count > 0 ? number_format($course->display_students_count) . '+ Students' : 'Admission Open' }}</strong>
                     </div>
                     <div class="space-y-0.5">
                         <span class="text-slate-400 block text-[11px] font-bold uppercase tracking-wider">Delivery Mode</span>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Course;
 use App\Models\LiveClass;
+use App\Models\Seminar;
 use App\Models\MicroJob;
 use App\Models\Testimonial;
 use App\Models\User;
@@ -18,18 +19,42 @@ class HomeController extends Controller
     {
         $courses = Course::with('instructor')->get();
 
-        $activeLiveClass = LiveClass::where('is_live', true)
-            ->orWhere(function ($q) {
-                $q->where('start_at', '<=', now())
-                  ->where('end_at', '>=', now());
-            })
+        $activeLiveClass = Seminar::active()->where('is_live', true)
+            ->orderBy('sort_order')
             ->orderBy('start_at', 'asc')
             ->first();
 
-        $upcomingLiveClasses = LiveClass::orderBy('is_live', 'desc')
-            ->orderBy('start_at', 'asc')
+        // Primary Source: Admin-managed active Seminars (live + featured + upcoming first, falling back to LiveClass only if empty)
+        $upcomingLiveClasses = Seminar::active()
+            ->where(function ($q) {
+                $q->where('is_live', true)
+                  ->orWhere('end_at', '>=', now())
+                  ->orWhere('start_at', '>=', now()->subDay());
+            })
+            ->ordered()
             ->take(6)
             ->get();
+
+        if ($upcomingLiveClasses->isEmpty()) {
+            $upcomingLiveClasses = Seminar::active()->ordered()->take(6)->get();
+        }
+
+        if ($upcomingLiveClasses->isEmpty() && Seminar::count() === 0) {
+            $upcomingLiveClasses = LiveClass::orderBy('is_live', 'desc')
+                ->orderBy('start_at', 'asc')
+                ->take(6)
+                ->get();
+        }
+
+        if (!$activeLiveClass && Seminar::count() === 0) {
+            $activeLiveClass = LiveClass::where('is_live', true)
+                ->orWhere(function ($q) {
+                    $q->where('start_at', '<=', now())
+                      ->where('end_at', '>=', now());
+                })
+                ->orderBy('start_at', 'asc')
+                ->first();
+        }
 
         $recentNotices = Notice::orderBy('is_pinned', 'desc')
             ->orderBy('created_at', 'desc')
