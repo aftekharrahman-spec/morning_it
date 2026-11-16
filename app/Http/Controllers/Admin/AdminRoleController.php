@@ -19,7 +19,6 @@ class AdminRoleController extends Controller
                 'view_students' => true,
                 'view_admissions' => true,
                 'view_invoices' => false,
-                'view_expenses' => false,
                 'manage_live_classes' => true,
                 'manage_tasks' => true,
                 'review_task_proofs' => true,
@@ -34,7 +33,6 @@ class AdminRoleController extends Controller
                 'view_students' => true,
                 'view_admissions' => false,
                 'view_invoices' => false,
-                'view_expenses' => false,
                 'manage_live_classes' => true,
                 'manage_tasks' => true,
                 'review_task_proofs' => true,
@@ -70,12 +68,6 @@ class AdminRoleController extends Controller
                 'key' => 'view_invoices',
                 'label' => 'Invoices (ইনভয়েস ও রসিদ)',
                 'description' => 'পেমেন্ট ইনভয়েস দেখা, তৈরি ও PDF ডাউনলোড করা',
-                'category' => 'Financials',
-            ],
-            'expenses' => [
-                'key' => 'view_expenses',
-                'label' => 'Expenses (অফিস ও ল্যাব ব্যয়)',
-                'description' => 'ব্যবসায়িক খরচ, ভাউচার ও আয়-ব্যয় খতিয়ান দেখা',
                 'category' => 'Financials',
             ],
             'live_classes' => [

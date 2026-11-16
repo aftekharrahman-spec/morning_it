@@ -420,12 +420,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/payments', [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'update'])->name('payments.update');
     Route::post('/payments/test', [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'testConnection'])->name('payments.test');
 
-    // Expense & Accounts Management (আয়-ব্যয় ও খরচ হিসাব)
-    Route::get('/expenses', [\App\Http\Controllers\Admin\AdminExpenseController::class, 'index'])->name('expenses.index');
-    Route::post('/expenses', [\App\Http\Controllers\Admin\AdminExpenseController::class, 'store'])->name('expenses.store');
-    Route::put('/expenses/{id}', [\App\Http\Controllers\Admin\AdminExpenseController::class, 'update'])->name('expenses.update');
-    Route::delete('/expenses/{id}', [\App\Http\Controllers\Admin\AdminExpenseController::class, 'destroy'])->name('expenses.destroy');
-
     // SMTP & Email Settings Management (Brevo / Custom SMTP)
     Route::get('/mail', [\App\Http\Controllers\Admin\AdminMailController::class, 'index'])->name('mail.index');
     Route::post('/mail', [\App\Http\Controllers\Admin\AdminMailController::class, 'update'])->name('mail.update');
@@ -468,8 +462,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/affiliates/settings', [\App\Http\Controllers\Admin\AdminAffiliateController::class, 'updateSettings'])->name('affiliates.settings');
     Route::post('/affiliates/courses/{id}/commission', [\App\Http\Controllers\Admin\AdminAffiliateController::class, 'updateCourseCommission'])->name('affiliates.courses.commission');
 
-    // Admin / Staff Profile & Avatar Update
+    // Admin / Staff Profile, Avatar & Change Password
     Route::post('/profile/update', [\App\Http\Controllers\Admin\AdminProfileController::class, 'update'])->name('profile.update');
+    Route::get('/change-password', [\App\Http\Controllers\Admin\AdminProfileController::class, 'showPasswordForm'])->name('password.edit');
+    Route::post('/change-password', [\App\Http\Controllers\Admin\AdminProfileController::class, 'updatePassword'])->name('password.update');
 });
 
 // Google Search Console Dynamic HTML File Verification (e.g. /google1234567890abcdef.html)

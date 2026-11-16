@@ -25,18 +25,22 @@ class AdminMiddleware
             return redirect()->route('login')->with('error', 'শুধুমাত্র অ্যাডমিন বা ম্যানেজার অ্যাকাউন্ট থেকে প্রবেশ করা সম্ভব।');
         }
 
-        // 2. If user is a Manager, strictly restrict to: Tasks, Classes/Seminars, and Task Submissions
+        // 2. If user is a Manager, strictly restrict to: Tasks, Classes/Seminars, Task Submissions, and their own Profile/Password
         if ($user->isManager()) {
             $isPermitted = $request->routeIs(
                 'admin.dashboard',
                 'admin.live-classes.*',
                 'admin.micro-jobs.*',
-                'admin.submissions.*'
+                'admin.submissions.*',
+                'admin.password.*',
+                'admin.profile.*'
             ) || $request->is(
                 'admin/dashboard',
                 'admin/live-classes*',
                 'admin/micro-jobs*',
-                'admin/submissions*'
+                'admin/submissions*',
+                'admin/change-password*',
+                'admin/profile*'
             );
 
             if (!$isPermitted) {

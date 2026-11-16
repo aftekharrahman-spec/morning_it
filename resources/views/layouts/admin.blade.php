@@ -266,17 +266,6 @@
                     </a>
                     @endif
 
-                    @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('view_expenses'))
-                    <!-- 10. Expenses -->
-                    <a href="{{ route('admin.expenses.index') }}" 
-                       class="flex items-center gap-3.5 px-3.5 py-3 rounded-2xl {{ request()->routeIs('admin.expenses.*') ? 'bg-pink-50 text-pink-900 font-extrabold border-2 border-pink-300/80 shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-pink-600 font-bold' }} text-sm transition-all group">
-                        <div class="w-9 h-9 rounded-xl {{ request()->routeIs('admin.expenses.*') ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25' : 'bg-slate-100 group-hover:bg-pink-100 text-slate-600 group-hover:text-pink-600' }} flex items-center justify-center shrink-0 transition-colors">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                        </div>
-                        <span>Expenses</span>
-                    </a>
-                    @endif
-
                     @if(auth()->user()->isAdmin())
                     <!-- Course Management & Approvals -->
                     <a href="{{ route('admin.courses.index') }}" 
@@ -552,6 +541,20 @@
                     </a>
                     @endif
 
+                    <!-- Change Password & Account Security (পাসওয়ার্ড পরিবর্তন) -->
+                    <a href="{{ route('admin.password.edit') }}" 
+                       class="flex items-center justify-between px-3.5 py-3 rounded-2xl {{ request()->routeIs('admin.password.*') ? 'bg-pink-50 text-pink-900 font-extrabold border-2 border-pink-300/80 shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-pink-600 font-bold' }} text-sm transition-all group">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-9 h-9 rounded-xl {{ request()->routeIs('admin.password.*') ? 'bg-[#E11D74] text-white shadow-md shadow-pink-500/25' : 'bg-slate-100 group-hover:bg-pink-100 text-slate-600 group-hover:text-pink-600' }} flex items-center justify-center shrink-0 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                            </div>
+                            <span>Change Password</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.password.*') ? 'bg-pink-200 text-pink-900' : 'bg-slate-100 text-slate-600' }}">
+                            Security
+                        </span>
+                    </a>
+
                 </nav>
             </div>
         </div>
@@ -779,18 +782,29 @@
 
                 <!-- Password Change Section (Optional) -->
                 <div class="pt-3 border-t border-slate-100 space-y-3">
-                    <p class="text-xs font-extrabold text-slate-800">পাসওয়ার্ড পরিবর্তন (ঐচ্ছিক):</p>
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-extrabold text-slate-800">পাসওয়ার্ড পরিবর্তন (ঐচ্ছিক):</p>
+                        <a href="{{ route('admin.password.edit') }}" class="text-[11px] font-extrabold text-pink-600 hover:underline">
+                            ডেডিকেটেড সিকিউরিটি পেজ →
+                        </a>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-bold text-slate-600">বর্তমান পাসওয়ার্ড (পাসওয়ার্ড পাল্টাতে চাইলে দিন)</label>
+                        <input type="password" name="current_password" autocomplete="current-password"
+                               class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
+                    </div>
                     
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="space-y-1">
                             <label class="text-[11px] font-bold text-slate-600">নতুন পাসওয়ার্ড</label>
-                            <input type="password" name="new_password" 
+                            <input type="password" name="new_password" autocomplete="new-password"
                                    class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
                         </div>
 
                         <div class="space-y-1">
                             <label class="text-[11px] font-bold text-slate-600">পাসওয়ার্ড নিশ্চিতকরণ</label>
-                            <input type="password" name="new_password_confirmation" 
+                            <input type="password" name="new_password_confirmation" autocomplete="new-password"
                                    class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:bg-white focus:border-pink-500 outline-none">
                         </div>
                     </div>

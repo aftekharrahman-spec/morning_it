@@ -4,11 +4,53 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AdminProfileController extends Controller
 {
+    /**
+     * Show dedicated Admin / Staff Change Password & Security Form
+     */
+    public function showPasswordForm()
+    {
+        return view('admin.security.password', [
+            'user' => auth()->user(),
+        ]);
+    }
+
+    /**
+     * Update authenticated Admin / Staff password after verifying current password
+     */
+    public function updatePassword(Request $request)
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'string', 'current_password'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+        ], [
+            'current_password.required' => 'অনুগ্রহ করে আপনার বর্তমান পাসওয়ার্ড লিখুন।',
+            'current_password.current_password' => 'বর্তমান পাসওয়ার্ডটি সঠিক নয়। অনুগ্রহ করে সঠিক পাসওয়ার্ড দিন।',
+            'password.required' => 'নতুন পাসওয়ার্ড লিখুন।',
+            'password.min' => 'নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।',
+            'password.confirmed' => 'নতুন পাসওয়ার্ড এবং কনফার্ম পাসওয়ার্ড মিলছে না।',
+            'password.different' => 'নতুন পাসওয়ার্ডটি অবশ্যই বর্তমান পাসওয়ার্ড থেকে আলাদা হতে হবে।',
+        ]);
+
+        $user = $request->user();
+
+        $user->forceFill([
+            'password' => Hash::make($validated['password']),
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
+
+        return redirect()->route('admin.password.edit')
+            ->with('success', 'আপনার অ্যাডমিন অ্যাকাউন্টের পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!');
+    }
     /**
      * Update Admin / Staff Profile Info & Avatar
      */
@@ -59,7 +101,9 @@ class AdminProfileController extends Controller
         // 2. Update Profile Fields
         $user->name = $request->name;
         $user->email = $request->email;
-        $user->phone = $request->phone;
+        if ($request->filled('phone')) {
+            $user->phone = $request->phone;
+        }
         $user->whatsapp = $request->whatsapp;
         $user->headline = $request->headline;
         $user->bio = $request->bio;
@@ -70,6 +114,7 @@ class AdminProfileController extends Controller
                 return back()->with('error', 'আপনার বর্তমান পাসওয়ার্ডটি সঠিক নয়। নতুন পাসওয়ার্ড সেট করতে বর্তমান পাসওয়ার্ড সঠিকভাবে প্রদান করা আবশ্যক।');
             }
             $user->password = Hash::make($request->new_password);
+            $user->remember_token = Str::random(60);
         }
 
         $user->save();

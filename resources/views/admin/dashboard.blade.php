@@ -136,19 +136,19 @@
             </a>
         </div>
 
-        <!-- Card 6: Net Profit & Expense -->
+        <!-- Card 6: Total Course Revenue & Invoices -->
         <div class="p-6 rounded-3xl bg-white border-2 border-slate-200/90 shadow-sm space-y-3.5 hover:shadow-xl hover:border-pink-300 transition-all group">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-black text-slate-800 uppercase tracking-wider">Net Balance</span>
+                <span class="text-xs font-black text-slate-800 uppercase tracking-wider">Revenue</span>
                 <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                 </div>
             </div>
-            <p class="font-heading font-black text-2xl sm:text-3xl {{ $stats['net_profit'] >= 0 ? 'text-emerald-600' : 'text-rose-600' }} tracking-tight">
-                ৳ {{ number_format($stats['net_profit'], 0) }}
+            <p class="font-heading font-black text-2xl sm:text-3xl text-emerald-600 tracking-tight">
+                ৳ {{ number_format($stats['total_revenue'], 0) }}
             </p>
-            <a href="{{ route('admin.expenses.index') }}" class="text-xs sm:text-sm font-extrabold text-pink-600 group-hover:underline flex items-center gap-1">
-                <span>Expense & Accounts</span>
+            <a href="{{ route('admin.invoices.index') }}" class="text-xs sm:text-sm font-extrabold text-pink-600 group-hover:underline flex items-center gap-1">
+                <span>Invoices &amp; Receipts</span>
                 <span>→</span>
             </a>
         </div>
@@ -162,24 +162,24 @@
             <div class="space-y-1">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 text-xs font-extrabold">
                     <svg class="w-4 h-4 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>FINANCIAL & REVENUE INTELLIGENCE</span>
+                    <span>FINANCIAL &amp; REVENUE INTELLIGENCE</span>
                 </div>
-                <h3 class="font-heading font-black text-xl sm:text-2xl text-white">আয়, ব্যয় ও লাভ-ক্ষতির পূর্ণাঙ্গ হিসাব</h3>
-                <p class="text-xs text-slate-300">কোর্স ফি এনরোলমেন্ট রাজস্ব, অফিস-ল্যাব পরিচালন ব্যয় এবং স্টুডেন্ট পে-আউটের সার্বিক সারসংক্ষেপ।</p>
+                <h3 class="font-heading font-black text-xl sm:text-2xl text-white">রাজস্ব, ইনভয়েস ও পে-আউট হিসাব</h3>
+                <p class="text-xs text-slate-300">কোর্স ফি এনরোলমেন্ট রাজস্ব, মানি রিসিট এবং স্টুডেন্ট পে-আউটের সার্বিক সারসংক্ষেপ।</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <a href="{{ route('admin.expenses.index') }}" class="px-4 py-2.5 rounded-xl bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-xs transition-transform hover:scale-105 shadow-lg shadow-pink-500/30 flex items-center gap-1.5">
-                    <span>+ খরচ ও হিসাব পরিচালনা</span>
+                <a href="{{ route('admin.invoices.index') }}" class="px-4 py-2.5 rounded-xl bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-xs transition-transform hover:scale-105 shadow-lg shadow-pink-500/30 flex items-center gap-1.5">
+                    <span>ইনভয়েস সমূহ →</span>
                 </a>
-                <a href="{{ route('admin.invoices.index') }}" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-xs transition-colors border border-white/15">
-                    ইনভয়েস সমূহ →
+                <a href="{{ route('admin.payouts.index') }}" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-xs transition-colors border border-white/15">
+                    পে-আউট পরিচালনা →
                 </a>
             </div>
         </div>
 
-        <!-- 4-Col Financial Breakdown Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 3-Col Financial Breakdown Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <!-- Box 1: Total Revenue -->
             <div class="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2 hover:bg-white/10 transition-colors">
                 <div class="flex items-center justify-between text-xs text-emerald-400 font-bold">
@@ -192,31 +192,19 @@
                 <p class="text-[11px] text-slate-400">অনুমোদিত অ্যাডমিশন: {{ $stats['approved_enrollments'] }} টি</p>
             </div>
 
-            <!-- Box 2: Total Expenses -->
-            <div class="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2 hover:bg-white/10 transition-colors">
-                <div class="flex items-center justify-between text-xs text-rose-400 font-bold">
-                    <span>মোট অফিস ও ল্যাব ব্যয় (Expenses)</span>
-                    <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
-                </div>
-                <p class="font-heading font-black text-2xl sm:text-3xl text-rose-400 tracking-tight">
-                    ৳ {{ number_format($stats['total_expenses'], 0) }}
-                </p>
-                <p class="text-[11px] text-slate-400">ভাড়া, ওয়াইফাই, সফটওয়্যার ও ইউটিলিটি</p>
-            </div>
-
-            <!-- Box 3: Net Profit Margin -->
+            <!-- Box 2: Net Balance / Approved Enrollments -->
             <div class="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2 hover:bg-white/10 transition-colors">
                 <div class="flex items-center justify-between text-xs text-amber-300 font-bold">
-                    <span>নীট লাভ / ক্যাশ ব্যালেন্স (Net Balance)</span>
+                    <span>নীট রাজস্ব ও পেমেন্ট ব্যালেন্স</span>
                     <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
                 <p class="font-heading font-black text-2xl sm:text-3xl text-[#FFB800] tracking-tight">
-                    ৳ {{ number_format($stats['net_profit'], 0) }}
+                    ৳ {{ number_format(max(0, $stats['total_revenue'] - $stats['total_paid_out']), 0) }}
                 </p>
-                <p class="text-[11px] text-slate-400">ব্যবসায়িক ক্যাশফ্লো উদ্বৃত্ত</p>
+                <p class="text-[11px] text-slate-400">পে-আউট পরবর্তী মোট উদ্বৃত্ত</p>
             </div>
 
-            <!-- Box 4: Student Payouts -->
+            <!-- Box 3: Student Payouts -->
             <div class="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2 hover:bg-white/10 transition-colors">
                 <div class="flex items-center justify-between text-xs text-cyan-300 font-bold">
                     <span>শিক্ষার্থী পে-আউট বিতরণ (Disbursed)</span>
@@ -343,36 +331,36 @@
 
     </div>
 
-    <!-- 4. Cashflow Details (Recent Expenses & Recent Invoices) -->
+    <!-- 4. Cashflow Details (Pending Payouts & Recent Invoices) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
         
-        <!-- Left: Recent Expenses (6 Cols) -->
+        <!-- Left: Pending Payout Requests (6 Cols) -->
         <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200/90 shadow-sm space-y-6">
             <div class="flex items-center justify-between border-b-2 border-slate-100 pb-5">
                 <div>
-                    <h3 class="font-heading font-black text-lg sm:text-xl text-slate-950">সাম্প্রতিক অফিস ও ল্যাব ব্যয় (Expenses)</h3>
-                    <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">ভাউচার ও ক্যাটাগরিভিত্তিক খরচের খতিয়ান</p>
+                    <h3 class="font-heading font-black text-lg sm:text-xl text-slate-950">পেন্ডিং পে-আউট আবেদন (Payout Requests)</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">শিক্ষার্থীদের উইথড্র রিকোয়েস্ট ও পেমেন্ট যাচাই</p>
                 </div>
-                <a href="{{ route('admin.expenses.index') }}" class="text-xs sm:text-sm font-black text-pink-600 hover:underline">সকল খরচ →</a>
+                <a href="{{ route('admin.payouts.index') }}" class="text-xs sm:text-sm font-black text-pink-600 hover:underline">সকল পে-আউট →</a>
             </div>
 
             <div class="space-y-3">
-                @forelse($recentExpenses as $expense)
+                @forelse($pendingPayouts as $payout)
                 <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex items-center justify-between gap-4">
                     <div class="space-y-1 min-w-0">
                         <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded-lg bg-pink-100 text-pink-800 text-[10px] font-black">{{ $expense->category }}</span>
-                            <span class="text-xs text-slate-400 font-medium">{{ $expense->voucher_no }}</span>
+                            <span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-black uppercase">{{ $payout->method_badge ?? ($payout->payment_method ?? 'bKash/Nagad') }}</span>
+                            <span class="text-xs text-slate-400 font-medium">{{ $payout->account_number ?? '' }}</span>
                         </div>
-                        <p class="font-bold text-xs sm:text-sm text-slate-900 truncate">{{ $expense->title }}</p>
-                        <p class="text-[11px] text-slate-500">{{ $expense->expense_date?->format('d M, Y') }} • মাধ্যম: {{ $expense->payment_method ?? 'Cash/Bank' }}</p>
+                        <p class="font-bold text-xs sm:text-sm text-slate-900 truncate">{{ $payout->user->name ?? 'Student' }}</p>
+                        <p class="text-[11px] text-slate-500">{{ $payout->created_at?->format('d M, Y h:i A') }}</p>
                     </div>
                     <div class="text-right shrink-0">
-                        <p class="font-heading font-black text-sm sm:text-base text-rose-600">- ৳ {{ number_format($expense->amount, 0) }}</p>
+                        <p class="font-heading font-black text-sm sm:text-base text-amber-600">৳ {{ number_format($payout->amount, 0) }}</p>
                     </div>
                 </div>
                 @empty
-                <div class="text-center py-8 text-sm text-slate-400 font-bold">কোনো খরচের রেকর্ড পাওয়া যায়নি।</div>
+                <div class="text-center py-8 text-sm text-slate-400 font-bold">এই মুহূর্তে কোনো পেন্ডিং পে-আউট আবেদন নেই।</div>
                 @endforelse
             </div>
         </div>
