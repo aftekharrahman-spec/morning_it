@@ -322,9 +322,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 @php
                 $homeSections = [
-                    ['key' => 'section_hero_enabled', 'title' => '১. হিরো ব্যানার ও সার্চ বার', 'id' => '#hero'],
-                    ['key' => 'section_lab_enabled', 'title' => '২. কম্পিউটার ল্যাব ও ওয়ার্কস্টেশন', 'id' => '#lab'],
-                    ['key' => 'section_categories_enabled', 'title' => '৩. ৬টি কোর স্কিল ট্র্যাকস', 'id' => '#categories'],
+                    ['key' => 'section_hero_enabled', 'title' => '১. হিরো ব্যানার ও প্রোমো ভিডিও', 'id' => '#hero'],
+                    ['key' => 'section_scholarship_enabled', 'title' => '২. মাইক্রো জবস প্রোগ্রাম (হিরোর নিচে)', 'id' => '#scholarship'],
+                    ['key' => 'section_categories_enabled', 'title' => '৩. ৬টি কোর স্কিল ও এজেন্সি সার্ভিস', 'id' => '#categories'],
                     ['key' => 'section_popular_courses_enabled', 'title' => '৪. অল ইন ওয়ান ফ্ল্যাগশিপ কোর্স', 'id' => '#courses'],
                     ['key' => 'section_feedback_enabled', 'title' => '৫. শিক্ষার্থী ভিডিও ফিডব্যাক', 'id' => '#feedback'],
                     ['key' => 'section_seminars_enabled', 'title' => '৬. ফ্রি সেমিনার ও লাইভ সেশন', 'id' => '#seminars'],
@@ -333,7 +333,7 @@
                     ['key' => 'section_blog_enabled', 'title' => '৯. টিউটোরিয়াল ও ব্লগ আর্টিকেলস', 'id' => '#blog'],
                     ['key' => 'section_partners_enabled', 'title' => '১০. পার্টনার ও রিক্রুটার কোম্পানি (Working With)', 'id' => '#partners'],
                     ['key' => 'section_training_partners_enabled', 'title' => '১১. ট্রেনিং পার্টনার্স ও মার্কেটপ্লেস (Training with)', 'id' => '#training_partners'],
-                    ['key' => 'section_scholarship_enabled', 'title' => '১২. বিশেষ ভর্তি ছাড় ও ডিসকাউন্ট', 'id' => '#scholarship'],
+                    ['key' => 'section_lab_enabled', 'title' => '১২. কম্পিউটার ল্যাব ও লাইভ প্রজেক্ট ক্লাস', 'id' => '#lab'],
                     ['key' => 'section_newsletter_enabled', 'title' => '১৩. ক্যারিয়ার নিউজলেটার সাইনআপ', 'id' => '#newsletter'],
                 ];
                 @endphp

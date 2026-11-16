@@ -529,6 +529,23 @@ class ClientUpgradesAndSeminarControlTest extends TestCase
         $homeRes->assertDontSee('>Promo Video<', false);
         $this->assertGreaterThanOrEqual(2, substr_count($homeHtml, 'micro-jobs-promo-video.mp4'));
 
+        // Verify exact section order swap: Hero -> Micro Jobs (#scholarship) -> Agency Services -> ... -> Training Partners -> Lab (#lab) -> Newsletter
+        $posHero = strpos($homeHtml, 'data-section-id="hero"');
+        $posMicroJobs = strpos($homeHtml, 'data-section-id="scholarship"');
+        $posAgencyServices = strpos($homeHtml, 'data-section-id="agency_services"');
+        $posTrainingPartners = strpos($homeHtml, 'data-section-id="training_partners"');
+        $posLab = strpos($homeHtml, 'data-section-id="lab"');
+        $posNewsletter = strpos($homeHtml, 'data-section-id="newsletter"');
+
+        $this->assertNotFalse($posHero);
+        $this->assertNotFalse($posMicroJobs);
+        $this->assertNotFalse($posAgencyServices);
+        $this->assertNotFalse($posLab);
+        $this->assertLessThan($posMicroJobs, $posHero);
+        $this->assertLessThan($posAgencyServices, $posMicroJobs);
+        $this->assertLessThan($posLab, $posTrainingPartners);
+        $this->assertLessThan($posNewsletter, $posLab);
+
         // 2. Admin Panel renders Hero Video & Micro Jobs Video controls
         $admin = $this->createAdmin();
         $cmsRes = $this->actingAs($admin)->get(route('admin.content.index'));

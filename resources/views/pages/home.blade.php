@@ -250,65 +250,201 @@
 </section>
 @endif
 
-<!-- 2. "We are Providing Offline & Online Courses" Card Section -->
-@php $labEnabled = \App\Models\SiteSetting::get('section_lab_enabled', '1') !== '0'; @endphp
-@if($labEnabled || $isBuilderAdmin)
-<section data-section-id="lab" data-section-name="2. Lab & Workstations" data-section-key="section_lab_enabled" class="py-6 bg-white {{ !$labEnabled ? 'cms-hidden' : '' }}">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="bg-white rounded-3xl p-5 sm:p-8 md:p-10 border border-slate-200/90 shadow-[0_4px_30px_rgba(0,0,0,0.04)]">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+<!-- 2. "Morning-IT Micro Jobs Program" Highlight Section (Moved Above Directly Under Hero) -->
+@php 
+    $scholarshipEnabled = \App\Models\SiteSetting::get('section_scholarship_enabled', '1') !== '0'; 
+    $scholarshipMediaType = \App\Models\SiteSetting::get('scholarship_media_type', 'video');
+    $scholarshipVideoUrl = \App\Models\SiteSetting::resolvePlayableVideoUrl('scholarship_media_video', '/videos/micro-jobs-promo-video.mp4');
+    $scholarshipFallbackVideoUrl = asset('videos/micro-jobs-promo-video.mp4');
+    $scholarshipImage = \App\Models\SiteSetting::get('scholarship_media_image', '/images/course-motion-graphics-sample.jpg');
+    $scholarshipRibbon = \App\Models\SiteSetting::get('scholarship_badge_ribbon', '');
+    $scholarshipOpenBadge = \App\Models\SiteSetting::get('scholarship_badge_open', 'NO ADMISSION FEE');
+    $scholarshipProgTag = \App\Models\SiteSetting::get('scholarship_program_tag', 'Student Micro Earning Hub');
+    $scholarshipProgTitle = str_ireplace('Progrum', 'Program', (string) \App\Models\SiteSetting::get('scholarship_program_title', 'Micro Jobs Program'));
+    $scholarshipFee = \App\Models\SiteSetting::get('scholarship_fee', '');
+    $scholarshipFeePeriod = \App\Models\SiteSetting::get('scholarship_fee_period', '');
+    $scholarshipHighlight = \App\Models\SiteSetting::get('scholarship_highlight_text', 'জিরো অ্যাডমিশন ফি • ১০০% ফ্রি জয়েনিং');
+    $scholarshipHighlightBadge = \App\Models\SiteSetting::get('scholarship_highlight_badge', 'সবার জন্য উন্মুক্ত');
+    $scholarshipHeadingTag = \App\Models\SiteSetting::get('scholarship_heading_tag', 'মর্নিং-আইটি মাইক্রো জবস প্রোগ্রাম');
+    $scholarshipHeadingTitle = \App\Models\SiteSetting::get('scholarship_heading_title', 'Start your income journey by completing small tasks without any admission fee or admission.');
+    $scholarshipHeadingDesc = \App\Models\SiteSetting::get('scholarship_heading_desc', 'এখানে ডিজিটাল মার্কেটিং, সোশ্যাল প্রমোশন, ওয়েবসাইট বা সফটওয়্যার প্রমোশন, ই-কমার্স প্রডাক্ট সার্ভিস রিভিউ, গুগল ম্যাপ রিভিউ এর মত ছোট ছোট কাজগুলো করতে পারবেন, কোন প্রকার শর্ত ছাড়া। কোন শর্ত ছাড়া মাত্র একাউন্টে ১০০ টাকা হলেই টাকা নিজ বিকাশ/নগদ/রকেট বা ব্যাংক একাউন্টে ট্রান্সফার করে নিতে পারবেন।');
+    $scholarshipCheck1 = \App\Models\SiteSetting::get('scholarship_check_1', '১০০% পেমেন্ট গ্যারান্টি');
+    $scholarshipCheck2 = \App\Models\SiteSetting::get('scholarship_check_2', 'দৈনিক সর্বোচ্চ ২ বার টাকা তোলা যায়');
+    $scholarshipCheck3 = \App\Models\SiteSetting::get('scholarship_check_3', 'আবেদনের সর্বোচ্চ ৭ ঘণ্টার ভিতর ব্যালেন্স ট্রান্সফারের নিশ্চয়তা');
+    $scholarshipCheck4 = \App\Models\SiteSetting::get('scholarship_check_4', '');
+
+    // Button: Client specified "See Micro Jobs", linking directly to micro jobs panel
+    $rawPriText = \App\Models\SiteSetting::get('scholarship_btn_primary_text');
+    $scholarshipBtnPriText = (!empty($rawPriText) && !str_contains($rawPriText, 'Pay Now') && !str_contains($rawPriText, 'ভর্তি')) 
+        ? $rawPriText 
+        : 'See Micro Jobs';
+    $rawPriUrl = \App\Models\SiteSetting::get('scholarship_btn_primary_url');
+    $scholarshipBtnPriUrl = (!empty($rawPriUrl) && !str_contains($rawPriUrl, 'courses')) 
+        ? $rawPriUrl 
+        : route('micro-job-panel');
+@endphp
+@if($scholarshipEnabled || $isBuilderAdmin)
+<section data-section-id="scholarship" data-section-name="2. Micro Jobs Program" data-section-key="section_scholarship_enabled" class="py-10 md:py-14 bg-[#FAFAFC] border-y border-slate-200/80 {{ !$scholarshipEnabled ? 'cms-hidden' : '' }}">
+    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-3xl p-5 sm:p-8 md:p-12 border border-slate-200 shadow-xl relative overflow-hidden">
+            
+            @if(!empty(trim($scholarshipRibbon)))
+            <!-- Top Right Ribbon -->
+            <div class="absolute -right-12 top-7 bg-gradient-to-r from-pink-600 to-rose-600 text-white font-extrabold text-[10px] uppercase tracking-widest py-1.5 px-14 rotate-45 shadow-md"
+                 data-cms-text="scholarship_badge_ribbon">
+                {{ $scholarshipRibbon }}
+            </div>
+            @endif
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 
-                <!-- Left Authentic Real Computer Training Lab Photo -->
-                <div class="lg:col-span-5 relative rounded-2xl overflow-hidden shadow-lg border border-slate-200 group">
-                    <img data-cms-image="sec2_image_url" src="{{ asset(ltrim(\App\Models\SiteSetting::get('sec2_image_url', 'images/offline-class.jpg'), '/')) }}" alt="Morning-IT Offline Classroom Computer Lab in Chapainawabganj" class="w-full h-[220px] xs:h-[260px] sm:h-[300px] object-cover group-hover:scale-105 transition-transform duration-500">
+                <!-- Left Course Spotlight Visual (5 Cols) - Clean Framed Video Without Screen Overlays -->
+                @php
+                    $scholarshipPosterUrl = ($scholarshipMediaType === 'video' && file_exists(public_path('images/micro-jobs-video-poster.jpg')))
+                        ? asset('images/micro-jobs-video-poster.jpg')
+                        : asset(ltrim($scholarshipImage, '/'));
+                @endphp
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="w-full max-w-[400px] bg-white rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-200/90 flex flex-col justify-between p-2.5 sm:p-3 gap-3">
+                        
+                        <!-- Framed Video Screen (16:9, Zero Overlay Clutter) -->
+                        <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950" x-data="{ mediaError: false, buffering: false }">
+                            @if($scholarshipMediaType === 'video' && !empty($scholarshipVideoUrl))
+                                <video loop muted playsinline controls controlsList="nodownload" preload="none"
+                                       data-lazy-autoplay="true"
+                                       x-show="!mediaError"
+                                       poster="{{ $scholarshipPosterUrl }}" 
+                                       class="w-full h-full object-cover block"
+                                       src="{{ $scholarshipVideoUrl }}"
+                                       x-on:waiting="buffering = true"
+                                       x-on:playing="buffering = false"
+                                       x-on:canplay="buffering = false"
+                                       x-on:error="buffering = false; if ($el.src !== '{{ $scholarshipFallbackVideoUrl }}') { $el.src = '{{ $scholarshipFallbackVideoUrl }}'; $el.load(); } else { mediaError = true; }"
+                                       data-cms-video="scholarship_media_video">
+                                    <source src="{{ $scholarshipVideoUrl }}" type="video/mp4">
+                                </video>
+                                <div x-show="buffering && !mediaError" x-cloak class="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/35">
+                                    <div class="w-9 h-9 rounded-full border-3 border-white/30 border-t-pink-500 animate-spin"></div>
+                                </div>
+                                <img x-show="mediaError" x-cloak src="{{ asset(ltrim($scholarshipImage, '/')) }}" alt="Micro Jobs Program" class="w-full h-full object-cover">
+                            @else
+                                <img src="{{ asset(ltrim($scholarshipImage, '/')) }}" 
+                                     alt="Micro Jobs Program" 
+                                     class="w-full h-full object-cover"
+                                     data-cms-img="scholarship_media_image">
+                            @endif
+                        </div>
+
+                        <!-- Course Info & Program Title Box (Cleanly Outside Video Frame) -->
+                        <div class="px-3 pb-3 pt-1 space-y-3 text-slate-800">
+                            <div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                    @if(!empty(trim($scholarshipProgTag)))
+                                    <span class="text-[11px] font-bold text-pink-600 uppercase tracking-wider"
+                                          data-cms-text="scholarship_program_tag">{{ $scholarshipProgTag }}</span>
+                                    @endif
+                                    @if(!empty(trim($scholarshipOpenBadge)))
+                                    <span class="bg-pink-50 text-pink-700 border border-pink-200 font-extrabold text-[10px] uppercase px-2.5 py-0.5 rounded-full"
+                                          data-cms-text="scholarship_badge_open">{{ $scholarshipOpenBadge }}</span>
+                                    @endif
+                                </div>
+                                <h4 class="font-heading font-black text-2xl sm:text-3xl text-slate-950 leading-tight"
+                                    data-cms-text="scholarship_program_title">{{ $scholarshipProgTitle }}</h4>
+                            </div>
+
+                            <!-- Pricing (Only shown if fee configured) -->
+                            @if(!empty(trim($scholarshipFee)))
+                            <div class="flex items-baseline gap-3">
+                                <span class="font-heading text-3xl font-black text-slate-950 tracking-tight"
+                                      data-cms-text="scholarship_fee">{{ $scholarshipFee }}</span>
+                                @if(!empty(trim($scholarshipFeePeriod)))
+                                <span class="text-xs text-slate-500 font-bold"
+                                      data-cms-text="scholarship_fee_period">{{ $scholarshipFeePeriod }}</span>
+                                @endif
+                            </div>
+                            @endif
+
+                            <!-- Highlights -->
+                            @if(!empty(trim($scholarshipHighlight)))
+                            <div class="p-3 bg-pink-50/60 rounded-2xl border border-dashed border-pink-300 text-xs font-bold text-pink-700 flex items-center justify-between">
+                                <span data-cms-text="scholarship_highlight_text">{{ $scholarshipHighlight }}</span>
+                                @if(!empty(trim($scholarshipHighlightBadge)))
+                                <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-extrabold"
+                                      data-cms-text="scholarship_highlight_badge">{{ $scholarshipHighlightBadge }}</span>
+                                @endif
+                            </div>
+                            @endif
+                        </div>
+
+                    </div>
                 </div>
 
-                <!-- Right Content & Stats -->
-                <div class="lg:col-span-7 space-y-4">
-                    <h2 data-cms-text="sec2_title" class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-900">
-                        {{ \App\Models\SiteSetting::get('sec2_title', 'We are Providing Offline & Online Courses') }}
-                    </h2>
+                <!-- Right Offer Details & CTA (7 Cols) -->
+                <div class="lg:col-span-7 space-y-6 text-left">
+                    <div class="space-y-3">
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pink-50 text-pink-700 text-xs font-bold uppercase tracking-wider border border-pink-200/60 shadow-2xs">
+                            <svg class="w-3.5 h-3.5 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
+                            <span data-cms-text="scholarship_heading_tag">{{ $scholarshipHeadingTag }}</span>
+                        </span>
+                        <h3 class="font-heading font-black text-2xl sm:text-3xl lg:text-[38px] text-slate-900 leading-[1.2] tracking-tight"
+                            data-cms-text="scholarship_heading_title">
+                            {{ $scholarshipHeadingTitle }}
+                        </h3>
+                        <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed font-normal"
+                           data-cms-text="scholarship_heading_desc">
+                            {{ $scholarshipHeadingDesc }}
+                        </p>
+                    </div>
 
-                    @php
-                        $sec2DescRaw = \App\Models\SiteSetting::get('sec2_desc', 'Practical project-based curriculum designed for global freelancing. Attend live Google Meet classes or sit at our modern computer lab in Chapainawabganj Sadar with 1-on-1 mentor guidance.');
-                        $sec2DescClean = str_replace('20/7', '24/7', $sec2DescRaw);
-                        $homeStat1 = \App\Models\SiteSetting::get('home_stat_1_number', '2,400+');
-                        $homeStat2 = \App\Models\SiteSetting::get('home_stat_2_number', '98%');
-                        $homeStat3 = \App\Models\SiteSetting::get('home_stat_3_number', '1,850+');
-                        if (in_array(trim((string) $homeStat3), ['2400+', '2,400+'], true) && trim((string) $homeStat1) === trim((string) $homeStat3)) {
-                            $homeStat3 = '1,850+';
-                        }
-                        $homeStat4 = str_replace('20/7', '24/7', (string) \App\Models\SiteSetting::get('home_stat_4_number', '24/7'));
-                    @endphp
-                    <p data-cms-text="sec2_desc" class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                        {{ $sec2DescClean }}
-                    </p>
+                    <!-- Checklist -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm text-slate-700 font-semibold">
+                        @if(!empty(trim($scholarshipCheck1)))
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            </span>
+                            <span data-cms-text="scholarship_check_1">{{ $scholarshipCheck1 }}</span>
+                        </div>
+                        @endif
+                        @if(!empty(trim($scholarshipCheck2)))
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            </span>
+                            <span data-cms-text="scholarship_check_2">{{ $scholarshipCheck2 }}</span>
+                        </div>
+                        @endif
+                        @if(!empty(trim($scholarshipCheck3)))
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            </span>
+                            <span data-cms-text="scholarship_check_3">{{ $scholarshipCheck3 }}</span>
+                        </div>
+                        @endif
+                        @if(!empty(trim($scholarshipCheck4)))
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            </span>
+                            <span data-cms-text="scholarship_check_4">{{ $scholarshipCheck4 }}</span>
+                        </div>
+                        @endif
+                    </div>
 
-                    <!-- 4 Counter Stats -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2 border-t border-slate-100">
-                        <div>
-                            <p class="font-heading font-black text-2xl text-slate-900">{{ $homeStat1 }}</p>
-                            <p class="text-xs text-slate-500 font-medium">Students Trained</p>
-                        </div>
-                        <div>
-                            <p class="font-heading font-black text-2xl text-orange-600">{{ $homeStat2 }}</p>
-                            <p class="text-xs text-slate-500 font-medium">Placement Rate</p>
-                        </div>
-                        <div>
-                            <p class="font-heading font-black text-2xl text-slate-900">{{ $homeStat3 }}</p>
-                            <p class="text-xs text-slate-500 font-medium">Successful Graduates</p>
-                        </div>
-                        <div>
-                            <p class="font-heading font-black text-2xl text-emerald-600">{{ $homeStat4 }}</p>
-                            <p class="text-xs text-slate-500 font-medium">Mentor Support</p>
-                        </div>
+                    <!-- CTA Button: Only "See Micro Jobs", secondary syllabus button removed per client specification -->
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <a href="{{ $scholarshipBtnPriUrl }}" 
+                           class="w-full sm:w-auto justify-center text-center px-8 py-3.5 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-pink-500/25 transition-all transform hover:scale-105 inline-flex items-center gap-2.5 cursor-pointer"
+                           data-cms-text="scholarship_btn_primary_text">
+                            <span>{{ $scholarshipBtnPriText }}</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
                     </div>
                 </div>
 
             </div>
         </div>
-
     </div>
 </section>
 @endif
@@ -1557,201 +1693,65 @@ window.blogArticlesCarousel = function() {
 @endif
 
 
-<!-- 11. "Special Course Discount & Admission Scholarship" Showcase -->
-@php 
-    $scholarshipEnabled = \App\Models\SiteSetting::get('section_scholarship_enabled', '1') !== '0'; 
-    $scholarshipMediaType = \App\Models\SiteSetting::get('scholarship_media_type', 'video');
-    $scholarshipVideoUrl = \App\Models\SiteSetting::resolvePlayableVideoUrl('scholarship_media_video', '/videos/micro-jobs-promo-video.mp4');
-    $scholarshipFallbackVideoUrl = asset('videos/micro-jobs-promo-video.mp4');
-    $scholarshipImage = \App\Models\SiteSetting::get('scholarship_media_image', '/images/course-motion-graphics-sample.jpg');
-    $scholarshipRibbon = \App\Models\SiteSetting::get('scholarship_badge_ribbon', '');
-    $scholarshipOpenBadge = \App\Models\SiteSetting::get('scholarship_badge_open', 'NO ADMISSION FEE');
-    $scholarshipProgTag = \App\Models\SiteSetting::get('scholarship_program_tag', 'Student Micro Earning Hub');
-    $scholarshipProgTitle = str_ireplace('Progrum', 'Program', (string) \App\Models\SiteSetting::get('scholarship_program_title', 'Micro Jobs Program'));
-    $scholarshipFee = \App\Models\SiteSetting::get('scholarship_fee', '');
-    $scholarshipFeePeriod = \App\Models\SiteSetting::get('scholarship_fee_period', '');
-    $scholarshipHighlight = \App\Models\SiteSetting::get('scholarship_highlight_text', 'জিরো অ্যাডমিশন ফি • ১০০% ফ্রি জয়েনিং');
-    $scholarshipHighlightBadge = \App\Models\SiteSetting::get('scholarship_highlight_badge', 'সবার জন্য উন্মুক্ত');
-    $scholarshipHeadingTag = \App\Models\SiteSetting::get('scholarship_heading_tag', 'মর্নিং-আইটি মাইক্রো জবস প্রোগ্রাম');
-    $scholarshipHeadingTitle = \App\Models\SiteSetting::get('scholarship_heading_title', 'Start your income journey by completing small tasks without any admission fee or admission.');
-    $scholarshipHeadingDesc = \App\Models\SiteSetting::get('scholarship_heading_desc', 'এখানে ডিজিটাল মার্কেটিং, সোশ্যাল প্রমোশন, ওয়েবসাইট বা সফটওয়্যার প্রমোশন, ই-কমার্স প্রডাক্ট সার্ভিস রিভিউ, গুগল ম্যাপ রিভিউ এর মত ছোট ছোট কাজগুলো করতে পারবেন, কোন প্রকার শর্ত ছাড়া। কোন শর্ত ছাড়া মাত্র একাউন্টে ১০০ টাকা হলেই টাকা নিজ বিকাশ/নগদ/রকেট বা ব্যাংক একাউন্টে ট্রান্সফার করে নিতে পারবেন।');
-    $scholarshipCheck1 = \App\Models\SiteSetting::get('scholarship_check_1', '১০০% পেমেন্ট গ্যারান্টি');
-    $scholarshipCheck2 = \App\Models\SiteSetting::get('scholarship_check_2', 'দৈনিক সর্বোচ্চ ২ বার টাকা তোলা যায়');
-    $scholarshipCheck3 = \App\Models\SiteSetting::get('scholarship_check_3', 'আবেদনের সর্বোচ্চ ৭ ঘণ্টার ভিতর ব্যালেন্স ট্রান্সফারের নিশ্চয়তা');
-    $scholarshipCheck4 = \App\Models\SiteSetting::get('scholarship_check_4', '');
-
-    // Button: Client specified "See Micro Jobs", linking directly to micro jobs panel
-    $rawPriText = \App\Models\SiteSetting::get('scholarship_btn_primary_text');
-    $scholarshipBtnPriText = (!empty($rawPriText) && !str_contains($rawPriText, 'Pay Now') && !str_contains($rawPriText, 'ভর্তি')) 
-        ? $rawPriText 
-        : 'See Micro Jobs';
-    $rawPriUrl = \App\Models\SiteSetting::get('scholarship_btn_primary_url');
-    $scholarshipBtnPriUrl = (!empty($rawPriUrl) && !str_contains($rawPriUrl, 'courses')) 
-        ? $rawPriUrl 
-        : route('micro-job-panel');
-@endphp
-@if($scholarshipEnabled || $isBuilderAdmin)
-<section data-section-id="scholarship" data-section-name="11. Scholarship Offer" data-section-key="section_scholarship_enabled" class="py-16 bg-[#FAFAFC] border-t border-slate-200/80 {{ !$scholarshipEnabled ? 'cms-hidden' : '' }}">
-    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white rounded-3xl p-5 sm:p-8 md:p-12 border border-slate-200 shadow-xl relative overflow-hidden">
-            
-            @if(!empty(trim($scholarshipRibbon)))
-            <!-- Top Right Ribbon -->
-            <div class="absolute -right-12 top-7 bg-gradient-to-r from-pink-600 to-rose-600 text-white font-extrabold text-[10px] uppercase tracking-widest py-1.5 px-14 rotate-45 shadow-md"
-                 data-cms-text="scholarship_badge_ribbon">
-                {{ $scholarshipRibbon }}
-            </div>
-            @endif
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+<!-- 11. "Online and Offline Courses With Live Projects" Showcase (Moved From Top to Above Newsletter) -->
+@php $labEnabled = \App\Models\SiteSetting::get('section_lab_enabled', '1') !== '0'; @endphp
+@if($labEnabled || $isBuilderAdmin)
+<section data-section-id="lab" data-section-name="11. Lab & Live Classes" data-section-key="section_lab_enabled" class="py-12 md:py-16 bg-[#FAFAFC] border-t border-slate-200/80 {{ !$labEnabled ? 'cms-hidden' : '' }}">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="bg-white rounded-3xl p-5 sm:p-8 md:p-10 border border-slate-200/90 shadow-xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                 
-                <!-- Left Course Spotlight Visual (5 Cols) - Clean Framed Video Without Screen Overlays -->
-                @php
-                    $scholarshipPosterUrl = ($scholarshipMediaType === 'video' && file_exists(public_path('images/micro-jobs-video-poster.jpg')))
-                        ? asset('images/micro-jobs-video-poster.jpg')
-                        : asset(ltrim($scholarshipImage, '/'));
-                @endphp
-                <div class="lg:col-span-5 flex justify-center">
-                    <div class="w-full max-w-[400px] bg-white rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-200/90 flex flex-col justify-between p-2.5 sm:p-3 gap-3">
-                        
-                        <!-- Framed Video Screen (16:9, Zero Overlay Clutter) -->
-                        <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950" x-data="{ mediaError: false, buffering: false }">
-                            @if($scholarshipMediaType === 'video' && !empty($scholarshipVideoUrl))
-                                <video loop muted playsinline controls controlsList="nodownload" preload="none"
-                                       data-lazy-autoplay="true"
-                                       x-show="!mediaError"
-                                       poster="{{ $scholarshipPosterUrl }}" 
-                                       class="w-full h-full object-cover block"
-                                       src="{{ $scholarshipVideoUrl }}"
-                                       x-on:waiting="buffering = true"
-                                       x-on:playing="buffering = false"
-                                       x-on:canplay="buffering = false"
-                                       x-on:error="buffering = false; if ($el.src !== '{{ $scholarshipFallbackVideoUrl }}') { $el.src = '{{ $scholarshipFallbackVideoUrl }}'; $el.load(); } else { mediaError = true; }"
-                                       data-cms-video="scholarship_media_video">
-                                    <source src="{{ $scholarshipVideoUrl }}" type="video/mp4">
-                                </video>
-                                <div x-show="buffering && !mediaError" x-cloak class="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/35">
-                                    <div class="w-9 h-9 rounded-full border-3 border-white/30 border-t-pink-500 animate-spin"></div>
-                                </div>
-                                <img x-show="mediaError" x-cloak src="{{ asset(ltrim($scholarshipImage, '/')) }}" alt="Micro Jobs Program" class="w-full h-full object-cover">
-                            @else
-                                <img src="{{ asset(ltrim($scholarshipImage, '/')) }}" 
-                                     alt="Micro Jobs Program" 
-                                     class="w-full h-full object-cover"
-                                     data-cms-img="scholarship_media_image">
-                            @endif
-                        </div>
-
-                        <!-- Course Info & Program Title Box (Cleanly Outside Video Frame) -->
-                        <div class="px-3 pb-3 pt-1 space-y-3 text-slate-800">
-                            <div>
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                                    @if(!empty(trim($scholarshipProgTag)))
-                                    <span class="text-[11px] font-bold text-pink-600 uppercase tracking-wider"
-                                          data-cms-text="scholarship_program_tag">{{ $scholarshipProgTag }}</span>
-                                    @endif
-                                    @if(!empty(trim($scholarshipOpenBadge)))
-                                    <span class="bg-pink-50 text-pink-700 border border-pink-200 font-extrabold text-[10px] uppercase px-2.5 py-0.5 rounded-full"
-                                          data-cms-text="scholarship_badge_open">{{ $scholarshipOpenBadge }}</span>
-                                    @endif
-                                </div>
-                                <h4 class="font-heading font-black text-2xl sm:text-3xl text-slate-950 leading-tight"
-                                    data-cms-text="scholarship_program_title">{{ $scholarshipProgTitle }}</h4>
-                            </div>
-
-                            <!-- Pricing (Only shown if fee configured) -->
-                            @if(!empty(trim($scholarshipFee)))
-                            <div class="flex items-baseline gap-3">
-                                <span class="font-heading text-3xl font-black text-slate-950 tracking-tight"
-                                      data-cms-text="scholarship_fee">{{ $scholarshipFee }}</span>
-                                @if(!empty(trim($scholarshipFeePeriod)))
-                                <span class="text-xs text-slate-500 font-bold"
-                                      data-cms-text="scholarship_fee_period">{{ $scholarshipFeePeriod }}</span>
-                                @endif
-                            </div>
-                            @endif
-
-                            <!-- Highlights -->
-                            @if(!empty(trim($scholarshipHighlight)))
-                            <div class="p-3 bg-pink-50/60 rounded-2xl border border-dashed border-pink-300 text-xs font-bold text-pink-700 flex items-center justify-between">
-                                <span data-cms-text="scholarship_highlight_text">{{ $scholarshipHighlight }}</span>
-                                @if(!empty(trim($scholarshipHighlightBadge)))
-                                <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-extrabold"
-                                      data-cms-text="scholarship_highlight_badge">{{ $scholarshipHighlightBadge }}</span>
-                                @endif
-                            </div>
-                            @endif
-                        </div>
-
-                    </div>
+                <!-- Left Authentic Real Computer Training Lab Photo -->
+                <div class="lg:col-span-5 relative rounded-2xl overflow-hidden shadow-lg border border-slate-200 group">
+                    <img data-cms-image="sec2_image_url" src="{{ asset(ltrim(\App\Models\SiteSetting::get('sec2_image_url', 'images/offline-class.jpg'), '/')) }}" alt="Morning-IT Offline Classroom Computer Lab in Chapainawabganj" class="w-full h-[220px] xs:h-[260px] sm:h-[300px] object-cover group-hover:scale-105 transition-transform duration-500">
                 </div>
 
-                <!-- Right Offer Details & CTA (7 Cols) -->
-                <div class="lg:col-span-7 space-y-6 text-left">
-                    <div class="space-y-3">
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pink-50 text-pink-700 text-xs font-bold uppercase tracking-wider border border-pink-200/60 shadow-2xs">
-                            <svg class="w-3.5 h-3.5 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
-                            <span data-cms-text="scholarship_heading_tag">{{ $scholarshipHeadingTag }}</span>
-                        </span>
-                        <h3 class="font-heading font-black text-2xl sm:text-3xl lg:text-[38px] text-slate-900 leading-[1.2] tracking-tight"
-                            data-cms-text="scholarship_heading_title">
-                            {{ $scholarshipHeadingTitle }}
-                        </h3>
-                        <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed font-normal"
-                           data-cms-text="scholarship_heading_desc">
-                            {{ $scholarshipHeadingDesc }}
-                        </p>
-                    </div>
+                <!-- Right Content & Stats -->
+                <div class="lg:col-span-7 space-y-4">
+                    <h2 data-cms-text="sec2_title" class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-900">
+                        {{ \App\Models\SiteSetting::get('sec2_title', 'Online and Offline Courses With Live Projects') }}
+                    </h2>
 
-                    <!-- Checklist -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm text-slate-700 font-semibold">
-                        @if(!empty(trim($scholarshipCheck1)))
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                            </span>
-                            <span data-cms-text="scholarship_check_1">{{ $scholarshipCheck1 }}</span>
-                        </div>
-                        @endif
-                        @if(!empty(trim($scholarshipCheck2)))
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                            </span>
-                            <span data-cms-text="scholarship_check_2">{{ $scholarshipCheck2 }}</span>
-                        </div>
-                        @endif
-                        @if(!empty(trim($scholarshipCheck3)))
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                            </span>
-                            <span data-cms-text="scholarship_check_3">{{ $scholarshipCheck3 }}</span>
-                        </div>
-                        @endif
-                        @if(!empty(trim($scholarshipCheck4)))
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                            </span>
-                            <span data-cms-text="scholarship_check_4">{{ $scholarshipCheck4 }}</span>
-                        </div>
-                        @endif
-                    </div>
+                    @php
+                        $sec2DescRaw = \App\Models\SiteSetting::get('sec2_desc', 'Practical project-based curriculum designed for global freelancing. Attend live Google Meet classes or sit at our modern computer lab in Chapainawabganj Sadar with 1-on-1 mentor guidance.');
+                        $sec2DescClean = str_replace('20/7', '24/7', $sec2DescRaw);
+                        $homeStat1 = \App\Models\SiteSetting::get('home_stat_1_number', '2,400+');
+                        $homeStat2 = \App\Models\SiteSetting::get('home_stat_2_number', '98%');
+                        $homeStat3 = \App\Models\SiteSetting::get('home_stat_3_number', '1,850+');
+                        if (in_array(trim((string) $homeStat3), ['2400+', '2,400+'], true) && trim((string) $homeStat1) === trim((string) $homeStat3)) {
+                            $homeStat3 = '1,850+';
+                        }
+                        $homeStat4 = str_replace('20/7', '24/7', (string) \App\Models\SiteSetting::get('home_stat_4_number', '24/7'));
+                    @endphp
+                    <p data-cms-text="sec2_desc" class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                        {{ $sec2DescClean }}
+                    </p>
 
-                    <!-- CTA Button: Only "See Micro Jobs", secondary syllabus button removed per client specification -->
-                    <div class="flex flex-wrap items-center gap-4 pt-2">
-                        <a href="{{ $scholarshipBtnPriUrl }}" 
-                           class="w-full sm:w-auto justify-center text-center px-8 py-3.5 rounded-full bg-[#E11D74] hover:bg-[#C51162] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-pink-500/25 transition-all transform hover:scale-105 inline-flex items-center gap-2.5 cursor-pointer"
-                           data-cms-text="scholarship_btn_primary_text">
-                            <span>{{ $scholarshipBtnPriText }}</span>
-                            <span aria-hidden="true">→</span>
-                        </a>
+                    <!-- 4 Counter Stats -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2 border-t border-slate-100">
+                        <div>
+                            <p class="font-heading font-black text-2xl text-slate-900">{{ $homeStat1 }}</p>
+                            <p class="text-xs text-slate-500 font-medium">Students Trained</p>
+                        </div>
+                        <div>
+                            <p class="font-heading font-black text-2xl text-orange-600">{{ $homeStat2 }}</p>
+                            <p class="text-xs text-slate-500 font-medium">Placement Rate</p>
+                        </div>
+                        <div>
+                            <p class="font-heading font-black text-2xl text-slate-900">{{ $homeStat3 }}</p>
+                            <p class="text-xs text-slate-500 font-medium">Successful Graduates</p>
+                        </div>
+                        <div>
+                            <p class="font-heading font-black text-2xl text-emerald-600">{{ $homeStat4 }}</p>
+                            <p class="text-xs text-slate-500 font-medium">Mentor Support</p>
+                        </div>
                     </div>
                 </div>
 
             </div>
         </div>
+
     </div>
 </section>
 @endif
