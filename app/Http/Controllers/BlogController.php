@@ -12,7 +12,9 @@ class BlogController extends Controller
         $search = trim((string) $request->input('search', ''));
         $selectedCategory = trim((string) $request->input('category', 'all'));
 
-        $query = BlogPost::where('is_published', true)->orderBy('created_at', 'desc')->orderBy('id', 'desc');
+        $query = BlogPost::where('is_published', true)
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
+            ->orderBy('id', 'desc');
 
         if ($selectedCategory !== '' && $selectedCategory !== 'all') {
             $query->where('category', $selectedCategory);
@@ -30,7 +32,7 @@ class BlogController extends Controller
         $articles = $query->get();
 
         $allPublished = BlogPost::where('is_published', true)
-            ->orderBy('created_at', 'desc')
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
             ->orderBy('id', 'desc')
             ->get();
 
@@ -78,7 +80,7 @@ class BlogController extends Controller
             ->where(function ($q) use ($article) {
                 $q->where('category', $article->category);
             })
-            ->orderBy('created_at', 'desc')
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
             ->orderBy('id', 'desc')
             ->take(6)
             ->get();
@@ -87,7 +89,7 @@ class BlogController extends Controller
             $extra = BlogPost::where('is_published', true)
                 ->where('id', '!=', $article->id)
                 ->whereNotIn('id', $related->pluck('id'))
-                ->orderBy('created_at', 'desc')
+                ->orderByRaw('COALESCE(published_at, created_at) DESC')
                 ->orderBy('id', 'desc')
                 ->take(6 - $related->count())
                 ->get();
@@ -102,7 +104,7 @@ class BlogController extends Controller
             ->values();
 
         $allPosts = BlogPost::where('is_published', true)
-            ->orderBy('created_at', 'desc')
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
             ->orderBy('id', 'desc')
             ->get();
 

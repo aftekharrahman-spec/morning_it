@@ -25,7 +25,7 @@
             <div>
                 <h3 class="font-heading font-bold text-lg text-slate-900 mb-2">2. Student Withdrawal & Payout Policy</h3>
                 <p>
-                    The minimum payout threshold is ৳ 100 BDT. Withdrawals can be made via bKash, Nagad, Islami Bank, Bank Asia, or direct Bank transfer. Legitimate withdrawal requests are disbursed daily within 2 to 4 business hours.
+                    The minimum payout threshold is ৳100. Withdrawals can be made via bKash, Nagad, Islami Bank, Bank Asia, or direct Bank transfer. Legitimate withdrawal requests are disbursed daily within 2 to 4 business hours.
                 </p>
             </div>
 

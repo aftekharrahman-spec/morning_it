@@ -53,7 +53,7 @@
                             'badge' => ($idx + 1) . '. ' . $srv->getCategoryLabel(),
                             'title' => $srv->title,
                             'tagline' => $srv->tagline ?: $srv->getDisplayGigTitle(),
-                            'price' => $srv->starting_price ?: '৳ ২,৫০০+',
+                            'price' => $srv->getFormattedStartingPrice('৳ ২,৫০০+'),
                         ];
                     }
                 } else {
@@ -544,7 +544,7 @@
                         <div>
                             <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">STARTING AT</p>
                             <p class="text-base font-black text-slate-950 font-mono">
-                                {{ $srv->starting_price ?: '৳ ২,৫০০+' }}
+                                {{ $srv->getFormattedStartingPrice('৳ ২,৫০০+') }}
                             </p>
                         </div>
 

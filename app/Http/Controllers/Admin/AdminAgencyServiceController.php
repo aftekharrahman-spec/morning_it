@@ -79,7 +79,7 @@ class AdminAgencyServiceController extends Controller
             'title' => 'required|string|max:191',
             'english_title' => 'nullable|string|max:191',
             'gig_title' => 'nullable|string|max:255',
-            'category' => 'required|string|in:branding,uiux,web,marketing,video,audio,content,custom',
+            'category' => 'required|string|in:branding,uiux,packaging,cover_design,web,marketing,video,audio,content,custom',
             'badge_text' => 'nullable|string|max:100',
             'badge_color' => 'required|string|in:pink,purple,blue,rose,amber,emerald,indigo',
             'seller_level' => 'nullable|string|max:100',
@@ -166,7 +166,8 @@ class AdminAgencyServiceController extends Controller
             } else {
                 $imageUrl = match ($request->input('category')) {
                     'branding' => '/images/gigs/gig-logo-design.jpg',
-                    'uiux' => '/images/gigs/gig-uiux-design.jpg',
+                    'packaging' => '/images/gigs/gig-product-packaging-design.jpg',
+                    'cover_design', 'uiux' => '/images/gigs/gig-uiux-design.jpg',
                     'web' => '/images/gigs/gig-web-development.jpg',
                     'marketing' => '/images/gigs/gig-digital-marketing.jpg',
                     'video' => '/images/gigs/gig-video-editing.jpg',
@@ -253,7 +254,7 @@ class AdminAgencyServiceController extends Controller
             'title' => 'required|string|max:191',
             'english_title' => 'nullable|string|max:191',
             'gig_title' => 'nullable|string|max:255',
-            'category' => 'required|string|in:branding,uiux,web,marketing,video,audio,content,custom',
+            'category' => 'required|string|in:branding,uiux,packaging,cover_design,web,marketing,video,audio,content,custom',
             'badge_text' => 'nullable|string|max:100',
             'badge_color' => 'required|string|in:pink,purple,blue,rose,amber,emerald,indigo',
             'seller_level' => 'nullable|string|max:100',

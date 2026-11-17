@@ -192,14 +192,14 @@
                     </div>
 
                     <!-- Content Details -->
-                    <div class="min-w-0 space-y-1">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="text-xs sm:text-sm font-black text-slate-900 truncate" x-text="currentReview.name"></span>
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex items-center gap-x-1.5 gap-y-0.5 flex-wrap">
+                            <span class="text-xs sm:text-sm font-black text-slate-900" x-text="currentReview.name"></span>
                             
                             <!-- Verified Checkmark -->
                             <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                             
-                            <span class="text-[10px] text-slate-400 font-medium truncate" x-text="'• ' + currentReview.title"></span>
+                            <span class="text-[11px] text-slate-500 font-medium break-words" x-text="'• ' + currentReview.title"></span>
                         </div>
 
                         <!-- 5 Gold Stars & Time -->
@@ -213,10 +213,9 @@
                             <span class="text-[10px] text-slate-400" x-text="'• ' + currentReview.date"></span>
                         </div>
 
-                        <!-- Review Text Quote with Animation -->
-                        <p class="text-xs text-slate-700 font-medium leading-snug line-clamp-2 pt-0.5" 
-                           x-text="'“' + currentReview.text + '”'"
-                           :title="currentReview.text">
+                        <!-- Review Text Quote (Always Complete & Unclipped) -->
+                        <p class="text-xs text-slate-700 font-medium leading-relaxed pt-0.5 break-words" 
+                           x-text="'“' + currentReview.text + '”'">
                         </p>
                     </div>
                 </div>

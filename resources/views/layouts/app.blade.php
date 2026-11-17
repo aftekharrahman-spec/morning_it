@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth bg-white overflow-x-hidden">
+<html lang="en" class="scroll-smooth bg-white overflow-x-clip">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -70,7 +70,7 @@
     <!-- Tracking, Meta Verification & Analytics (GA4, GTM, Pixel, Search Console) -->
     @include('partials.analytics_head')
 </head>
-<body class="bg-white text-slate-900 antialiased selection:bg-pink-500 selection:text-white min-h-screen flex flex-col justify-between overflow-x-hidden" x-data="{ videoModal: false, videoSrc: '' }">
+<body class="bg-white text-slate-900 antialiased selection:bg-pink-500 selection:text-white min-h-screen flex flex-col justify-between overflow-x-clip" x-data="{ videoModal: false, videoSrc: '' }">
 
     <!-- Tracking NoScript Fallbacks (GTM noscript, Meta Pixel noscript) -->
     @include('partials.analytics_body')
@@ -83,10 +83,10 @@
     <!-- Visual Builder Engine for Admin -->
     @include('partials.visual_builder')
 
-    <div>
-        <!-- Main Navigation Bar -->
-        @include('partials.navbar')
+    <!-- Sticky Motion Navigation Bar (Direct body child so position:sticky spans full scroll) -->
+    @include('partials.navbar')
 
+    <div class="flex-1">
         <!-- Flash Alerts -->
         @include('partials.alerts')
 

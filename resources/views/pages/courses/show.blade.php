@@ -273,15 +273,21 @@
                     </div>
 
                     <!-- Pricing & Special Offer Pill -->
+                    @php
+                        $hasCourseDiscount = $course->discount_price
+                            && (float) $course->discount_price > 0
+                            && (float) $course->discount_price < (float) $course->price;
+                        $effectiveCourseFee = $hasCourseDiscount ? $course->discount_price : $course->price;
+                    @endphp
                     <div class="p-4 rounded-2xl bg-gradient-to-br from-orange-50/80 via-amber-50/50 to-orange-50/80 border border-orange-200/80 space-y-2">
                         <div class="flex items-baseline justify-between">
                             <div>
                                 <span class="text-xs text-slate-400 block font-bold">কোর্স ফি (Course Fee)</span>
                                 <div class="flex items-baseline gap-2">
                                     <span class="text-3xl font-black text-slate-950 font-mono">
-                                        ৳ {{ number_format($course->discount_price ?? $course->price, 0) }}
+                                        ৳ {{ number_format($effectiveCourseFee, 0) }}
                                     </span>
-                                    @if($course->discount_price)
+                                    @if($hasCourseDiscount)
                                     <span class="text-xs text-slate-400 line-through font-mono font-bold">৳ {{ number_format($course->price, 0) }}</span>
                                     @endif
                                 </div>
@@ -373,7 +379,7 @@
                         <button type="submit" 
                                 class="w-full h-14 sm:h-16 py-4 px-8 rounded-2xl bg-gradient-to-r from-[#E11D74] to-[#C51162] hover:from-[#C51162] hover:to-[#A00D50] text-white font-black text-base sm:text-lg shadow-xl shadow-pink-500/25 transition-all transform hover:scale-[1.02] flex items-center justify-center gap-2 cursor-pointer"
                                 style="min-height: 60px;">
-                            <span>Pay Now (ফি ৳ {{ number_format($course->discount_price ?? $course->price, 0) }}) →</span>
+                            <span>Pay Now (ফি ৳ {{ number_format($effectiveCourseFee, 0) }}) →</span>
                         </button>
                     </form>
 

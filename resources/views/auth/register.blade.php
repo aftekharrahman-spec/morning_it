@@ -640,7 +640,7 @@
                         <input type="checkbox" required id="terms" checked
                                class="mt-1 w-4 h-4 rounded text-pink-600 focus:ring-pink-500 border-slate-300">
                         <label for="terms" class="text-xs text-slate-600 leading-normal">
-                            I have read and agree to the <a href="{{ route('terms') }}" class="text-pink-600 hover:underline font-semibold">Terms & Rules</a>, <a href="{{ route('terms') }}" class="text-pink-600 hover:underline font-semibold">Privacy Policy</a>, and <a href="{{ route('terms') }}" class="text-pink-600 hover:underline font-semibold">Return & Refund Policy</a>.
+                            I have read and agree to the <a href="{{ route('terms') }}" class="text-pink-600 hover:underline font-semibold">Terms &amp; Rules</a>, <a href="{{ route('privacy') }}" class="text-pink-600 hover:underline font-semibold">Privacy Policy</a>, and <a href="{{ route('terms') }}" class="text-pink-600 hover:underline font-semibold">Return &amp; Refund Policy</a>.
                         </label>
                     </div>
 

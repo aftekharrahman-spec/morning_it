@@ -95,7 +95,7 @@ class AgencyService extends Model
 
     public function scopeActive($query)
     {
-        return $query->where('is_active', true)->orderBy('sort_order', 'asc');
+        return $query->where('is_active', true)->orderBy('sort_order', 'asc')->orderBy('id', 'asc');
     }
 
     public function scopeFeatured($query)
@@ -175,7 +175,7 @@ class AgencyService extends Model
         return match ($this->category ?: $this->icon_key) {
             'branding', 'logo' => '/images/gigs/gig-logo-design.jpg',
             'packaging', 'product' => '/images/gigs/gig-product-packaging-design.jpg',
-            'uiux', 'design' => '/images/gigs/gig-uiux-design.jpg',
+            'cover_design', 'uiux', 'design' => '/images/gigs/gig-uiux-design.jpg',
             'web', 'software' => '/images/gigs/gig-web-development.jpg',
             'marketing' => '/images/gigs/gig-digital-marketing.jpg',
             'video' => '/images/gigs/gig-video-editing.jpg',
@@ -247,8 +247,20 @@ class AgencyService extends Model
      */
     public function getCategoryLabel(): string
     {
+        if (in_array($this->category, ['uiux', 'design', 'packaging', 'cover_design', 'custom'], true)) {
+            $allText = mb_strtolower($this->slug . ' ' . $this->title . ' ' . $this->english_title . ' ' . $this->gig_title);
+            if ($this->category === 'packaging' || str_contains($allText, 'প্যাকেজ') || str_contains($allText, 'packag')) {
+                return 'Product & Package Design';
+            }
+            if ($this->category === 'cover_design' || str_contains($allText, 'কভার ফটো') || str_contains($allText, 'cover photo')) {
+                return 'Cover Photo Design';
+            }
+        }
+
         return match ($this->category) {
             'branding', 'logo' => 'Logo & Branding',
+            'packaging', 'product' => 'Product & Package Design',
+            'cover_design' => 'Cover Photo Design',
             'uiux', 'design' => 'Graphic & UI/UX',
             'web', 'software' => 'Web & Software',
             'marketing' => 'Digital Marketing',
@@ -257,6 +269,32 @@ class AgencyService extends Model
             'content' => 'Content Writing',
             default => 'Creative Service',
         };
+    }
+
+    /**
+     * Return consistently formatted starting price with currency prefix (৳ ).
+     */
+    public function getFormattedStartingPrice(string $fallback = 'প্রজেক্ট অনুযায়ী'): string
+    {
+        $raw = trim((string) ($this->starting_price ?? ''));
+        if ($raw === '') {
+            return $fallback;
+        }
+
+        if ($raw === '1499') {
+            return '৳ ১,৪৯৯+';
+        }
+        if ($raw === '499+') {
+            return '৳ ৪৯৯+';
+        }
+
+        if (preg_match('/^[0-9০-৯]/u', $raw) && !str_contains($raw, '৳')) {
+            return '৳ ' . $raw;
+        }
+
+        return str_starts_with($raw, '৳') && !str_starts_with($raw, '৳ ')
+            ? '৳ ' . ltrim(mb_substr($raw, 1))
+            : $raw;
     }
 
     /**

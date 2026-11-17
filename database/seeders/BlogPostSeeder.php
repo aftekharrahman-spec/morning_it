@@ -410,7 +410,7 @@ class BlogPostSeeder extends Seeder
                 'category' => 'AI ও প্রোডাক্টিভিটি',
                 'author' => 'Morning-IT Tech Faculty',
                 'read_time' => '৬ মিনিট পাঠ',
-                'thumbnail' => 'images/training/training-web-design-development.jpg',
+                'thumbnail' => 'images/blogs/blog-ai-prompt-engineering.jpg',
                 'excerpt' => 'মডার্ন AI টুলস এবং সঠিক Prompt ফর্মুলা ব্যবহার করে কীভাবে ব্র্যান্ড কনসেপ্ট, মকআপ, ইউআই ওয়্যারফ্রেম ও ডিজাইন প্রোডাকশন স্পিড ৩ গুণ বাড়াবেন।',
                 'content' => '<p>আধুনিক ক্রিয়েটিভ ইন্ডাস্ট্রিতে AI ডিজাইনারদের প্রতিস্থাপন করছে না—বরং যারা সঠিকভাবে <strong>AI Prompt Engineering</strong> জানেন, তারা আগের চেয়ে ৩ গুণ দ্রুত ও মানসম্মত প্রজেক্ট ডেলিভারি দিচ্ছেন।</p>
 

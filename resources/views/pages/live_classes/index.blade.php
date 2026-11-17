@@ -147,49 +147,48 @@
             <div class="bg-white rounded-3xl border-2 border-slate-200/90 overflow-hidden shadow-sm hover:shadow-2xl hover:border-pink-400 transition-all flex flex-col justify-between group">
                 
                 <div>
-                    <!-- Top Thumbnail Poster Banner -->
-                    <div class="relative aspect-[16/10] bg-slate-950 overflow-hidden">
-                        <img src="{{ $thumb }}" alt="{{ $lc->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent pointer-events-none"></div>
-
-                        <!-- Top Left Status / Custom Banner Badge -->
-                        <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-                            @if($lc->is_live)
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black bg-rose-600 text-white shadow-md animate-pulse">
-                                    <span class="w-2 h-2 rounded-full bg-white"></span>
-                                    LIVE NOW
-                                </span>
-                            @elseif($lc->start_at && $lc->start_at > now() && $lc->start_at <= now()->addDay())
-                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-black bg-amber-500 text-slate-950 shadow-md">
-                                    <span>STARTING SOON</span>
-                                </span>
-                            @elseif($lc->start_at && $lc->start_at > now())
-                                <span class="px-3 py-1 rounded-full text-[10px] font-black bg-pink-600 text-white shadow-md inline-flex items-center gap-1">
-                                    <span>UPCOMING</span>
-                                </span>
-                            @else
-                                <span class="px-3 py-1 rounded-full text-[10px] font-black bg-slate-800 text-slate-200 shadow-md inline-flex items-center gap-1">
-                                    <span>FREE REPLAY</span>
-                                </span>
-                            @endif
-
-                            @if(!empty($lc->banner_badge))
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-white/95 text-slate-900 shadow-md">
-                                    {{ $lc->banner_badge }}
-                                </span>
-                            @endif
-                        </div>
-
-                        <!-- Top Right Category Badge -->
-                        <div class="absolute top-3 right-3">
-                            <span class="px-3 py-1 rounded-full text-[10px] font-black bg-black/75 text-white backdrop-blur-sm border border-white/15">
-                                {{ $lc->category }}
-                            </span>
-                        </div>
+                    <!-- Top Thumbnail Poster Banner (100% Uncropped Full Fit) -->
+                    <div class="relative aspect-[16/10] bg-slate-950 overflow-hidden flex items-center justify-center p-1.5">
+                        <img src="{{ $thumb }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-110 pointer-events-none select-none">
+                        <img src="{{ $thumb }}" alt="{{ $lc->title }}" class="relative z-10 w-full h-full object-contain rounded-xl group-hover:scale-[1.02] transition-transform duration-500">
                     </div>
 
                     <!-- Card Body -->
                     <div class="p-6 sm:p-7 space-y-4">
+                        <!-- Clean Status & Category Pills (Positioned Outside Poster Art) -->
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                @if($lc->is_live)
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black bg-rose-600 text-white shadow-xs animate-pulse">
+                                        <span class="w-2 h-2 rounded-full bg-white"></span>
+                                        LIVE NOW
+                                    </span>
+                                @elseif($lc->start_at && $lc->start_at > now() && $lc->start_at <= now()->addDay())
+                                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-black bg-amber-500 text-slate-950 shadow-xs">
+                                        <span>STARTING SOON</span>
+                                    </span>
+                                @elseif($lc->start_at && $lc->start_at > now())
+                                    <span class="px-3 py-1 rounded-full text-[10px] font-black bg-pink-600 text-white shadow-xs inline-flex items-center gap-1">
+                                        <span>UPCOMING</span>
+                                    </span>
+                                @else
+                                    <span class="px-3 py-1 rounded-full text-[10px] font-black bg-slate-800 text-slate-200 shadow-xs inline-flex items-center gap-1">
+                                        <span>FREE REPLAY</span>
+                                    </span>
+                                @endif
+
+                                @if(!empty($lc->banner_badge))
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-pink-50 text-pink-700 border border-pink-200">
+                                        {{ $lc->banner_badge }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            <span class="px-3 py-1 rounded-full text-[10px] font-black bg-slate-900 text-white">
+                                {{ $lc->category }}
+                            </span>
+                        </div>
+
                         <div class="space-y-2">
                             <h3 class="font-heading font-black text-lg sm:text-xl text-slate-950 leading-snug group-hover:text-pink-600 transition-colors">
                                 {{ $lc->title }}

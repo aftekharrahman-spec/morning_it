@@ -21,7 +21,11 @@
                 </a>
                 
                 <p class="text-xs sm:text-sm text-slate-400 leading-relaxed md:pr-6" data-cms-text="footer_description">
-                    {!! \App\Models\SiteSetting::get('footer_description', '<strong>Morning-IT®</strong> is the prominent IT training institute and digital solutions firm based in <strong>Chapainawabganj Sadar, Bangladesh</strong>. Empowering students with project-based freelancing skills and helping local enterprises grow online.') !!}
+                    @php
+                        $footerDescRaw = \App\Models\SiteSetting::get('footer_description', '<strong>Morning-IT®</strong> is the prominent IT training institute and digital solutions firm based in <strong>Chapainawabganj Sadar, Bangladesh</strong>. Empowering students with project-based freelancing skills and helping local enterprises grow online.');
+                        $footerDescClean = str_ireplace(['grow there ', 'there online presence'], ['grow their ', 'their online presence'], (string) $footerDescRaw);
+                    @endphp
+                    {!! $footerDescClean !!}
                 </p>
 
                 <!-- Official Vector Social Media Icons -->
@@ -216,9 +220,10 @@
             </p>
 
             <!-- Right: Secondary Legal Links -->
-            <div class="flex items-center space-x-5 text-xs">
+            <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">
                 <a href="{{ route('about') }}" class="hover:text-slate-300 transition-colors">About Us</a>
-                <a href="{{ route('terms') }}" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+                <a href="{{ route('privacy') }}" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+                <a href="{{ route('terms') }}" class="hover:text-slate-300 transition-colors">Terms of Service</a>
                 <a href="{{ route('contact') }}#campus-map" class="hover:text-slate-300 transition-colors">Campus Map</a>
             </div>
 

@@ -270,12 +270,13 @@
     $scholarshipHighlight = \App\Models\SiteSetting::get('scholarship_highlight_text', 'জিরো অ্যাডমিশন ফি • ১০০% ফ্রি জয়েনিং');
     $scholarshipHighlightBadge = \App\Models\SiteSetting::get('scholarship_highlight_badge', 'সবার জন্য উন্মুক্ত');
     $scholarshipHeadingTag = \App\Models\SiteSetting::get('scholarship_heading_tag', 'মর্নিং-আইটি মাইক্রো জবস প্রোগ্রাম');
-    $scholarshipHeadingTitle = \App\Models\SiteSetting::get('scholarship_heading_title', 'Start your income journey by completing small tasks without any admission fee or admission.');
+    $scholarshipHeadingTitleRaw = \App\Models\SiteSetting::get('scholarship_heading_title', 'Start your income journey by completing small tasks without any admission fee.');
+    $scholarshipHeadingTitle = trim((string) preg_replace('/without any admission fee\s+or\s+admission\.?/i', 'without any admission fee.', (string) $scholarshipHeadingTitleRaw));
     $scholarshipHeadingDesc = \App\Models\SiteSetting::get('scholarship_heading_desc', 'এখানে ডিজিটাল মার্কেটিং, সোশ্যাল প্রমোশন, ওয়েবসাইট বা সফটওয়্যার প্রমোশন, ই-কমার্স প্রডাক্ট সার্ভিস রিভিউ, গুগল ম্যাপ রিভিউ এর মত ছোট ছোট কাজগুলো করতে পারবেন, কোন প্রকার শর্ত ছাড়া। কোন শর্ত ছাড়া মাত্র একাউন্টে ১০০ টাকা হলেই টাকা নিজ বিকাশ/নগদ/রকেট বা ব্যাংক একাউন্টে ট্রান্সফার করে নিতে পারবেন।');
-    $scholarshipCheck1 = \App\Models\SiteSetting::get('scholarship_check_1', '১০০% পেমেন্ট গ্যারান্টি');
-    $scholarshipCheck2 = \App\Models\SiteSetting::get('scholarship_check_2', 'দৈনিক সর্বোচ্চ ২ বার টাকা তোলা যায়');
-    $scholarshipCheck3 = \App\Models\SiteSetting::get('scholarship_check_3', 'আবেদনের সর্বোচ্চ ৭ ঘণ্টার ভিতর ব্যালেন্স ট্রান্সফারের নিশ্চয়তা');
-    $scholarshipCheck4 = \App\Models\SiteSetting::get('scholarship_check_4', '');
+    $scholarshipCheck1 = str_replace('তুলা', 'তোলা', (string) \App\Models\SiteSetting::get('scholarship_check_1', '১০০% পেমেন্ট গ্যারান্টি'));
+    $scholarshipCheck2 = str_replace('তুলা', 'তোলা', (string) \App\Models\SiteSetting::get('scholarship_check_2', 'দৈনিক সর্বোচ্চ ২ বার টাকা তোলা যায়'));
+    $scholarshipCheck3 = str_replace('তুলা', 'তোলা', (string) \App\Models\SiteSetting::get('scholarship_check_3', 'আবেদনের সর্বোচ্চ ৭ ঘণ্টার ভিতর ব্যালেন্স ট্রান্সফারের নিশ্চয়তা'));
+    $scholarshipCheck4 = str_replace('তুলা', 'তোলা', (string) \App\Models\SiteSetting::get('scholarship_check_4', ''));
 
     // Button: Client specified "See Micro Jobs", linking directly to micro jobs panel
     $rawPriText = \App\Models\SiteSetting::get('scholarship_btn_primary_text');
@@ -460,29 +461,37 @@
 <!-- 3. Agency Services Promotion -->
 @php
     $agencyServicesEnabled = \App\Models\SiteSetting::get('section_categories_enabled', '1') !== '0';
-    $agencyServiceSlides = $agencyServices->map(function ($service) {
+    $agencyServiceSlides = $agencyServices->values()->map(function ($service, $idx) {
         $rawImg = $service->getDisplayImage();
         $cleanImg = ltrim(explode('?', $rawImg)[0], '/');
         $ver = file_exists(public_path($cleanImg)) ? filemtime(public_path($cleanImg)) : '20261110';
+        $formattedPrice = $service->getFormattedStartingPrice();
+        $cleanBasePrice = rtrim(trim($formattedPrice), '+ ');
+        $categoryLabel = $service->getCategoryLabel();
+        $hasPrefix = preg_match('/^[0-9০-৯]+[\.\)]\s*/u', (string) $service->title) === 1;
+        $displayNumber = $hasPrefix ? (($idx + 1) . '. ') : '';
+        $baseTitle = trim((string) preg_replace('/^[0-9০-৯]+[\.\)]\s*/u', '', (string) $service->title));
         return [
             'image' => asset($cleanImg) . '?v=' . $ver,
-            'title' => $service->title,
-            'category' => $service->getCategoryLabel(),
+            'title' => $displayNumber . $baseTitle,
+            'raw_title' => $service->title,
+            'category' => $categoryLabel,
             'tagline' => $service->tagline ?: ($service->english_title ?: 'Professional digital solutions for your business.'),
-            'price' => $service->starting_price ?: 'প্রজেক্ট অনুযায়ী',
+            'price' => $formattedPrice,
+            'price_category_label' => ($cleanBasePrice !== '' ? $cleanBasePrice : $formattedPrice) . ' + ' . $categoryLabel,
             'url' => route('services.order', ['service' => $service->title]),
         ];
     })->all();
 
     if (empty($agencyServiceSlides)) {
         $agencyServiceSlides = [
-            ['image' => asset('images/gigs/gig-logo-design.jpg'), 'title' => 'লোগো ও ব্র্যান্ড আইডেন্টিটি', 'category' => 'Logo & Branding', 'tagline' => 'আপনার ব্র্যান্ডের জন্য স্বতন্ত্র পরিচিতি ও প্রিমিয়াম ডিজাইন।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
-            ['image' => asset('images/gigs/gig-uiux-design.jpg'), 'title' => 'গ্রাফিক ও UI/UX ডিজাইন', 'category' => 'Graphic & UI/UX', 'tagline' => 'আকর্ষণীয় ভিজ্যুয়াল ও ব্যবহারবান্ধব ডিজিটাল অভিজ্ঞতা।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
-            ['image' => asset('images/gigs/gig-product-packaging-design.jpg'), 'title' => 'প্রডাক্ট ও প্যাকেজ ডিজাইন', 'category' => 'Graphic & UI/UX', 'tagline' => 'আন্তর্জাতিক মানের আধুনিক প্রডাক্ট প্যাকেজিং ও ৩ডি ডিজাইন।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
-            ['image' => asset('images/gigs/gig-web-development.jpg'), 'title' => 'ওয়েবসাইট ও সফটওয়্যার', 'category' => 'Web & Software', 'tagline' => 'আপনার ব্যবসার জন্য আধুনিক ওয়েব ও সফটওয়্যার সমাধান।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
-            ['image' => asset('images/gigs/gig-digital-marketing.jpg'), 'title' => 'ডিজিটাল মার্কেটিং', 'category' => 'Digital Marketing', 'tagline' => 'ডেটা-চালিত মার্কেটিংয়ের মাধ্যমে ব্যবসার প্রবৃদ্ধি।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
-            ['image' => asset('images/gigs/gig-video-editing.jpg'), 'title' => 'ভিডিও ও মোশন ডিজাইন', 'category' => 'Video & Motion', 'tagline' => 'আপনার গল্পকে প্রাণবন্ত করে তুলুন মানসম্মত ভিডিওতে।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
-            ['image' => asset('images/gigs/gig-voice-over.jpg'), 'title' => 'ভয়েস ও অডিও প্রোডাকশন', 'category' => 'Audio & Voice', 'tagline' => 'প্রফেশনাল ভয়েস ওভার এবং অডিও কনটেন্ট সলিউশন।', 'price' => 'প্রজেক্ট অনুযায়ী', 'url' => route('services.order')],
+            ['image' => asset('images/gigs/gig-logo-design.jpg'), 'title' => '1. লোগো ও ব্র্যান্ড আইডেন্টিটি', 'raw_title' => 'লোগো ও ব্র্যান্ড আইডেন্টিটি', 'category' => 'Logo & Branding', 'tagline' => 'আপনার ব্র্যান্ডের জন্য স্বতন্ত্র পরিচিতি ও প্রিমিয়াম ডিজাইন।', 'price' => '৳ ১,৫০০+', 'price_category_label' => '৳ ১,৫০০ + Logo & Branding', 'url' => route('services.order')],
+            ['image' => asset('images/gigs/gig-uiux-design.jpg'), 'title' => '2. গ্রাফিক ও UI/UX ডিজাইন', 'raw_title' => 'গ্রাফিক ও UI/UX ডিজাইন', 'category' => 'Graphic & UI/UX', 'tagline' => 'আকর্ষণীয় ভিজ্যুয়াল ও ব্যবহারবান্ধব ডিজিটাল অভিজ্ঞতা।', 'price' => '৳ ২,২০০+', 'price_category_label' => '৳ ২,২০০ + Graphic & UI/UX', 'url' => route('services.order')],
+            ['image' => asset('images/gigs/gig-product-packaging-design.jpg'), 'title' => '3. প্রডাক্ট ও প্যাকেজ ডিজাইন', 'raw_title' => 'প্রডাক্ট ও প্যাকেজ ডিজাইন', 'category' => 'Product & Package Design', 'tagline' => 'আন্তর্জাতিক মানের আধুনিক প্রডাক্ট প্যাকেজিং ও ৩ডি ডিজাইন।', 'price' => '৳ ১,৪৯৯+', 'price_category_label' => '৳ ১,৪৯৯ + Product & Package Design', 'url' => route('services.order')],
+            ['image' => asset('images/gigs/gig-web-development.jpg'), 'title' => '4. ওয়েবসাইট ও সফটওয়্যার', 'raw_title' => 'ওয়েবসাইট ও সফটওয়্যার', 'category' => 'Web & Software', 'tagline' => 'আপনার ব্যবসার জন্য আধুনিক ওয়েব ও সফটওয়্যার সমাধান।', 'price' => '৳ ১৫,০০০+', 'price_category_label' => '৳ ১৫,০০০ + Web & Software', 'url' => route('services.order')],
+            ['image' => asset('images/gigs/gig-digital-marketing.jpg'), 'title' => '5. ডিজিটাল মার্কেটিং', 'raw_title' => 'ডিজিটাল মার্কেটিং', 'category' => 'Digital Marketing', 'tagline' => 'ডেটা-চালিত মার্কেটিংয়ের মাধ্যমে ব্যবসার প্রবৃদ্ধি।', 'price' => '৳ ৫,০০০+', 'price_category_label' => '৳ ৫,০০০ + Digital Marketing', 'url' => route('services.order')],
+            ['image' => asset('images/gigs/gig-video-editing.jpg'), 'title' => '6. ভিডিও ও মোশন ডিজাইন', 'raw_title' => 'ভিডিও ও মোশন ডিজাইন', 'category' => 'Video & Motion', 'tagline' => 'আপনার গল্পকে প্রাণবন্ত করে তুলুন মানসম্মত ভিডিওতে।', 'price' => '৳ ৩,৫০০+', 'price_category_label' => '৳ ৩,৫০০ + Video & Motion', 'url' => route('services.order')],
+            ['image' => asset('images/gigs/gig-voice-over.jpg'), 'title' => '7. ভয়েস ও অডিও প্রোডাকশন', 'raw_title' => 'ভয়েস ও অডিও প্রোডাকশন', 'category' => 'Audio & Voice', 'tagline' => 'প্রফেশনাল ভয়েস ওভার এবং অডিও কনটেন্ট সলিউশন।', 'price' => '৳ ২,০০০+', 'price_category_label' => '৳ ২,০০০ + Audio & Voice', 'url' => route('services.order')],
         ];
     }
 @endphp
@@ -585,11 +594,10 @@
                                      alt="{{ $slide['title'] }}" 
                                      class="absolute inset-0 h-full w-full object-cover object-top transition duration-700 group-hover/slide:scale-[1.01]" 
                                      {{ $index === 0 ? 'fetchpriority=high' : 'loading=lazy' }}>
-                                <div class="sr-only">
+                                <div class="sr-only" data-starting-price="{{ $slide['price'] }}">
                                     <h4>{{ $slide['title'] }}</h4>
                                     <p>{{ $slide['tagline'] }}</p>
-                                    <span>{{ $slide['price'] }}</span>
-                                    <span>{{ $slide['category'] }}</span>
+                                    <span>{{ $slide['price_category_label'] }}</span>
                                 </div>
                             </a>
                             @endforeach
@@ -795,8 +803,9 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         @foreach($rawSkills as $idx => $skill)
                         @php
-                            $sTitle = $skill['title'] ?? 'স্কিল নাম';
-                            $sDesc = $skill['subtitle'] ?? ($skill['desc'] ?? '');
+                            $capReplace = ['Ai Prompt Engineering' => 'AI Prompt Engineering', 'OpenAi' => 'OpenAI', 'Vue.Js' => 'Vue.js'];
+                            $sTitle = strtr((string) ($skill['title'] ?? 'স্কিল নাম'), $capReplace);
+                            $sDesc = strtr((string) ($skill['subtitle'] ?? ($skill['desc'] ?? '')), $capReplace);
                             $sIcon = $skill['icon'] ?? 'design';
                             $sColor = $skill['color'] ?? 'pink';
 
@@ -1055,43 +1064,48 @@
             @foreach($displaySeminars as $seminar)
             <div class="bg-white rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-slate-200/90 shadow-sm hover:shadow-xl hover:border-pink-400 transition-all flex flex-col justify-between group">
                 <div>
-                    <div class="relative aspect-[16/10] overflow-hidden bg-slate-950">
-                        @php
-                            $thumb = !empty($seminar->thumbnail_url)
-                                ? $seminar->thumbnail_url
-                                : asset('images/seminar-digital-marketing.jpg');
-                        @endphp
-                        <img src="{{ $thumb }}" alt="{{ $seminar->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none"></div>
+                    @php
+                        $thumb = !empty($seminar->thumbnail_url)
+                            ? $seminar->thumbnail_url
+                            : asset('images/seminar-digital-marketing.jpg');
+                    @endphp
+                    <!-- Top Meta Pills (Outside Poster So Logos & Text Are Never Covered or Clipped) -->
+                    <div class="px-3 py-2 bg-slate-950 border-b border-white/10 flex items-center justify-between gap-2">
                         @if($seminar->is_live)
-                        <div class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 max-w-[48%] truncate bg-rose-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 sm:px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5 animate-pulse">
+                        <div class="max-w-[48%] truncate bg-rose-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 rounded-full shadow-xs flex items-center gap-1.5 animate-pulse">
                             <span class="w-2 h-2 rounded-full bg-white shrink-0"></span>
                             <span class="truncate">LIVE NOW</span>
                         </div>
                         @elseif(!empty($seminar->banner_badge))
-                        <div class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 max-w-[48%] truncate bg-[#E11D74] text-white text-[10px] sm:text-[11px] font-black px-2.5 sm:px-3 py-1 rounded-full shadow-lg">
+                        <div class="max-w-[48%] truncate bg-[#E11D74] text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 rounded-full shadow-xs">
                             {{ $seminar->banner_badge }}
                         </div>
                         @else
-                        <div class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 max-w-[48%] truncate bg-emerald-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 sm:px-3 py-1 rounded-full shadow-lg">
+                        <div class="max-w-[48%] truncate bg-emerald-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 rounded-full shadow-xs">
                             FREE SEMINAR
                         </div>
                         @endif
 
-                        <div class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 max-w-[46%] truncate bg-black/75 backdrop-blur-sm text-white text-[10px] font-bold px-2.5 sm:px-3 py-1 rounded-full border border-white/20">
+                        <div class="max-w-[46%] truncate bg-white/10 text-white text-[10px] font-bold px-2.5 py-1 rounded-full border border-white/15">
                             {{ $seminar->category ?: 'Career Workshop' }}
                         </div>
+                    </div>
 
+                    <!-- Poster Image (Uncropped Full Fit with Ambient Backdrop) -->
+                    <div class="relative aspect-[16/10] overflow-hidden bg-slate-950 flex items-center justify-center p-1">
+                        <img src="{{ $thumb }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-110 pointer-events-none select-none">
+                        <img src="{{ $thumb }}" alt="{{ $seminar->title }}" class="relative z-10 w-full h-full object-contain rounded-lg group-hover:scale-[1.02] transition-transform duration-500">
+                    </div>
+
+                    <div class="p-4 sm:p-6 space-y-2.5 sm:space-y-3">
                         @if(!empty($seminar->max_seats))
-                        <div class="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3 sm:left-3.5 sm:right-3.5 flex flex-wrap items-center justify-between gap-1.5 text-[10px] font-bold text-white/95">
-                            <span class="bg-black/60 backdrop-blur-sm px-2.5 py-0.5 rounded-full border border-white/15">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px] font-bold pb-1 border-b border-slate-100">
+                            <span class="text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">
                                 👥 {{ $seminar->registered_count ?? 0 }}/{{ $seminar->max_seats }} রেজিস্টার্ড
                             </span>
-                            <span class="bg-emerald-500/90 text-white px-2.5 py-0.5 rounded-full font-black">১০০% ফ্রি</span>
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full font-black">১০০% ফ্রি</span>
                         </div>
                         @endif
-                    </div>
-                    <div class="p-4 sm:p-6 space-y-2.5 sm:space-y-3">
                         <div class="flex items-center justify-between text-xs gap-2">
                             <span class="inline-flex items-center gap-1.5 text-emerald-600 font-bold truncate">
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>

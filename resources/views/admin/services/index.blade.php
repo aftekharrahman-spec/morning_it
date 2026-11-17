@@ -139,6 +139,8 @@
                 <option value="">সব ক্যাটাগরি (All Categories)</option>
                 <option value="branding" {{ request('category') === 'branding' ? 'selected' : '' }}>Logo & Branding</option>
                 <option value="uiux" {{ request('category') === 'uiux' ? 'selected' : '' }}>Graphic & UI/UX</option>
+                <option value="packaging" {{ request('category') === 'packaging' ? 'selected' : '' }}>Product & Package Design</option>
+                <option value="cover_design" {{ request('category') === 'cover_design' ? 'selected' : '' }}>Cover Photo Design</option>
                 <option value="web" {{ request('category') === 'web' ? 'selected' : '' }}>Web & Software</option>
                 <option value="marketing" {{ request('category') === 'marketing' ? 'selected' : '' }}>Digital Marketing</option>
                 <option value="video" {{ request('category') === 'video' ? 'selected' : '' }}>Video & Motion</option>
@@ -747,6 +749,8 @@
                                 <select name="category" x-model="currentService.category" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-pink-500 outline-none font-bold cursor-pointer">
                                     <option value="branding">Logo & Branding</option>
                                     <option value="uiux">Graphic & UI/UX</option>
+                                    <option value="packaging">Product & Package Design</option>
+                                    <option value="cover_design">Cover Photo Design</option>
                                     <option value="web">Web & Software</option>
                                     <option value="marketing">Digital Marketing</option>
                                     <option value="video">Video & Motion</option>
@@ -1221,6 +1225,8 @@
                             <select name="category" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-pink-500 outline-none font-bold cursor-pointer">
                                 <option value="branding" selected>Logo & Branding</option>
                                 <option value="uiux">Graphic & UI/UX</option>
+                                <option value="packaging">Product & Package Design</option>
+                                <option value="cover_design">Cover Photo Design</option>
                                 <option value="web">Web & Software</option>
                                 <option value="marketing">Digital Marketing</option>
                                 <option value="video">Video & Motion</option>

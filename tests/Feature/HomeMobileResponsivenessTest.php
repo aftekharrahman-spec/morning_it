@@ -18,8 +18,10 @@ class HomeMobileResponsivenessTest extends TestCase
         // Viewport meta
         $response->assertSee('name="viewport" content="width=device-width, initial-scale=1.0"', false);
 
-        // Root overflow guards
-        $response->assertSee('overflow-x-hidden', false);
+        // Root overflow & sticky navbar guards (overflow-x-clip avoids breaking position:sticky)
+        $response->assertSee('overflow-x-clip', false);
+        $response->assertDontSee('<html lang="en" class="scroll-smooth bg-white overflow-x-hidden">', false);
+        $response->assertSee('sticky top-0 z-50', false);
 
         // Floating WhatsApp widget has responsive width so it cannot overflow 320px screens
         $response->assertSee('w-[calc(100vw-2rem)]', false);

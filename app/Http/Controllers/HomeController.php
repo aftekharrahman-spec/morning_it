@@ -66,14 +66,11 @@ class HomeController extends Controller
         $instructors = User::whereIn('role', ['instructor', 'admin'])->take(5)->get();
 
         $latestBlogPosts = BlogPost::where('is_published', true)
-            ->orderBy('created_at', 'desc')
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
             ->orderBy('id', 'desc')
             ->get();
 
-        $agencyServices = AgencyService::where('is_active', true)
-            ->orderByDesc('is_featured')
-            ->orderBy('sort_order')
-            ->get();
+        $agencyServices = AgencyService::active()->get();
 
         // Institutional Key Metrics
         $stats = [

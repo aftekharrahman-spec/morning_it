@@ -1491,7 +1491,7 @@
                      hl_text: {{ json_encode($settings['scholarship_highlight_text'] ?? 'জিরো অ্যাডমিশন ফি • ১০০% ফ্রি জয়েনিং') }},
                      hl_badge: {{ json_encode($settings['scholarship_highlight_badge'] ?? 'সবার জন্য উন্মুক্ত') }},
                      head_tag: {{ json_encode($settings['scholarship_heading_tag'] ?? 'মর্নিং-আইটি মাইক্রো জবস প্রোগ্রাম') }},
-                     head_title: {{ json_encode($settings['scholarship_heading_title'] ?? 'Start your income journey by completing small tasks without any admission fee or admission.') }},
+                     head_title: {{ json_encode($settings['scholarship_heading_title'] ?? 'Start your income journey by completing small tasks without any admission fee.') }},
                      head_desc: {{ json_encode($settings['scholarship_heading_desc'] ?? 'এখানে ডিজিটাল মার্কেটিং, সোশ্যাল প্রমোশন, ওয়েবসাইট বা সফটওয়্যার প্রমোশন, ই-কমার্স প্রডাক্ট সার্ভিস রিভিউ, গুগল ম্যাপ রিভিউ এর মত ছোট ছোট কাজগুলো করতে পারবেন, কোন প্রকার শর্ত ছাড়া।') }},
                      chk_1: {{ json_encode($settings['scholarship_check_1'] ?? '১০০% পেমেন্ট গ্যারান্টি') }},
                      chk_2: {{ json_encode($settings['scholarship_check_2'] ?? 'দৈনিক সর্বোচ্চ ২ বার টাকা তোলা যায়') }},
