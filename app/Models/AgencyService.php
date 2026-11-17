@@ -247,21 +247,11 @@ class AgencyService extends Model
      */
     public function getCategoryLabel(): string
     {
-        if (in_array($this->category, ['uiux', 'design', 'packaging', 'cover_design', 'custom'], true)) {
-            $allText = mb_strtolower($this->slug . ' ' . $this->title . ' ' . $this->english_title . ' ' . $this->gig_title);
-            if ($this->category === 'packaging' || str_contains($allText, 'প্যাকেজ') || str_contains($allText, 'packag')) {
-                return 'Product & Package Design';
-            }
-            if ($this->category === 'cover_design' || str_contains($allText, 'কভার ফটো') || str_contains($allText, 'cover photo')) {
-                return 'Cover Photo Design';
-            }
-        }
-
         return match ($this->category) {
             'branding', 'logo' => 'Logo & Branding',
             'packaging', 'product' => 'Product & Package Design',
             'cover_design' => 'Cover Photo Design',
-            'uiux', 'design' => 'Graphic & UI/UX',
+            'uiux', 'design' => $this->inferUiUxSubcategoryLabel(),
             'web', 'software' => 'Web & Software',
             'marketing' => 'Digital Marketing',
             'video' => 'Video & Motion',
@@ -269,6 +259,29 @@ class AgencyService extends Model
             'content' => 'Content Writing',
             default => 'Creative Service',
         };
+    }
+
+    /**
+     * Disambiguate legacy 'uiux' records for Packaging or Cover Photo without misclassifying Graphic & UI/UX.
+     */
+    private function inferUiUxSubcategoryLabel(): string
+    {
+        $titleAndSlug = mb_strtolower($this->slug . ' ' . $this->title);
+        $isPrimaryGraphicUiUx = str_contains($titleAndSlug, 'uiux')
+            || str_contains($titleAndSlug, 'ui-ux')
+            || str_contains($titleAndSlug, 'ui/ux')
+            || str_contains($titleAndSlug, 'গ্রাফিক');
+
+        if (!$isPrimaryGraphicUiUx) {
+            if (str_contains($titleAndSlug, 'প্যাকেজ') || str_contains($titleAndSlug, 'packag')) {
+                return 'Product & Package Design';
+            }
+            if (str_contains($titleAndSlug, 'কভার ফটো') || str_contains($titleAndSlug, 'cover-photo') || str_contains($titleAndSlug, 'cover photo')) {
+                return 'Cover Photo Design';
+            }
+        }
+
+        return 'Graphic & UI/UX';
     }
 
     /**

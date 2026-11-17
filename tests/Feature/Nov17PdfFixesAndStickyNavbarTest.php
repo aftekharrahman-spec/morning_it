@@ -111,6 +111,19 @@ class Nov17PdfFixesAndStickyNavbarTest extends TestCase
         ]);
 
         AgencyService::create([
+            'title' => '২. গ্রাফিক ডিজাইন ও UI/UX ইন্টারফেস',
+            'english_title' => 'Graphic Design & Cover Photo UI/UX',
+            'gig_title' => 'I will design social cover photo, packaging mockup and Figma UI/UX',
+            'slug' => 'graphic-design-uiux-test',
+            'category' => 'uiux',
+            'icon_key' => 'design',
+            'tagline' => 'UI/UX solution',
+            'starting_price' => '৳ ২,২০০+',
+            'sort_order' => 2,
+            'is_active' => true,
+        ]);
+
+        AgencyService::create([
             'title' => 'প্রডাক্ট ও প্যাকেজ ডিজাইন',
             'english_title' => 'Product & Package Design',
             'slug' => 'product-package-design-test',
@@ -118,7 +131,7 @@ class Nov17PdfFixesAndStickyNavbarTest extends TestCase
             'icon_key' => 'design',
             'tagline' => 'Package solution',
             'starting_price' => '1499',
-            'sort_order' => 2,
+            'sort_order' => 3,
             'is_active' => true,
             'is_featured' => true,
         ]);
@@ -131,13 +144,14 @@ class Nov17PdfFixesAndStickyNavbarTest extends TestCase
             'icon_key' => 'design',
             'tagline' => 'Social cover design',
             'starting_price' => '499+',
-            'sort_order' => 3,
+            'sort_order' => 4,
             'is_active' => true,
         ]);
 
         $homeRes = $this->get(route('home'))->assertOk();
         $homeRes->assertSeeInOrder([
             '৳ ১,৫০০ + Logo &amp; Branding',
+            '৳ ২,২০০ + Graphic &amp; UI/UX',
             '৳ ১,৪৯৯ + Product &amp; Package Design',
             '৳ ৪৯৯ + Cover Photo Design',
         ], false);
