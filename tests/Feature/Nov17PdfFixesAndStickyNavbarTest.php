@@ -24,10 +24,11 @@ class Nov17PdfFixesAndStickyNavbarTest extends TestCase
         $res->assertSee('<html lang="en" class="scroll-smooth bg-white overflow-x-clip">', false);
         $res->assertDontSee('<html lang="en" class="scroll-smooth bg-white overflow-x-hidden">', false);
 
-        // Navbar stays sticky at top and integrates Motion spring highlight pill + scrolled glass state
+        // Navbar stays sticky at top and integrates Motion spring highlight pill + scrolled glass state without hover underline
         $res->assertSee('sticky top-0 z-50', false);
         $res->assertSee('morningStickyNavbar()', false);
         $res->assertSee('x-ref="navIndicator"', false);
+        $res->assertDontSee('bottom-0.5 left-3 right-3 h-[2px]', false);
         $res->assertSee('moveIndicator($el)', false);
         $res->assertSee('resetIndicator()', false);
         $res->assertSee('motion@11.11.17/+esm', false);

@@ -43,9 +43,7 @@
                 <span x-ref="navIndicator"
                       aria-hidden="true"
                       style="left: 0px; width: 0px; opacity: 0;"
-                      class="pointer-events-none absolute top-1 bottom-1 rounded-full bg-white border border-pink-200/90 shadow-[0_4px_14px_-4px_rgba(225,29,116,0.22)]">
-                    <span class="absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full bg-gradient-to-r from-[#E11D74] via-rose-500 to-[#FFB800]"></span>
-                </span>
+                      class="pointer-events-none absolute top-1 bottom-1 rounded-full bg-white border border-pink-200/90 shadow-[0_4px_14px_-4px_rgba(225,29,116,0.22)]"></span>
 
                 <a href="{{ route('home') }}"
                    data-nav-item="true"
