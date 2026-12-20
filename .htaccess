@@ -1,12 +1,1 @@
-<IfModule mod_rewrite.c>
-    RewriteEngine On
 
-    # Block direct access to hidden and sensitive files
-    RewriteRule (^|/)\.(?!well-known) - [F]
-    RewriteRule ^(composer\.(json|lock)|package\.(json|lock)|phpunit\.xml|artisan|\.env) - [F]
-    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|vendor) - [F]
-
-    # Forward all traffic to public/
-    RewriteCond %{REQUEST_URI} !^/public/
-    RewriteRule ^(.*)$ public/$1 [L]
-</IfModule>
